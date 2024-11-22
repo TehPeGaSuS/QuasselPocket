@@ -1,8 +1,8 @@
 /*
  * Quasseldroid - Quassel client for Android
  *
- * Copyright (c) 2020 Janne Mareike Koschinski
- * Copyright (c) 2020 The Quassel Project
+ * Copyright (c) 2024 Janne Mareike Koschinski
+ * Copyright (c) 2024 The Quassel Project
  *
  * This program is free software: you can redistribute it and/or modify it
  * under the terms of the GNU General Public License version 3 as published
@@ -27,17 +27,17 @@ class ActivityLifecycleHandler : Application.ActivityLifecycleCallbacks {
   var currentActivity: Activity? = null
     private set
 
-  override fun onActivityCreated(activity: Activity?, savedInstanceState: Bundle?) = Unit
-  override fun onActivityStarted(activity: Activity?) = Unit
-  override fun onActivityResumed(activity: Activity?) {
+  override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+  override fun onActivityStarted(activity: Activity) = Unit
+  override fun onActivityResumed(activity: Activity) {
     currentActivity = activity
   }
 
-  override fun onActivityPaused(activity: Activity?) {
+  override fun onActivityPaused(activity: Activity) {
     currentActivity = null
   }
 
-  override fun onActivityStopped(activity: Activity?) = Unit
-  override fun onActivitySaveInstanceState(activity: Activity?, outState: Bundle?) = Unit
-  override fun onActivityDestroyed(activity: Activity?) = Unit
+  override fun onActivityStopped(activity: Activity) = Unit
+  override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+  override fun onActivityDestroyed(activity: Activity) = Unit
 }
