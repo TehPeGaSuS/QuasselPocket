@@ -119,8 +119,8 @@ dependencies {
 
   // Dependency Injection
   implementation(libs.dagger.core)
-  kapt(libs.dagger.compiler)
-  kapt(libs.dagger.processor)
+  ksp(libs.dagger.compiler)
+  ksp(libs.dagger.processor)
   implementation(libs.dagger.android.core)
   implementation(libs.dagger.android.support)
 
