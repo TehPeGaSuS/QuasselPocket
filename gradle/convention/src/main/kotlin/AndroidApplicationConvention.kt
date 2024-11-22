@@ -4,7 +4,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import util.git
-import java.util.Locale
+import java.util.*
 
 class AndroidApplicationConvention : Plugin<Project> {
   override fun apply(target: Project) {
@@ -16,11 +16,11 @@ class AndroidApplicationConvention : Plugin<Project> {
       }
 
       extensions.configure<ApplicationExtension> {
-        compileSdk = 34
+          compileSdk = 35
 
         defaultConfig {
           minSdk = 21
-          targetSdk = 34
+            targetSdk = 35
 
           applicationId = "${rootProject.group}.${rootProject.name.lowercase(Locale.ROOT)}"
 
