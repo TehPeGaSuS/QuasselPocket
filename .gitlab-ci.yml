@@ -1,4 +1,4 @@
-image: "k8r.eu/justjanne/android-sdk:eef7852b"
+image: "k8r.eu/justjanne/android-sdk:35-latest"
 
 cache:
   key: "$CI_PROJECT_NAME"
