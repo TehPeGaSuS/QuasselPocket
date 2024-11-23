@@ -25,7 +25,7 @@ import de.kuschku.quasseldroid.util.ui.settings.fragment.Deletable
 class NetworkEditFragment : NetworkBaseFragment(false), Deletable {
   override fun onSave() = network?.let { (it, data) ->
     applyChanges(data)
-    it?.requestSetNetworkInfo(data.networkInfo())
+    it?.requestSetNetworkInfo(data.networkInfo().toVariantMap())
     true
   } ?: false
 

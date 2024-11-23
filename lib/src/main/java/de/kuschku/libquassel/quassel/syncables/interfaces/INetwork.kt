@@ -411,7 +411,7 @@ interface INetwork : ISyncableObject {
   }
 
   @SyncedCall(target = ProtocolSide.CORE)
-  fun requestSetNetworkInfo(info: NetworkInfo) {
+  fun requestSetNetworkInfo(info: QVariantMap) {
     sync(
       target = ProtocolSide.CORE,
       "requestSetNetworkInfo",
@@ -420,7 +420,7 @@ interface INetwork : ISyncableObject {
   }
 
   @SyncedCall(target = ProtocolSide.CLIENT)
-  fun setNetworkInfo(info: NetworkInfo) {
+  fun setNetworkInfo(info: QVariantMap) {
     sync(
       target = ProtocolSide.CLIENT,
       "setNetworkInfo",
