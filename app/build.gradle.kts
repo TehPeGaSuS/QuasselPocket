@@ -70,6 +70,7 @@ dependencies {
   // Only needed for ringtone preference
   implementation(libs.androidx.legacy)
   implementation(libs.androidx.constraintlayout)
+  implementation(libs.androidx.splashscreen)
 
   implementation(libs.androidx.room.runtime)
   ksp(libs.androidx.room.compiler)

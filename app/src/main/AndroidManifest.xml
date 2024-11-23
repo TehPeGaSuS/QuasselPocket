@@ -41,12 +41,11 @@
     android:icon="@mipmap/ic_launcher"
     android:label="@string/app_name"
     android:supportsRtl="true"
-    android:theme="@style/Theme.SplashTheme">
+    android:theme="@style/Theme.AppTheme.Starting">
 
     <activity
       android:name="de.kuschku.quasseldroid.ui.chat.ChatActivity"
       android:exported="true"
-      android:launchMode="singleTask"
       android:windowSoftInputMode="adjustResize">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
