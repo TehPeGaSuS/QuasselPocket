@@ -25,6 +25,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class MatrixAvatarResponse(
   @SerialName("avatar_url")
-  val avatarUrl: String?
+  val avatarUrl: String? = null
 )
 
