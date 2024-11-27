@@ -26,6 +26,7 @@ import de.kuschku.quasseldroid.util.helper.getColorCompat
 import de.kuschku.quasseldroid.util.irc.format.model.FormatDescription
 import de.kuschku.quasseldroid.util.irc.format.model.FormatInfo
 import de.kuschku.quasseldroid.util.irc.format.model.IrcFormat
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import javax.inject.Inject
 
 /**
@@ -71,6 +72,7 @@ class IrcFormatDeserializer(private val mircColors: IntArray) {
    * @return a CharSequence with Android’s span format representing the input string
    */
   fun formatString(str: String?, colorize: Boolean,
+                   onClickListener: LinkClickListener,
                    output: MutableList<FormatInfo>? = null): CharSequence {
     if (str == null) return ""
 
@@ -87,7 +89,7 @@ class IrcFormatDeserializer(private val mircColors: IntArray) {
       if (output != null) {
         output.add(FormatInfo(desc.start, plainText.length, desc.format))
       } else {
-        desc.apply(plainText, plainText.length)
+        desc.apply(plainText, plainText.length, onClickListener)
       }
     }
 

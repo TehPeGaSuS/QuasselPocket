@@ -19,11 +19,11 @@
 
 package de.kuschku.quasseldroid.ui.chat.topic
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -34,12 +34,19 @@ import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.settings.AppearanceSettings
 import de.kuschku.quasseldroid.settings.AutoCompleteSettings
 import de.kuschku.quasseldroid.settings.MessageSettings
-import de.kuschku.quasseldroid.ui.chat.input.*
+import de.kuschku.quasseldroid.ui.chat.ChatActivity
+import de.kuschku.quasseldroid.ui.chat.input.AutoCompleteAdapter
+import de.kuschku.quasseldroid.ui.chat.input.AutoCompleteHelper
+import de.kuschku.quasseldroid.ui.chat.input.EditorHelper
+import de.kuschku.quasseldroid.ui.chat.input.RichEditText
+import de.kuschku.quasseldroid.ui.chat.input.RichToolbar
 import de.kuschku.quasseldroid.util.emoji.EmojiHandler
 import de.kuschku.quasseldroid.util.helper.toLiveData
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatSerializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.ui.settings.fragment.Savable
 import de.kuschku.quasseldroid.util.ui.settings.fragment.ServiceBoundSettingsFragment
 import de.kuschku.quasseldroid.viewmodel.helper.EditorViewModelHelper
@@ -77,7 +84,22 @@ class TopicFragment : ServiceBoundSettingsFragment(), Savable {
   @Inject
   lateinit var emojiHandler: EmojiHandler
 
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
   private lateinit var editorHelper: EditorHelper
+
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
@@ -91,6 +113,7 @@ class TopicFragment : ServiceBoundSettingsFragment(), Savable {
       autoCompleteSettings,
       messageSettings,
       formatDeserializer,
+      linkClickListener,
       contentFormatter,
       modelHelper,
       emojiHandler
@@ -125,9 +148,9 @@ class TopicFragment : ServiceBoundSettingsFragment(), Savable {
     modelHelper.chat.bufferId.onNext(bufferId)
     modelHelper.bufferData.filter {
       it.info != null
-    }.firstElement().toLiveData().observe(viewLifecycleOwner, Observer {
-      chatline.setText(formatDeserializer.formatString(it?.description, true))
-    })
+    }.firstElement().toLiveData().observe(viewLifecycleOwner) {
+      chatline.setText(formatDeserializer.formatString(it?.description, true, linkClickListener))
+    }
 
     return view
   }

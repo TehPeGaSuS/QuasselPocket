@@ -25,7 +25,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.*
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import de.kuschku.libquassel.quassel.syncables.AliasManager
@@ -79,7 +78,7 @@ class AliasListFragment : ServiceBoundSettingsFragment(), Savable, Changeable {
     modelHelper.aliasManager
       .filter(Optional<AliasManager>::isPresent)
       .map(Optional<AliasManager>::get)
-      .toLiveData().observe(viewLifecycleOwner, Observer {
+      .toLiveData().observe(viewLifecycleOwner) {
         if (it != null) {
           if (this.aliasManager == null) {
             this.aliasManager = Pair(it, it.copy())
@@ -88,7 +87,7 @@ class AliasListFragment : ServiceBoundSettingsFragment(), Savable, Changeable {
             }
           }
         }
-      })
+      }
 
     return view
   }

@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class CrashFragmentProvider {
+interface CrashFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: CrashActivity): FragmentActivity
+  fun bindFragmentActivity(activity: CrashActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindClientSettingsFragment(): CrashFragment
+  fun bindClientSettingsFragment(): CrashFragment
 }

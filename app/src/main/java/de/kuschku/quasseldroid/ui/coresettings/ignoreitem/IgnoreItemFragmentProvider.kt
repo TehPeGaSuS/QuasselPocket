@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class IgnoreItemFragmentProvider {
+interface IgnoreItemFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: IgnoreItemActivity): FragmentActivity
+  fun bindFragmentActivity(activity: IgnoreItemActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindIgnoreItemFragment(): IgnoreItemFragment
+  fun bindIgnoreItemFragment(): IgnoreItemFragment
 }

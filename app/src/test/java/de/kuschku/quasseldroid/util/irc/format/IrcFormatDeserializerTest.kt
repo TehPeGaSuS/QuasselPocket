@@ -23,6 +23,8 @@ import android.os.Build
 import de.kuschku.quasseldroid.QuasseldroidTest
 import de.kuschku.quasseldroid.util.irc.format.model.FormatInfo
 import de.kuschku.quasseldroid.util.irc.format.model.IrcFormat
+import de.kuschku.quasseldroid.util.listener.LinkClickHandler
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -34,10 +36,12 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 class IrcFormatDeserializerTest {
   private lateinit var deserializer: IrcFormatDeserializer
+  private lateinit var linkClickListener: LinkClickListener
 
   @Before
   fun setUp() {
     deserializer = IrcFormatDeserializer(mircColors = colors)
+    linkClickListener = LinkClickHandler()
   }
 
   @Test
@@ -46,6 +50,7 @@ class IrcFormatDeserializerTest {
     val text = deserializer.formatString(
       str = "\u000301,01weeeeeeeeee",
       colorize = true,
+      onClickListener = linkClickListener,
       output = spans
     )
     assertEquals("weeeeeeeeee", text.toString())

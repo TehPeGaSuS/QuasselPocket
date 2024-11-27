@@ -20,9 +20,10 @@
 package de.kuschku.quasseldroid.util.irc.format.model
 
 import android.text.SpannableStringBuilder
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 
 class FormatDescription<out U : IrcFormat>(val start: Int, val format: U) {
-  fun apply(editable: SpannableStringBuilder, end: Int) {
-    format.applyTo(editable, start, end)
+  fun apply(editable: SpannableStringBuilder, end: Int, onClickListener: LinkClickListener) {
+    format.applyTo(editable, start, end, onClickListener)
   }
 }

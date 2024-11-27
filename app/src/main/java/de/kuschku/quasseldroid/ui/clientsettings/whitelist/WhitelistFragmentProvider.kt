@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class WhitelistFragmentProvider {
+interface WhitelistFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: WhitelistActivity): FragmentActivity
+  fun bindFragmentActivity(activity: WhitelistActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindWhitelistFragment(): WhitelistFragment
+  fun bindWhitelistFragment(): WhitelistFragment
 }

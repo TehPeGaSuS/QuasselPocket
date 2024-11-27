@@ -25,16 +25,16 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class UserSetupFragmentProvider {
+interface UserSetupFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: UserSetupActivity): FragmentActivity
+  fun bindFragmentActivity(activity: UserSetupActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindUserSetupIdentitySlide(): UserSetupIdentitySlide
+  fun bindUserSetupIdentitySlide(): UserSetupIdentitySlide
 
   @ContributesAndroidInjector
-  abstract fun bindUserSetupNetworkSlide(): UserSetupNetworkSlide
+  fun bindUserSetupNetworkSlide(): UserSetupNetworkSlide
 
   @ContributesAndroidInjector
-  abstract fun bindUserSetupChannelsSlide(): UserSetupChannelsSlide
+  fun bindUserSetupChannelsSlide(): UserSetupChannelsSlide
 }

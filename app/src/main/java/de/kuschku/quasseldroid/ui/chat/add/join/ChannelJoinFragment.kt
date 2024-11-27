@@ -19,6 +19,7 @@
 
 package de.kuschku.quasseldroid.ui.chat.add.join
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -27,7 +28,6 @@ import android.widget.AdapterView
 import android.widget.Button
 import android.widget.EditText
 import androidx.appcompat.widget.AppCompatSpinner
-import androidx.lifecycle.Observer
 import de.kuschku.libquassel.protocol.NetworkId
 import de.kuschku.libquassel.quassel.syncables.Network
 import de.kuschku.libquassel.util.helper.combineLatest
@@ -37,6 +37,8 @@ import de.kuschku.quasseldroid.ui.chat.ChatActivity
 import de.kuschku.quasseldroid.ui.chat.add.NetworkAdapter
 import de.kuschku.quasseldroid.ui.chat.add.NetworkItem
 import de.kuschku.quasseldroid.util.helper.toLiveData
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.service.ServiceBoundFragment
 import de.kuschku.quasseldroid.viewmodel.helper.QuasselViewModelHelper
 import javax.inject.Inject
@@ -49,8 +51,23 @@ class ChannelJoinFragment : ServiceBoundFragment() {
   @Inject
   lateinit var modelHelper: QuasselViewModelHelper
 
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
   private var hasSelectedNetwork = false
   private var networkId = NetworkId(0)
+
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
@@ -87,7 +104,7 @@ class ChannelJoinFragment : ServiceBoundFragment() {
           NetworkItem(it.networkId, it.networkName)
         }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, NetworkItem::name))
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       if (it != null) {
         networkAdapter.submitList(it)
         if (!hasSetNetwork && networkId.isValidId() && it.isNotEmpty()) {
@@ -101,24 +118,17 @@ class ChannelJoinFragment : ServiceBoundFragment() {
           hasSetNetwork = true
         }
       }
-    })
+    }
 
     join.setOnClickListener {
       join.setText(R.string.label_saving)
       join.isEnabled = false
 
-      val selectedNetworkId = NetworkId(network.selectedItemId.toInt())
-      val channelName = name.text.toString().trim()
-
-      activity?.let {
-        it.finish()
-        ChatActivity.launch(
-          it,
-          networkId = selectedNetworkId,
-          channel = channelName,
-          forceJoin = true
-        )
-      }
+      linkClickListener.openChannel(
+        networkId = NetworkId(network.selectedItemId.toInt()),
+        channel = name.text.toString().trim(),
+        forceJoin = true
+      )
     }
 
     return view

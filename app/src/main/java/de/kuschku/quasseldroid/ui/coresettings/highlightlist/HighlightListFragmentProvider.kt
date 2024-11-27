@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class HighlightListFragmentProvider {
+interface HighlightListFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: HighlightListActivity): FragmentActivity
+  fun bindFragmentActivity(activity: HighlightListActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindHighlightListFragment(): HighlightListFragment
+  fun bindHighlightListFragment(): HighlightListFragment
 }

@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class LicenseFragmentProvider {
+interface LicenseFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: LicenseActivity): FragmentActivity
+  fun bindFragmentActivity(activity: LicenseActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindLicenseFragment(): LicenseFragment
+  fun bindLicenseFragment(): LicenseFragment
 }

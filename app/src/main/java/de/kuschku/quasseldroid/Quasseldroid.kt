@@ -20,6 +20,7 @@
 package de.kuschku.quasseldroid
 
 import android.content.Context
+import dagger.android.AndroidInjector
 import dagger.android.support.DaggerApplication
 import de.kuschku.quasseldroid.app.AppDelegate
 import de.kuschku.quasseldroid.app.QuasseldroidReleaseDelegate
@@ -27,7 +28,7 @@ import de.kuschku.quasseldroid.dagger.DaggerAppComponent
 import de.kuschku.quasseldroid.util.ui.LocaleHelper
 
 open class Quasseldroid : DaggerApplication() {
-  override fun applicationInjector() = DaggerAppComponent.builder().create(this)
+  override fun applicationInjector(): AndroidInjector<Quasseldroid> = DaggerAppComponent.factory().create(this)
   open val delegate: AppDelegate = QuasseldroidReleaseDelegate(this)
 
   override fun onCreate() {

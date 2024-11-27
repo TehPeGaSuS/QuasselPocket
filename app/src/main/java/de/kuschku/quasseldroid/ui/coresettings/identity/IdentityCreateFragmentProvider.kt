@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class IdentityCreateFragmentProvider {
+interface IdentityCreateFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: IdentityCreateActivity): FragmentActivity
+  fun bindFragmentActivity(activity: IdentityCreateActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindIdentityCreateFragment(): IdentityCreateFragment
+  fun bindIdentityCreateFragment(): IdentityCreateFragment
 }

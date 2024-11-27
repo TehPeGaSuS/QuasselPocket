@@ -27,6 +27,7 @@ import de.kuschku.quasseldroid.util.ColorContext
 import de.kuschku.quasseldroid.util.avatars.AvatarHelper
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import de.kuschku.quasseldroid.viewmodel.data.BufferListItem
 import de.kuschku.quasseldroid.viewmodel.data.BufferProps
 import de.kuschku.quasseldroid.viewmodel.data.BufferStatus
@@ -36,6 +37,7 @@ class BufferPresenter @Inject constructor(
   val appearanceSettings: AppearanceSettings,
   val messageSettings: MessageSettings,
   val ircFormatDeserializer: IrcFormatDeserializer,
+  val linkClickListener: LinkClickListener,
   val contentFormatter: ContentFormatter,
   val colorContext: ColorContext
 ) {
@@ -43,7 +45,7 @@ class BufferPresenter @Inject constructor(
     return props.copy(
       name = when {
         props.info.type.hasFlag(Buffer_Type.QueryBuffer)  ->
-          ircFormatDeserializer.formatString(props.info.bufferName, messageSettings.colorizeMirc)
+          ircFormatDeserializer.formatString(props.info.bufferName, messageSettings.colorizeMirc, linkClickListener)
         props.info.type.hasFlag(Buffer_Type.StatusBuffer) ->
           props.network.networkName
         else                                              ->
@@ -51,7 +53,8 @@ class BufferPresenter @Inject constructor(
       },
       description = ircFormatDeserializer.formatString(
         props.description.toString(),
-        colorize = messageSettings.colorizeMirc
+        messageSettings.colorizeMirc,
+        linkClickListener
       ),
       fallbackDrawable = if (props.info.type.hasFlag(Buffer_Type.QueryBuffer)) {
         props.ircUser?.let {

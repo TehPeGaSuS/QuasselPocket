@@ -19,6 +19,7 @@
 
 package de.kuschku.quasseldroid.ui.chat.add.query
 
+import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -29,7 +30,6 @@ import android.widget.AdapterView
 import android.widget.Button
 import android.widget.EditText
 import androidx.appcompat.widget.AppCompatSpinner
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -60,6 +60,8 @@ import de.kuschku.quasseldroid.util.helper.styledAttributes
 import de.kuschku.quasseldroid.util.helper.toLiveData
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.service.ServiceBoundFragment
 import de.kuschku.quasseldroid.viewmodel.data.Avatar
 import de.kuschku.quasseldroid.viewmodel.data.IrcUserItem
@@ -69,6 +71,7 @@ import de.kuschku.quasseldroid.viewmodel.helper.QueryCreateViewModelHelper
 import io.reactivex.Observable
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlin.math.min
 
 class QueryCreateFragment : ServiceBoundFragment() {
   lateinit var network: AppCompatSpinner
@@ -88,8 +91,23 @@ class QueryCreateFragment : ServiceBoundFragment() {
   @Inject
   lateinit var contentFormatter: ContentFormatter
 
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
   private var hasSelectedNetwork = false
   private var networkId = NetworkId(0)
+
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
@@ -129,7 +147,7 @@ class QueryCreateFragment : ServiceBoundFragment() {
           NetworkItem(it.networkId, it.networkName)
         }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, NetworkItem::name))
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       if (it != null) {
         networkAdapter.submitList(it)
         if (!hasSetNetwork && networkId.isValidId() && it.isNotEmpty()) {
@@ -143,7 +161,7 @@ class QueryCreateFragment : ServiceBoundFragment() {
           hasSetNetwork = true
         }
       }
-    })
+    }
 
     name.addTextChangedListener(object : TextWatcher {
       override fun afterTextChanged(s: Editable?) {
@@ -266,10 +284,12 @@ class QueryCreateFragment : ServiceBoundFragment() {
             MessageSettings.ShowPrefixMode.ALL ->
               it.modes
             else                               ->
-              it.modes.substring(0, Math.min(it.modes.length, 1))
+              it.modes.substring(0, min(it.modes.length, 1))
           },
           realname = ircFormatDeserializer.formatString(
-            it.realname.toString(), messageSettings.colorizeMirc
+            it.realname.toString(),
+            messageSettings.colorizeMirc,
+            linkClickListener,
           ),
           avatarUrls = AvatarHelper.avatar(messageSettings, it, avatarSize)
         )
@@ -279,9 +299,9 @@ class QueryCreateFragment : ServiceBoundFragment() {
       }.sortedBy {
         it.lowestMode
       }.toList()
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       nickListAdapter.submitList(it)
-    })
+    }
 
     query.setOnClickListener {
       val selectedNetworkId = NetworkId(network.selectedItemId.toInt())
@@ -297,15 +317,12 @@ class QueryCreateFragment : ServiceBoundFragment() {
     query.setText(R.string.label_saving)
     query.isEnabled = false
 
-    activity?.let {
-      it.finish()
-      ChatActivity.launch(
-        it,
-        networkId = selectedNetworkId,
-        nickName = nickName,
-        forceJoin = true
-      )
-    }
+    linkClickListener.openDirectMessage(
+      networkId = selectedNetworkId,
+      nickName = nickName,
+      forceJoin = true
+    )
+    activity?.finish()
   }
 
   override fun onSaveInstanceState(outState: Bundle) {

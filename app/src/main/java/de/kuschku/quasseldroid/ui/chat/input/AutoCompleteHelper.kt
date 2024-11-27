@@ -20,7 +20,6 @@
 package de.kuschku.quasseldroid.ui.chat.input
 
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.Observer
 import de.kuschku.libquassel.protocol.BufferId
 import de.kuschku.libquassel.protocol.Buffer_Type
 import de.kuschku.libquassel.quassel.syncables.IrcChannel
@@ -43,6 +42,7 @@ import de.kuschku.quasseldroid.util.helper.styledAttributes
 import de.kuschku.quasseldroid.util.helper.toLiveData
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import de.kuschku.quasseldroid.viewmodel.data.AutoCompleteItem
 import de.kuschku.quasseldroid.viewmodel.data.BufferStatus
 import de.kuschku.quasseldroid.viewmodel.helper.EditorViewModelHelper
@@ -53,6 +53,7 @@ class AutoCompleteHelper(
   private val autoCompleteSettings: AutoCompleteSettings,
   private val messageSettings: MessageSettings,
   private val ircFormatDeserializer: IrcFormatDeserializer,
+  private val linkClickListener: LinkClickListener,
   private val contentFormatter: ContentFormatter,
   private val helper: EditorViewModelHelper,
   private val emojiHandler: EmojiHandler,
@@ -86,32 +87,32 @@ class AutoCompleteHelper(
   private val colorContext = ColorContext(activity, messageSettings)
 
   init {
-    helper.autoCompleteData.toLiveData().observe(activity, Observer {
+    helper.autoCompleteData.toLiveData().observe(activity) {
       val query = it?.first ?: ""
       val shouldShowResults =
         (autoCompleteSettings.auto && query.length >= 3) ||
-        (autoCompleteSettings.prefix && autoCompleteSettings.nicks && query.startsWith('@')) ||
-        (autoCompleteSettings.prefix && autoCompleteSettings.buffers && query.startsWith('#')) ||
-        (autoCompleteSettings.prefix && autoCompleteSettings.aliases && query.startsWith('/')) ||
-        (autoCompleteSettings.prefix && autoCompleteSettings.emoji && query.startsWith(':'))
+          (autoCompleteSettings.prefix && autoCompleteSettings.nicks && query.startsWith('@')) ||
+          (autoCompleteSettings.prefix && autoCompleteSettings.buffers && query.startsWith('#')) ||
+          (autoCompleteSettings.prefix && autoCompleteSettings.aliases && query.startsWith('/')) ||
+          (autoCompleteSettings.prefix && autoCompleteSettings.emoji && query.startsWith(':'))
       val list = if (shouldShowResults) it?.second.orEmpty() else emptyList()
       val data = list.filter {
         it is AutoCompleteItem.AliasItem && autoCompleteSettings.aliases ||
-        it is AutoCompleteItem.UserItem && autoCompleteSettings.nicks ||
-        it is AutoCompleteItem.ChannelItem && autoCompleteSettings.buffers ||
-        it is AutoCompleteItem.EmojiItem && autoCompleteSettings.emoji
+          it is AutoCompleteItem.UserItem && autoCompleteSettings.nicks ||
+          it is AutoCompleteItem.ChannelItem && autoCompleteSettings.buffers ||
+          it is AutoCompleteItem.EmojiItem && autoCompleteSettings.emoji
       }.map {
         when (it) {
-          is AutoCompleteItem.UserItem    -> {
+          is AutoCompleteItem.UserItem -> {
             val nickName = it.nick
             val senderColorIndex = SenderColorUtil.senderColor(nickName)
             val rawInitial = nickName.trimStart(*IGNORED_CHARS).firstOrNull()
-                             ?: nickName.firstOrNull()
+              ?: nickName.firstOrNull()
             val initial = rawInitial?.uppercase().toString()
             val useSelfColor = when (messageSettings.colorizeNicknames) {
-              MessageSettings.SenderColorMode.ALL          -> false
+              MessageSettings.SenderColorMode.ALL -> false
               MessageSettings.SenderColorMode.ALL_BUT_MINE -> it.self
-              MessageSettings.SenderColorMode.NONE         -> true
+              MessageSettings.SenderColorMode.NONE -> true
             }
             val senderColor = if (useSelfColor) selfColor else senderColors[senderColorIndex]
             it.copy(
@@ -120,15 +121,19 @@ class AutoCompleteHelper(
               modes = when (messageSettings.showPrefix) {
                 MessageSettings.ShowPrefixMode.ALL ->
                   it.modes
-                else                               ->
+
+                else ->
                   it.modes.substring(0, Math.min(it.modes.length, 1))
               },
               realname = ircFormatDeserializer.formatString(
-                it.realname.toString(), messageSettings.colorizeMirc
+                it.realname.toString(),
+                messageSettings.colorizeMirc,
+                linkClickListener,
               ),
               avatarUrls = AvatarHelper.avatar(messageSettings, it)
             )
           }
+
           is AutoCompleteItem.ChannelItem -> {
             val color = if (it.bufferStatus == BufferStatus.ONLINE) colorAccent
             else colorAway
@@ -137,13 +142,14 @@ class AutoCompleteHelper(
               icon = colorContext.buildTextDrawable("#", color)
             )
           }
-          else                            -> it
+
+          else -> it
         }
       }
       for (dataListener in dataListeners) {
         dataListener(data)
       }
-    })
+    }
   }
 
   fun setAutocompleteListener(listener: ((AutoCompletionState) -> Unit)?) {
@@ -233,7 +239,7 @@ class AutoCompleteHelper(
         val prefixModes = network.prefixModes()
 
         val lowestMode = userModes.mapNotNull(prefixModes::indexOf).minOrNull()
-                         ?: prefixModes.size
+          ?: prefixModes.size
 
         AutoCompleteItem.UserItem(
           user.nick(),
@@ -271,9 +277,9 @@ class AutoCompleteHelper(
           fullAutoComplete(sessionOptional, id, lastWord)
         }?.filter {
           it is AutoCompleteItem.AliasItem && autoCompleteSettings.aliases ||
-          it is AutoCompleteItem.UserItem && autoCompleteSettings.nicks ||
-          it is AutoCompleteItem.ChannelItem && autoCompleteSettings.buffers ||
-          it is AutoCompleteItem.EmojiItem && autoCompleteSettings.emoji
+            it is AutoCompleteItem.UserItem && autoCompleteSettings.nicks ||
+            it is AutoCompleteItem.ChannelItem && autoCompleteSettings.buffers ||
+            it is AutoCompleteItem.EmojiItem && autoCompleteSettings.emoji
         }.orEmpty()
 
         if (previous != null && originalWord.first == previous.originalWord && originalWord.second.start == previous.range.start) {

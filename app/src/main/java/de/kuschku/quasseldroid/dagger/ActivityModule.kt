@@ -102,172 +102,172 @@ import de.kuschku.quasseldroid.ui.setup.user.UserSetupActivity
 import de.kuschku.quasseldroid.ui.setup.user.UserSetupFragmentProvider
 
 @Module
-abstract class ActivityModule {
+interface ActivityModule {
   @ActivityScope
   @ContributesAndroidInjector(modules = [ChatActivityModule::class, ChatFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindChatActivity(): ChatActivity
+  fun bindChatActivity(): ChatActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [ArchiveFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindArchiveActivity(): ArchiveActivity
+  fun bindArchiveActivity(): ArchiveActivity
 
   // Info
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [UserInfoFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindUserInfoActivity(): UserInfoActivity
+  fun bindUserInfoActivity(): UserInfoActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [ChannelInfoFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindChannelInfoActivity(): ChannelInfoActivity
+  fun bindChannelInfoActivity(): ChannelInfoActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [CoreInfoFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindCoreInfoActivity(): CoreInfoActivity
+  fun bindCoreInfoActivity(): CoreInfoActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [TopicFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindTopicActivity(): TopicActivity
+  fun bindTopicActivity(): TopicActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [ChannelListFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindChannelListActivity(): ChannelListActivity
+  fun bindChannelListActivity(): ChannelListActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [CertificateInfoFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindCertificateInfoActivity(): CertificateInfoActivity
+  fun bindCertificateInfoActivity(): CertificateInfoActivity
 
   // Add
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [ChannelCreateFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindChannelCreateActivity(): ChannelCreateActivity
+  fun bindChannelCreateActivity(): ChannelCreateActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [ChannelJoinFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindChannelJoinActivity(): ChannelJoinActivity
+  fun bindChannelJoinActivity(): ChannelJoinActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [QueryCreateFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindQueryCreateActivity(): QueryCreateActivity
+  fun bindQueryCreateActivity(): QueryCreateActivity
 
   // Client Settings
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [ClientSettingsFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindClientSettingsActivity(): ClientSettingsActivity
+  fun bindClientSettingsActivity(): ClientSettingsActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [WhitelistFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindWhitelistActivity(): WhitelistActivity
+  fun bindWhitelistActivity(): WhitelistActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [CrashFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindCrashActivity(): CrashActivity
+  fun bindCrashActivity(): CrashActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [AboutFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindAboutActivity(): AboutActivity
+  fun bindAboutActivity(): AboutActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [LicenseFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindLicenseActivity(): LicenseActivity
+  fun bindLicenseActivity(): LicenseActivity
 
   // Core Settings
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [CoreSettingsFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindCoreSettingsActivity(): CoreSettingsActivity
+  fun bindCoreSettingsActivity(): CoreSettingsActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [NetworkCreateFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindNetworkCreateActivity(): NetworkCreateActivity
+  fun bindNetworkCreateActivity(): NetworkCreateActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [NetworkEditFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindNetworkEditActivity(): NetworkEditActivity
+  fun bindNetworkEditActivity(): NetworkEditActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [NetworkServerFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindNetworkServerActivity(): NetworkServerActivity
+  fun bindNetworkServerActivity(): NetworkServerActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [IdentityCreateFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindIdentityCreateActivity(): IdentityCreateActivity
+  fun bindIdentityCreateActivity(): IdentityCreateActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [IdentityEditFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindIdentityEditActivity(): IdentityEditActivity
+  fun bindIdentityEditActivity(): IdentityEditActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [ChatlistCreateFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindChatListCreateActivity(): ChatlistCreateActivity
+  fun bindChatListCreateActivity(): ChatlistCreateActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [ChatlistEditFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindChatListEditActivity(): ChatlistEditActivity
+  fun bindChatListEditActivity(): ChatlistEditActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [IgnoreListFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindIgnoreListActivity(): IgnoreListActivity
+  fun bindIgnoreListActivity(): IgnoreListActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [IgnoreItemFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindIgnoreItemActivity(): IgnoreItemActivity
+  fun bindIgnoreItemActivity(): IgnoreItemActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [HighlightListFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindHighlightListActivity(): HighlightListActivity
+  fun bindHighlightListActivity(): HighlightListActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [HighlightRuleFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindHighlightRuleActivity(): HighlightRuleActivity
+  fun bindHighlightRuleActivity(): HighlightRuleActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [AliasListFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindAliasListActivity(): AliasListActivity
+  fun bindAliasListActivity(): AliasListActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [AliasItemFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindAliasItemActivity(): AliasItemActivity
+  fun bindAliasItemActivity(): AliasItemActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [NetworkConfigFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindNetworkConfigActivity(): NetworkConfigActivity
+  fun bindNetworkConfigActivity(): NetworkConfigActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [PasswordChangeFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindPasswordChangeActivity(): PasswordChangeActivity
+  fun bindPasswordChangeActivity(): PasswordChangeActivity
 
   // Setup
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [AccountSetupFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindAccountSetupActivity(): AccountSetupActivity
+  fun bindAccountSetupActivity(): AccountSetupActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [AccountSelectionFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindAccountSelectionActivity(): AccountSelectionActivity
+  fun bindAccountSelectionActivity(): AccountSelectionActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [AccountEditFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindAccountEditActivity(): AccountEditActivity
+  fun bindAccountEditActivity(): AccountEditActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [UserSetupFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindUserSetupActivity(): UserSetupActivity
+  fun bindUserSetupActivity(): UserSetupActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [NetworkSetupFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindNetworkSetupActivity(): NetworkSetupActivity
+  fun bindNetworkSetupActivity(): NetworkSetupActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [CoreSetupFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
-  abstract fun bindCoreSetupActivity(): CoreSetupActivity
+  fun bindCoreSetupActivity(): CoreSetupActivity
 
   // Service
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [QuasselServiceModule::class, SettingsModule::class, DatabaseModule::class])
-  abstract fun bindQuasselService(): QuasselService
+  fun bindQuasselService(): QuasselService
 }

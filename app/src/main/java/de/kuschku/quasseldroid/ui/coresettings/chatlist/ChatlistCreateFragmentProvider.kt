@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class ChatlistCreateFragmentProvider {
+interface ChatlistCreateFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: ChatlistCreateActivity): FragmentActivity
+  fun bindFragmentActivity(activity: ChatlistCreateActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindChatListCreateFragment(): ChatListCreateFragment
+  fun bindChatListCreateFragment(): ChatListCreateFragment
 }

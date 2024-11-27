@@ -25,7 +25,7 @@ import de.kuschku.quasseldroid.ui.chat.messages.MessageRenderer
 import de.kuschku.quasseldroid.ui.chat.messages.QuasselMessageRenderer
 
 @Module
-abstract class ChatActivityModule {
+interface ChatActivityModule {
   @Binds
-  abstract fun bindMessageRenderer(messageRenderer: QuasselMessageRenderer): MessageRenderer
+  fun bindMessageRenderer(messageRenderer: QuasselMessageRenderer): MessageRenderer
 }

@@ -27,7 +27,6 @@ import android.widget.AdapterView
 import android.widget.EditText
 import android.widget.Spinner
 import androidx.appcompat.widget.SwitchCompat
-import androidx.lifecycle.Observer
 import de.kuschku.libquassel.protocol.Buffer_Activity
 import de.kuschku.libquassel.protocol.Buffer_Type
 import de.kuschku.libquassel.protocol.NetworkId
@@ -113,7 +112,7 @@ abstract class ChatListBaseFragment(private val initDefault: Boolean) :
       combineLatest(it.values.map(Network::liveNetworkInfo)).map {
         it.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, INetwork.NetworkInfo::networkName))
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       if (it != null) {
         val selectOriginal = networkId.selectedItemId == Spinner.INVALID_ROW_ID
         networkAdapter.submitList(listOf(null) + it)
@@ -123,30 +122,32 @@ abstract class ChatListBaseFragment(private val initDefault: Boolean) :
           }
         }
       }
-    })
+    }
 
     if (initDefault) {
       modelHelper.connectedSession
         .filter(Optional<ISession>::isPresent)
         .map(Optional<ISession>::get)
         .firstElement()
-        .toLiveData().observe(viewLifecycleOwner, Observer {
+        .toLiveData().observe(viewLifecycleOwner) {
           it?.let {
-            update(Defaults.bufferViewConfig(requireContext(), it.proxy),
-                   minimumActivityAdapter,
-                   networkAdapter)
+            update(
+              Defaults.bufferViewConfig(requireContext(), it.proxy),
+              minimumActivityAdapter,
+              networkAdapter
+            )
           }
-        })
+        }
     } else {
       modelHelper.bufferViewConfigMap.map { Optional.ofNullable(it[chatlistId]) }
         .filter(Optional<BufferViewConfig>::isPresent)
         .map(Optional<BufferViewConfig>::get)
         .firstElement()
-        .toLiveData().observe(viewLifecycleOwner, Observer {
+        .toLiveData().observe(viewLifecycleOwner) {
           it?.let {
             update(it, minimumActivityAdapter, networkAdapter)
           }
-        })
+        }
     }
 
     networkId.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {

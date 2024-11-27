@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class AliasListFragmentProvider {
+interface AliasListFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: AliasListActivity): FragmentActivity
+  fun bindFragmentActivity(activity: AliasListActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindAliasListFragment(): AliasListFragment
+  fun bindAliasListFragment(): AliasListFragment
 }

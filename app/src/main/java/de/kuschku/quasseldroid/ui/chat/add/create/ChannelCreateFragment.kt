@@ -19,6 +19,7 @@
 
 package de.kuschku.quasseldroid.ui.chat.add.create
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -28,7 +29,6 @@ import android.widget.Button
 import android.widget.EditText
 import androidx.appcompat.widget.AppCompatSpinner
 import androidx.appcompat.widget.SwitchCompat
-import androidx.lifecycle.Observer
 import de.kuschku.libquassel.protocol.Buffer_Type
 import de.kuschku.libquassel.protocol.NetworkId
 import de.kuschku.libquassel.quassel.syncables.IrcChannel
@@ -43,10 +43,11 @@ import de.kuschku.quasseldroid.ui.chat.add.NetworkAdapter
 import de.kuschku.quasseldroid.ui.chat.add.NetworkItem
 import de.kuschku.quasseldroid.util.helper.setDependent
 import de.kuschku.quasseldroid.util.helper.toLiveData
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.ui.settings.fragment.ServiceBoundSettingsFragment
 import de.kuschku.quasseldroid.viewmodel.helper.QuasselViewModelHelper
 import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
 import javax.inject.Inject
 
 class ChannelCreateFragment : ServiceBoundSettingsFragment() {
@@ -62,8 +63,23 @@ class ChannelCreateFragment : ServiceBoundSettingsFragment() {
   @Inject
   lateinit var modelHelper: QuasselViewModelHelper
 
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
   private var hasSelectedNetwork = false
   private var networkId = NetworkId(0)
+
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
@@ -105,7 +121,7 @@ class ChannelCreateFragment : ServiceBoundSettingsFragment() {
           NetworkItem(it.networkId, it.networkName)
         }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, NetworkItem::name))
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       if (it != null) {
         networkAdapter.submitList(it)
         if (!hasSetNetwork && networkId.isValidId() && it.isNotEmpty()) {
@@ -119,7 +135,7 @@ class ChannelCreateFragment : ServiceBoundSettingsFragment() {
           hasSetNetwork = true
         }
       }
-    })
+    }
 
     passwordProtected.setDependent(passwordGroup)
 
@@ -156,12 +172,7 @@ class ChannelCreateFragment : ServiceBoundSettingsFragment() {
             }
           }
 
-          activity?.let {
-            it.finish()
-            ChatActivity.launch(it,
-                                bufferId = existingBuffer.bufferId
-            )
-          }
+          linkClickListener.openBuffer(bufferId = existingBuffer.bufferId)
         } else {
           bufferSyncer.find(
             networkId = selectedNetworkId,
@@ -189,7 +200,7 @@ class ChannelCreateFragment : ServiceBoundSettingsFragment() {
 
                 activity?.let {
                   it.finish()
-                  ChatActivity.launch(it,
+                  linkClickListener.openChannel(
                     networkId = selectedNetworkId,
                     channel = channelName
                   )

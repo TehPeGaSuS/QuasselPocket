@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class PasswordChangeFragmentProvider {
+interface PasswordChangeFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: PasswordChangeActivity): FragmentActivity
+  fun bindFragmentActivity(activity: PasswordChangeActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindPasswordChangeFragment(): PasswordChangeFragment
+  fun bindPasswordChangeFragment(): PasswordChangeFragment
 }

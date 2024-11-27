@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class HighlightRuleFragmentProvider {
+interface HighlightRuleFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: HighlightRuleActivity): FragmentActivity
+  fun bindFragmentActivity(activity: HighlightRuleActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindHighlightRuleFragment(): HighlightRuleFragment
+  fun bindHighlightRuleFragment(): HighlightRuleFragment
 }

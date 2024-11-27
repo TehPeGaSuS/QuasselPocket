@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class CertificateInfoFragmentProvider {
+interface CertificateInfoFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: CertificateInfoActivity): FragmentActivity
+  fun bindFragmentActivity(activity: CertificateInfoActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindCertificateInfoFragment(): CertificateInfoFragment
+  fun bindCertificateInfoFragment(): CertificateInfoFragment
 }

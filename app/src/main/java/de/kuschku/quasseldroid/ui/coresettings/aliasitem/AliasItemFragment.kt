@@ -20,6 +20,7 @@
 package de.kuschku.quasseldroid.ui.coresettings.aliasitem
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -35,11 +36,18 @@ import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.settings.AppearanceSettings
 import de.kuschku.quasseldroid.settings.AutoCompleteSettings
 import de.kuschku.quasseldroid.settings.MessageSettings
-import de.kuschku.quasseldroid.ui.chat.input.*
+import de.kuschku.quasseldroid.ui.chat.ChatActivity
+import de.kuschku.quasseldroid.ui.chat.input.AutoCompleteAdapter
+import de.kuschku.quasseldroid.ui.chat.input.AutoCompleteHelper
+import de.kuschku.quasseldroid.ui.chat.input.EditorHelper
+import de.kuschku.quasseldroid.ui.chat.input.RichEditText
+import de.kuschku.quasseldroid.ui.chat.input.RichToolbar
 import de.kuschku.quasseldroid.util.emoji.EmojiHandler
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatSerializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.ui.settings.fragment.Changeable
 import de.kuschku.quasseldroid.util.ui.settings.fragment.Savable
 import de.kuschku.quasseldroid.util.ui.settings.fragment.ServiceBoundSettingsFragment
@@ -65,6 +73,10 @@ class AliasItemFragment : ServiceBoundSettingsFragment(), Savable, Changeable {
   lateinit var formatDeserializer: IrcFormatDeserializer
 
   @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
+  @Inject
   lateinit var contentFormatter: ContentFormatter
 
   @Inject
@@ -82,6 +94,17 @@ class AliasItemFragment : ServiceBoundSettingsFragment(), Savable, Changeable {
   private lateinit var editorHelper: EditorHelper
 
   private var rule: IAliasManager.Alias? = null
+
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
@@ -101,6 +124,7 @@ class AliasItemFragment : ServiceBoundSettingsFragment(), Savable, Changeable {
       autoCompleteSettings,
       messageSettings,
       formatDeserializer,
+      linkClickListener,
       contentFormatter,
       modelHelper,
       emojiHandler
@@ -133,7 +157,7 @@ class AliasItemFragment : ServiceBoundSettingsFragment(), Savable, Changeable {
 
     rule?.let { data ->
       name.setText(data.name ?: "")
-      expansion.setText(formatDeserializer.formatString(data.expansion, true))
+      expansion.setText(formatDeserializer.formatString(data.expansion, true, linkClickListener))
     }
 
     return view

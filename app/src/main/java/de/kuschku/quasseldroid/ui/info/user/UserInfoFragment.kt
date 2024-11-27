@@ -33,7 +33,6 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -63,6 +62,9 @@ import de.kuschku.quasseldroid.util.helper.*
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
 import de.kuschku.quasseldroid.util.irc.format.spans.IrcItalicSpan
+import de.kuschku.quasseldroid.util.listener.AutocompleteTextListener
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.service.ServiceBoundFragment
 import de.kuschku.quasseldroid.util.ui.BetterLinkMovementMethod
 import de.kuschku.quasseldroid.util.ui.LinkLongClickMenuHelper
@@ -110,7 +112,25 @@ class UserInfoFragment : ServiceBoundFragment() {
   @Inject
   lateinit var modelHelper: EditorViewModelHelper
 
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
+  @Inject
+  lateinit var autocompleteTextListener: AutocompleteTextListener
+
   private var actualUrl: String? = null
+
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
@@ -146,6 +166,9 @@ class UserInfoFragment : ServiceBoundFragment() {
     var currentIrcUser: IrcUser?
 
     val commonChannelsAdapter = ChannelAdapter()
+    commonChannelsAdapter.setOnClickListener { networkId, channel ->
+      linkClickListener.openChannel(networkId, channel)
+    }
     commonChannels.layoutManager = LinearLayoutManager(context)
     commonChannels.itemAnimator = DefaultItemAnimator()
     commonChannels.adapter = commonChannelsAdapter
@@ -256,7 +279,7 @@ class UserInfoFragment : ServiceBoundFragment() {
           )
         }
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       val live = it
       val user = it.meta
 
@@ -275,6 +298,7 @@ class UserInfoFragment : ServiceBoundFragment() {
             is String -> {
               actualUrl = model
             }
+
             is Avatar.MatrixAvatar -> {
               runInBackground {
                 matrixApi.avatarUrl(model.userId).execute().body()
@@ -295,10 +319,11 @@ class UserInfoFragment : ServiceBoundFragment() {
           }
         }
       }
-      nick.text = ircFormatDeserializer.formatString(user.nick, messageSettings.colorizeMirc)
+      nick.text = ircFormatDeserializer.formatString(user.nick, messageSettings.colorizeMirc, linkClickListener)
       val (content, _) = contentFormatter.formatContent(
         user.realName ?: "",
-        networkId = user.networkId
+        networkId = user.networkId,
+        linkClickListener = linkClickListener,
       )
       realName.text = content
       realName.visibleIf(!user.realName.isNullOrBlank() && user.realName != user.nick)
@@ -314,13 +339,15 @@ class UserInfoFragment : ServiceBoundFragment() {
       accountContainer.visibleIf(!user.account.isNullOrBlank())
       val (userIdent, _) = contentFormatter.formatContent(
         user.user ?: "",
-        networkId = user.networkId
+        networkId = user.networkId,
+        linkClickListener = linkClickListener,
       )
       ident.text = userIdent
       identContainer.visibleIf(userIdent.isNotBlank())
       val (userHost, _) = contentFormatter.formatContent(
         user.host ?: "",
-        networkId = user.networkId
+        networkId = user.networkId,
+        linkClickListener = linkClickListener,
       )
       host.text = userHost
       hostContainer.visibleIf(userHost.isNotBlank())
@@ -336,7 +363,8 @@ class UserInfoFragment : ServiceBoundFragment() {
           )
 
           if (info != null) {
-            ChatActivity.launch(view.context, bufferId = info.bufferId)
+            linkClickListener.openBuffer(bufferId = info.bufferId)
+            activity?.finish()
           } else {
             modelHelper.allBuffers.map {
               listOfNotNull(it.find {
@@ -344,11 +372,12 @@ class UserInfoFragment : ServiceBoundFragment() {
               })
             }.filter {
               it.isNotEmpty()
-            }.firstElement().toLiveData().observe(viewLifecycleOwner, Observer {
+            }.firstElement().toLiveData().observe(viewLifecycleOwner) {
               it?.firstOrNull()?.let { info ->
-                ChatActivity.launch(view.context, bufferId = info.bufferId)
+                linkClickListener.openBuffer(bufferId = info.bufferId)
+                activity?.finish()
               }
-            })
+            }
 
             session.bufferSyncer.find(
               networkId = user.networkId,
@@ -381,6 +410,7 @@ class UserInfoFragment : ServiceBoundFragment() {
                 ignoreMenu = null
                 true
               }
+
               it.itemId == R.id.action_show -> {
                 IgnoreListActivity.launch(
                   view.context
@@ -389,11 +419,13 @@ class UserInfoFragment : ServiceBoundFragment() {
                 ignoreMenu = null
                 true
               }
+
               it.isCheckable -> {
                 modelHelper.ignoreListManager.value?.orNull()
                   ?.requestToggleIgnoreRule(it.title.toString())
                 true
               }
+
               else -> false
             }
           }
@@ -404,7 +436,8 @@ class UserInfoFragment : ServiceBoundFragment() {
         }
       }
       actionMention.setOnClickListener { view ->
-        ChatActivity.launch(view.context, sharedText = "${user.nick}: ")
+        autocompleteTextListener.autocompleteText(user.nick, ": ")
+        activity?.finish()
       }
       actionWhois.setOnClickListener { view ->
         modelHelper.connectedSession {
@@ -432,7 +465,7 @@ class UserInfoFragment : ServiceBoundFragment() {
         }
       }
       commonChannelsAdapter.submitList(live.channels)
-    })
+    }
 
     avatar.setOnClickListener {
       actualUrl?.let {

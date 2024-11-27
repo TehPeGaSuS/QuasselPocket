@@ -29,14 +29,15 @@ import androidx.recyclerview.widget.RecyclerView
 import de.kuschku.libquassel.quassel.syncables.IrcListHelper
 import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.databinding.WidgetChannelSearchBinding
-import de.kuschku.quasseldroid.ui.chat.ChatActivity
 import de.kuschku.quasseldroid.util.ColorContext
 import de.kuschku.quasseldroid.util.helper.styledAttributes
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import javax.inject.Inject
 
 class ChannelListAdapter @Inject constructor(
   private val contentFormatter: ContentFormatter,
+  private var linkClickListener: LinkClickListener,
   context: Context,
   colorContext: ColorContext
 ) :
@@ -55,12 +56,17 @@ class ChannelListAdapter @Inject constructor(
     getColor(0, 0)
   }
 
+  fun setOnClickListener(listener: LinkClickListener) {
+    this.linkClickListener = listener
+  }
+
   private val fallbackDrawable = colorContext.buildTextDrawable("#", colorAccent)
 
   override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ChannelViewHolder {
     return ChannelViewHolder(
       WidgetChannelSearchBinding.inflate(LayoutInflater.from(parent.context), parent, false),
       contentFormatter,
+      linkClickListener,
       fallbackDrawable
     )
   }
@@ -72,6 +78,7 @@ class ChannelListAdapter @Inject constructor(
   class ChannelViewHolder(
     private val binding: WidgetChannelSearchBinding,
     private val contentFormatter: ContentFormatter,
+    private val linkClickListener: LinkClickListener,
     fallbackDrawable: Drawable
   ) : RecyclerView.ViewHolder(binding.root) {
     private var data: IrcListHelper.ChannelDescription? = null
@@ -80,11 +87,7 @@ class ChannelListAdapter @Inject constructor(
       binding.status.setImageDrawable(fallbackDrawable)
       itemView.setOnClickListener {
         data?.let {
-          ChatActivity.launch(
-            itemView.context,
-            networkId = it.netId,
-            channel = it.channelName
-          )
+          linkClickListener.openChannel(it.netId, it.channelName)
         }
       }
     }
@@ -93,7 +96,8 @@ class ChannelListAdapter @Inject constructor(
       binding.name.text = data.channelName
       val (content, hasSpoilers) = contentFormatter.formatContent(
         data.topic,
-        networkId = data.netId
+        networkId = data.netId,
+        linkClickListener = linkClickListener
       )
       binding.topic.text = content
       binding.users.text = itemView.context.resources.getQuantityString(R.plurals.label_user_count,

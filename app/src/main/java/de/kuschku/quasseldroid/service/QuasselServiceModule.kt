@@ -26,10 +26,10 @@ import de.kuschku.quasseldroid.ui.chat.messages.MessageRenderer
 import de.kuschku.quasseldroid.ui.chat.messages.QuasselMessageRenderer
 
 @Module
-abstract class QuasselServiceModule {
+interface QuasselServiceModule {
   @Binds
-  abstract fun bindContext(service: QuasselService): Context
+  fun bindContext(service: QuasselService): Context
 
   @Binds
-  abstract fun bindMessageRenderer(messageRenderer: QuasselMessageRenderer): MessageRenderer
+  fun bindMessageRenderer(messageRenderer: QuasselMessageRenderer): MessageRenderer
 }

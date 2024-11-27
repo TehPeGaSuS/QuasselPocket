@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class CoreSettingsFragmentProvider {
+interface CoreSettingsFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: CoreSettingsActivity): FragmentActivity
+  fun bindFragmentActivity(activity: CoreSettingsActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindCoreSettingsFragment(): CoreSettingsFragment
+  fun bindCoreSettingsFragment(): CoreSettingsFragment
 }

@@ -32,6 +32,7 @@ import de.kuschku.quasseldroid.util.Patterns
 import de.kuschku.quasseldroid.util.TextValidator
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatSerializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import javax.inject.Inject
 
 class UserSetupIdentitySlide : SlideFragment() {
@@ -46,6 +47,10 @@ class UserSetupIdentitySlide : SlideFragment() {
   @Inject
   lateinit var ircFormatDeserializer: IrcFormatDeserializer
 
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
   override fun isValid(): Boolean {
     return nickValidator.isValid
   }
@@ -57,7 +62,7 @@ class UserSetupIdentitySlide : SlideFragment() {
     if (data.containsKey("nick"))
       nickField.setText(data.getString("nick"))
     if (data.containsKey("realname"))
-      realnameField.setText(ircFormatDeserializer.formatString(data.getString("realname"), true))
+      realnameField.setText(ircFormatDeserializer.formatString(data.getString("realname"), true, linkClickListener))
     updateValidity()
   }
 

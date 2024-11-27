@@ -23,17 +23,20 @@ import dagger.Component
 import dagger.android.AndroidInjector
 import dagger.android.support.AndroidSupportInjectionModule
 import de.kuschku.quasseldroid.Quasseldroid
+import de.kuschku.quasseldroid.util.listener.ListenerModule
 import javax.inject.Singleton
+
 
 @Singleton
 @Component(
   modules = [
     AndroidSupportInjectionModule::class,
     AppModule::class,
-    ActivityModule::class
+    ActivityModule::class,
+    ListenerModule::class,
   ]
 )
 interface AppComponent : AndroidInjector<Quasseldroid> {
-  @Component.Builder
-  abstract class Builder : AndroidInjector.Builder<Quasseldroid>()
+  @Component.Factory
+  interface Factory : AndroidInjector.Factory<Quasseldroid>
 }

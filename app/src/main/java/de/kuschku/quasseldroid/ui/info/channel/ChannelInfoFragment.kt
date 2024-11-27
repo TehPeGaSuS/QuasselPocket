@@ -19,6 +19,7 @@
 
 package de.kuschku.quasseldroid.ui.info.channel
 
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -26,7 +27,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import androidx.lifecycle.Observer
 import de.kuschku.libquassel.protocol.BufferId
 import de.kuschku.libquassel.protocol.Buffer_Type
 import de.kuschku.libquassel.protocol.NetworkId
@@ -37,10 +37,17 @@ import de.kuschku.libquassel.util.helper.safeSwitchMap
 import de.kuschku.libquassel.util.helper.value
 import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.settings.MessageSettings
+import de.kuschku.quasseldroid.ui.chat.ChatActivity
 import de.kuschku.quasseldroid.ui.chat.topic.TopicActivity
 import de.kuschku.quasseldroid.util.ShortcutCreationHelper
-import de.kuschku.quasseldroid.util.helper.*
+import de.kuschku.quasseldroid.util.helper.getVectorDrawableCompat
+import de.kuschku.quasseldroid.util.helper.retint
+import de.kuschku.quasseldroid.util.helper.setTooltip
+import de.kuschku.quasseldroid.util.helper.toLiveData
+import de.kuschku.quasseldroid.util.helper.visibleIf
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.service.ServiceBoundFragment
 import de.kuschku.quasseldroid.util.ui.BetterLinkMovementMethod
 import de.kuschku.quasseldroid.util.ui.LinkLongClickMenuHelper
@@ -63,7 +70,22 @@ class ChannelInfoFragment : ServiceBoundFragment() {
   lateinit var messageSettings: MessageSettings
 
   @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
+  @Inject
   lateinit var modelHelper: EditorViewModelHelper
+
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
@@ -104,11 +126,12 @@ class ChannelInfoFragment : ServiceBoundFragment() {
       channel.updates().map {
         Pair(info, it)
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer { (info, channel) ->
+    }.toLiveData().observe(viewLifecycleOwner) { (info, channel) ->
       name.text = channel.name()
       val (content, hasSpoilers) = contentFormatter.formatContent(
         channel.topic(),
-        networkId = channel.network().networkId()
+        networkId = channel.network().networkId(),
+        linkClickListener = linkClickListener,
       )
       topic.text = content
 
@@ -155,7 +178,7 @@ class ChannelInfoFragment : ServiceBoundFragment() {
           }
         }
       }
-    })
+    }
 
     val movementMethod = BetterLinkMovementMethod.newInstance()
     movementMethod.setOnLinkLongClickListener(LinkLongClickMenuHelper())

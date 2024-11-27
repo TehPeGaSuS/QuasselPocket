@@ -22,14 +22,17 @@ package de.kuschku.quasseldroid.ui.chat
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.system.ErrnoException
 import android.text.Html
+import android.util.Log
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
@@ -41,8 +44,6 @@ import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.core.app.ActivityCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.afollestad.materialdialogs.MaterialDialog
@@ -95,6 +96,10 @@ import de.kuschku.quasseldroid.util.backport.OsConstants
 import de.kuschku.quasseldroid.util.deceptive_networks.DeceptiveNetworkDialog
 import de.kuschku.quasseldroid.util.helper.*
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
+import de.kuschku.quasseldroid.util.listener.AutocompleteTextHandler
+import de.kuschku.quasseldroid.util.listener.AutocompleteTextListener
+import de.kuschku.quasseldroid.util.listener.LinkClickHandler
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import de.kuschku.quasseldroid.util.missingfeatures.MissingFeature
 import de.kuschku.quasseldroid.util.missingfeatures.MissingFeaturesDialog
 import de.kuschku.quasseldroid.util.missingfeatures.RequiredFeatures
@@ -110,7 +115,6 @@ import de.kuschku.quasseldroid.viewmodel.helper.ChatViewModelHelper
 import io.reactivex.BackpressureStrategy
 import io.reactivex.Observable
 import io.reactivex.subjects.BehaviorSubject
-import io.reactivex.subjects.PublishSubject
 import org.threeten.bp.Instant
 import org.threeten.bp.ZoneId
 import org.threeten.bp.format.DateTimeFormatter
@@ -122,7 +126,8 @@ import java.security.cert.CertificateNotYetValidException
 import javax.inject.Inject
 
 @SuppressLint("ResourceType")
-class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenceChangeListener {
+class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenceChangeListener,
+  AutocompleteTextListener, LinkClickListener {
   lateinit var binding: ActivityMainBinding
 
   @Inject
@@ -155,6 +160,12 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
   @Inject
   lateinit var notificationBackend: QuasselNotificationBackend
 
+  @Inject
+  lateinit var autocompleteTextHandler: AutocompleteTextHandler
+
+  @Inject
+  lateinit var linkClickHandler: LinkClickHandler
+
   lateinit var editorBottomSheet: DragInterceptBottomSheetBehavior<View>
 
   private val dateTimeFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
@@ -180,109 +191,15 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       }
 
       intent.hasExtra(KEY_BUFFER_ID) -> {
-        chatViewModel.bufferId.onNext(BufferId(intent.getIntExtra(KEY_BUFFER_ID, -1)))
-        chatViewModel.bufferOpened.onNext(Unit)
+        val bufferId = BufferId(intent.getIntExtra(KEY_BUFFER_ID, -1))
         if (intent.hasExtra(KEY_ACCOUNT_ID)) {
-          val accountId = AccountId(intent.getLongExtra(KEY_ACCOUNT_ID, -1L))
-          if (accountId != this.accountId) {
-            resetAccount()
-            connectToAccount(accountId)
-            startedSelection = false
-            connectedAccount = AccountId(-1L)
-            checkConnection()
-            recreate()
-          }
+          openBuffer(
+            bufferId,
+            AccountId(intent.getLongExtra(KEY_ACCOUNT_ID, -1L))
+          )
+        } else {
+          openBuffer(bufferId)
         }
-      }
-
-      intent.hasExtra(KEY_AUTOCOMPLETE_TEXT) -> {
-        chatlineFragment?.editorHelper?.appendText(
-          intent.getStringExtra(KEY_AUTOCOMPLETE_TEXT),
-          intent.getStringExtra(KEY_AUTOCOMPLETE_SUFFIX)
-        )
-        binding.drawerLayout.closeDrawers()
-      }
-
-      intent.hasExtra(KEY_NETWORK_ID) && intent.hasExtra(KEY_CHANNEL) -> {
-        val networkId = NetworkId(intent.getIntExtra(KEY_NETWORK_ID, -1))
-        val channel = intent.getStringExtra(KEY_CHANNEL) ?: ""
-
-        val forceJoin = intent.getBooleanExtra(KEY_FORCE_JOIN, false)
-
-        modelHelper.connectedSession.filter(Optional<ISession>::isPresent).firstElement()
-          .subscribe {
-            it.orNull()?.also { session ->
-              val info = session.bufferSyncer.find(
-                bufferName = channel,
-                networkId = networkId,
-                type = Buffer_Type.of(Buffer_Type.ChannelBuffer)
-              )
-
-              if (info != null && !forceJoin) {
-                ChatActivity.launch(this, bufferId = info.bufferId)
-              } else {
-                modelHelper.chat.chatToJoin.onNext(
-                  Optional.of(
-                    Pair(networkId, channel)
-                  )
-                )
-
-                session.bufferSyncer.find(
-                  networkId = networkId,
-                  type = Buffer_Type.of(Buffer_Type.StatusBuffer)
-                )?.let { statusInfo ->
-                  session.rpcHandler.sendInput(
-                    statusInfo, "/join $channel"
-                  )
-                }
-              }
-            }
-          }
-      }
-
-      intent.hasExtra(KEY_NETWORK_ID) && intent.hasExtra(KEY_NICK_NAME) -> {
-        val networkId = NetworkId(intent.getIntExtra(KEY_NETWORK_ID, -1))
-        val channel = intent.getStringExtra(KEY_NICK_NAME)
-
-        val forceJoin = intent.getBooleanExtra(KEY_FORCE_JOIN, false)
-
-        modelHelper.connectedSession.filter(Optional<ISession>::isPresent).firstElement()
-          .subscribe {
-            it.orNull()?.also { session ->
-              val info = session.bufferSyncer.find(
-                bufferName = channel,
-                networkId = networkId,
-                type = Buffer_Type.of(Buffer_Type.QueryBuffer)
-              )
-
-              if (info != null && !forceJoin) {
-                ChatActivity.launch(this, bufferId = info.bufferId)
-              } else {
-                modelHelper.allBuffers.map {
-                  listOfNotNull(it.find {
-                    it.networkId == networkId &&
-                      it.bufferName == channel &&
-                      it.type.hasFlag(Buffer_Type.QueryBuffer)
-                  })
-                }.filter {
-                  it.isNotEmpty()
-                }.firstElement().toLiveData().observeForever {
-                  it?.firstOrNull()?.let { info ->
-                    ChatActivity.launch(this, bufferId = info.bufferId)
-                  }
-                }
-
-                session.bufferSyncer.find(
-                  networkId = networkId,
-                  type = Buffer_Type.of(Buffer_Type.StatusBuffer)
-                )?.let { statusInfo ->
-                  session.rpcHandler.sendInput(
-                    statusInfo, "/query $channel"
-                  )
-                }
-              }
-            }
-          }
       }
 
       intent.scheme == "irc" ||
@@ -315,6 +232,9 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     super.onCreate(savedInstanceState)
     binding = ActivityMainBinding.inflate(layoutInflater)
     setContentView(binding.root)
+
+    linkClickHandler.register(this)
+    autocompleteTextHandler.register(this)
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       permissionGranted.onNext(
@@ -420,7 +340,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
         R.attr.colorTintNotification
       )
       maxBufferActivity.toLiveData()
-        .observe(this@ChatActivity, Observer { (activity, hasNotifications) ->
+        .observe(this@ChatActivity) { (activity, hasNotifications) ->
           setHomeAsUpIndicator(
             when {
               notificationSettings.showAllActivitiesInToolbar &&
@@ -442,7 +362,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
                 toggleDefault
             }
           )
-        })
+        }
     }
 
     if (autoCompleteSettings.prefix || autoCompleteSettings.auto) {
@@ -467,14 +387,14 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       else Optional.ofNullable(buffers.firstOrNull {
         it.networkId == NetworkId(-current.id) && it.type.hasFlag(Buffer_Type.StatusBuffer)
       })
-    }.toLiveData().observe(this, Observer { info ->
+    }.toLiveData().observe(this) { info ->
       info?.orNull()?.let {
-        ChatActivity.launch(this, bufferId = it.bufferId)
+        openBuffer(bufferId = it.bufferId)
       }
-    })
+    }
 
     // User-actionable errors that require immediate action, and should show up as dialog
-    modelHelper.errors.toLiveData(BackpressureStrategy.BUFFER).observe(this, Observer { error ->
+    modelHelper.errors.toLiveData(BackpressureStrategy.BUFFER).observe(this) { error ->
       error?.let {
         when (it) {
           is Error.HandshakeError -> it.message.let {
@@ -801,7 +721,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
           }
         }
       }
-    })
+    }
 
     val isConnected: Observable<Boolean> = modelHelper.connectionProgress.map { (state, _, _) ->
       state == ConnectionState.CONNECTED
@@ -898,7 +818,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
 
     // Show Connection Progress Bar
     combineLatest(modelHelper.connectionProgress, modelHelper.deceptiveNetwork)
-      .toLiveData().observe(this, Observer {
+      .toLiveData().observe(this) {
         val (connection, deceptive) = it ?: Pair(Triple(ConnectionState.DISCONNECTED, 0, 0), false)
         val (state, progress, max) = connection
         when (state) {
@@ -949,10 +869,10 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
             }
           }
         }
-      })
+      }
 
     // Only show nick list when we’re in a channel bufferId
-    modelHelper.bufferDataThrottled.toLiveData().observe(this, Observer {
+    modelHelper.bufferDataThrottled.toLiveData().observe(this) {
       bufferData = it
       if (bufferData?.info?.type?.hasFlag(Buffer_Type.ChannelBuffer) == true) {
         binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED, GravityCompat.END)
@@ -964,7 +884,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       }
 
       invalidateOptionsMenu()
-    })
+    }
 
     editorBottomSheet =
       DragInterceptBottomSheetBehavior.from(binding.root.findViewById(R.id.fragment_chatline))
@@ -1003,9 +923,15 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       it.isNotEmpty()
     }.firstElement().toLiveData().observeForever {
       it?.firstOrNull()?.let { info ->
-        launch(this, bufferId = info.bufferId)
+        openBuffer(bufferId = info.bufferId)
       }
     }
+  }
+
+  override fun onDestroy() {
+    linkClickHandler.unregister(this)
+    autocompleteTextHandler.unregister(this)
+    super.onDestroy()
   }
 
   override fun onNewIntent(intent: Intent?) {
@@ -1255,7 +1181,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     startedSelection = true
     connectedAccount = AccountId(-1L)
     restoredDrawerState = false
-    ChatActivity.launch(this, bufferId = BufferId.MAX_VALUE)
+    openBuffer(bufferId = BufferId.MAX_VALUE)
     chatViewModel.resetAccount()
   }
 
@@ -1266,16 +1192,133 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     }
   }
 
+  override fun autocompleteText(
+    text: CharSequence,
+    suffix: String?
+  ) {
+    Log.i("ChatActivity", "autocompleteText text=\"$text\", suffix=\"$suffix\"")
+    chatlineFragment?.editorHelper?.appendText(
+      text,
+      suffix,
+    )
+    binding.drawerLayout.closeDrawers()
+  }
+
+  override fun openBuffer(
+    bufferId: BufferId,
+    accountId: AccountId?,
+    forceJoin: Boolean
+  ) {
+    Log.i("ChatActivity", "openBuffer bufferId=$bufferId, accountId=$accountId, forceJoin=$forceJoin")
+    chatViewModel.bufferId.onNext(bufferId)
+    chatViewModel.bufferOpened.onNext(Unit)
+    if (accountId != null && accountId != this.accountId) {
+      resetAccount()
+      connectToAccount(accountId)
+      startedSelection = false
+      connectedAccount = AccountId(-1L)
+      checkConnection()
+      recreate()
+    }
+  }
+
+  override fun openChannel(
+    networkId: NetworkId,
+    channel: String,
+    forceJoin: Boolean
+  ) {
+    Log.i("ChatActivity", "openChannel networkId=$networkId, channel=$channel, forceJoin=$forceJoin")
+    modelHelper.connectedSession.filter(Optional<ISession>::isPresent).firstElement()
+      .subscribe {
+        it.orNull()?.also { session ->
+          val info = session.bufferSyncer.find(
+            bufferName = channel,
+            networkId = networkId,
+            type = Buffer_Type.of(Buffer_Type.ChannelBuffer)
+          )
+
+          if (info != null && !forceJoin) {
+            openBuffer(bufferId = info.bufferId)
+          } else {
+            modelHelper.chat.chatToJoin.onNext(
+              Optional.of(
+                Pair(networkId, channel)
+              )
+            )
+
+            session.bufferSyncer.find(
+              networkId = networkId,
+              type = Buffer_Type.of(Buffer_Type.StatusBuffer)
+            )?.let { statusInfo ->
+              session.rpcHandler.sendInput(
+                statusInfo, "/join $channel"
+              )
+            }
+          }
+        }
+      }
+  }
+
+  override fun openDirectMessage(
+    networkId: NetworkId,
+    nickName: String,
+    forceJoin: Boolean
+  ) {
+    Log.i("ChatActivity", "openDirectMessage networkId=$networkId, nickName=$nickName, forceJoin=$forceJoin")
+    modelHelper.connectedSession.filter(Optional<ISession>::isPresent).firstElement()
+      .subscribe {
+        it.orNull()?.also { session ->
+          val info = session.bufferSyncer.find(
+            bufferName = nickName,
+            networkId = networkId,
+            type = Buffer_Type.of(Buffer_Type.QueryBuffer)
+          )
+
+          if (info != null && !forceJoin) {
+            openBuffer(bufferId = info.bufferId)
+          } else {
+            modelHelper.allBuffers.map {
+              listOfNotNull(it.find {
+                it.networkId == networkId &&
+                  it.bufferName == nickName &&
+                  it.type.hasFlag(Buffer_Type.QueryBuffer)
+              })
+            }.filter {
+              it.isNotEmpty()
+            }.firstElement().toLiveData().observeForever {
+              it?.firstOrNull()?.let { info ->
+                openBuffer(bufferId = info.bufferId)
+              }
+            }
+
+            session.bufferSyncer.find(
+              networkId = networkId,
+              type = Buffer_Type.of(Buffer_Type.StatusBuffer)
+            )?.let { statusInfo ->
+              session.rpcHandler.sendInput(
+                statusInfo, "/query $nickName"
+              )
+            }
+          }
+        }
+      }
+  }
+
+  override fun openUrl(url: String) {
+    Log.i("ChatActivity", "openUrl url=$url")
+    try {
+      startActivity(Intent(Intent.ACTION_VIEW).apply {
+        data = Uri.parse(url)
+      })
+    } catch (e: ActivityNotFoundException) {
+      Log.w("ChatActivity", "Unable to open URL: Activity was not found for $url")
+    }
+  }
+
   companion object {
     // Intent keys
-    private const val KEY_AUTOCOMPLETE_TEXT = "autocomplete_text"
-    private const val KEY_AUTOCOMPLETE_SUFFIX = "autocomplete_suffix"
     private const val KEY_BUFFER_ID = "buffer_id"
     private const val KEY_ACCOUNT_ID = "account_id"
-    private const val KEY_NETWORK_ID = "network_id"
-    private const val KEY_CHANNEL = "channel"
-    private const val KEY_NICK_NAME = "nick_name"
-    private const val KEY_FORCE_JOIN = "force_join"
 
     // Instance state keys
     private const val KEY_OPEN_BUFFER = "open_buffer"
@@ -1284,78 +1327,25 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     private const val KEY_OPEN_DRAWER_START = "open_drawer_start"
     private const val KEY_OPEN_DRAWER_END = "open_drawer_end"
 
-    fun launch(
-      context: Context,
-      sharedText: CharSequence? = null,
-      autoCompleteText: CharSequence? = null,
-      autoCompleteSuffix: String? = null,
-      channel: String? = null,
-      nickName: String? = null,
-      networkId: NetworkId? = null,
-      bufferId: BufferId? = null,
-      accountId: Long? = null,
-      forceJoin: Boolean? = null
-    ) = context.startActivity(
-      intent(
-        context,
-        sharedText,
-        autoCompleteText,
-        autoCompleteSuffix,
-        channel,
-        nickName,
-        networkId,
-        bufferId,
-        accountId,
-        forceJoin
-      )
-    )
-
     fun intent(
       context: Context,
-      sharedText: CharSequence? = null,
-      autoCompleteText: CharSequence? = null,
-      autoCompleteSuffix: String? = null,
-      channel: String? = null,
-      nickName: String? = null,
-      networkId: NetworkId? = null,
       bufferId: BufferId? = null,
       accountId: Long? = null,
-      forceJoin: Boolean? = null
     ) = Intent(context, ChatActivity::class.java).apply {
-      if (sharedText != null) {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, sharedText)
-      }
-      if (autoCompleteText != null) {
-        putExtra(KEY_AUTOCOMPLETE_TEXT, autoCompleteText)
-        if (autoCompleteSuffix != null) {
-          putExtra(KEY_AUTOCOMPLETE_SUFFIX, autoCompleteSuffix)
-        }
-      }
       if (bufferId != null) {
         putExtra(KEY_BUFFER_ID, bufferId.id)
         if (accountId != null) {
           putExtra(KEY_ACCOUNT_ID, accountId)
         }
       }
-      if (networkId != null && channel != null) {
-        putExtra(KEY_NETWORK_ID, networkId.id)
-        putExtra(KEY_CHANNEL, channel)
-      } else if (networkId != null && nickName != null) {
-        putExtra(KEY_NETWORK_ID, networkId.id)
-        putExtra(KEY_NICK_NAME, nickName)
-        if (forceJoin != null) {
-          putExtra(KEY_NICK_NAME, nickName)
-        }
-      }
     }
   }
 
   sealed class PostConnectionState {
-    object Connecting : PostConnectionState()
-    object SetupIdentity : PostConnectionState()
+    data object Connecting : PostConnectionState()
+    data object SetupIdentity : PostConnectionState()
     data class MissingFeatures(val features: List<MissingFeature>) : PostConnectionState()
-    object RequestingPermissions : PostConnectionState()
-    object Done : PostConnectionState()
+    data object RequestingPermissions : PostConnectionState()
+    data object Done : PostConnectionState()
   }
 }

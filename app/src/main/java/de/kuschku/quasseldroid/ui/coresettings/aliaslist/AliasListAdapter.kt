@@ -27,11 +27,13 @@ import androidx.recyclerview.widget.RecyclerView
 import de.kuschku.libquassel.quassel.syncables.interfaces.IAliasManager
 import de.kuschku.quasseldroid.databinding.SettingsAliaslistItemBinding
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import java.util.*
 import javax.inject.Inject
 
 class AliasListAdapter @Inject constructor(
-  private val formatDeserializer: IrcFormatDeserializer
+  private val formatDeserializer: IrcFormatDeserializer,
+  private val linkClickListener: LinkClickListener,
 ) : RecyclerView.Adapter<AliasListAdapter.AliasItemViewHolder>() {
   private var clickListener: ((IAliasManager.Alias) -> Unit)? = null
   private var dragListener: ((AliasItemViewHolder) -> Unit)? = null
@@ -83,6 +85,7 @@ class AliasListAdapter @Inject constructor(
   override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = AliasItemViewHolder(
     SettingsAliaslistItemBinding.inflate(LayoutInflater.from(parent.context), parent, false),
     formatDeserializer,
+    linkClickListener,
     clickListener,
     dragListener
   )
@@ -95,6 +98,7 @@ class AliasListAdapter @Inject constructor(
   class AliasItemViewHolder(
     private val binding: SettingsAliaslistItemBinding,
     private val formatDeserializer: IrcFormatDeserializer,
+    private val linkClickListener: LinkClickListener,
     clickListener: ((IAliasManager.Alias) -> Unit)?,
     dragListener: ((AliasItemViewHolder) -> Unit)?
   ) : RecyclerView.ViewHolder(binding.root) {
@@ -117,7 +121,7 @@ class AliasListAdapter @Inject constructor(
     fun bind(item: IAliasManager.Alias) {
       this.item = item
       binding.name.text = item.name
-      binding.expansion.text = formatDeserializer.formatString(item.expansion, true)
+      binding.expansion.text = formatDeserializer.formatString(item.expansion, true, linkClickListener)
     }
   }
 }

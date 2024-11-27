@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class ChannelInfoFragmentProvider {
+interface ChannelInfoFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: ChannelInfoActivity): FragmentActivity
+  fun bindFragmentActivity(activity: ChannelInfoActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindChannelInfoFragment(): ChannelInfoFragment
+  fun bindChannelInfoFragment(): ChannelInfoFragment
 }

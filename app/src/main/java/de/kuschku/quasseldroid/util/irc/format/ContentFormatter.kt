@@ -33,6 +33,7 @@ import de.kuschku.quasseldroid.settings.MessageSettings
 import de.kuschku.quasseldroid.util.helper.styledAttributes
 import de.kuschku.quasseldroid.util.irc.format.model.FormatInfo
 import de.kuschku.quasseldroid.util.irc.format.model.IrcFormat
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import de.kuschku.quasseldroid.util.ui.SpanFormatter
 import org.intellij.lang.annotations.Language
 import javax.inject.Inject
@@ -77,15 +78,19 @@ class ContentFormatter @Inject constructor(
     getColor(0, 0)
   }
 
-  fun formatContent(content: String,
-                    highlight: Boolean = false,
-                    unhideSpoilers: Boolean = false,
-                    networkId: NetworkId?): Pair<CharSequence, Boolean> {
+  fun formatContent(
+    content: String,
+    highlight: Boolean = false,
+    unhideSpoilers: Boolean = false,
+    networkId: NetworkId?,
+    linkClickListener: LinkClickListener,
+  ): Pair<CharSequence, Boolean> {
     val spans = mutableListOf<FormatInfo>()
     val formattedText = SpannableString(
       ircFormatDeserializer.formatString(
         content,
         messageSettings.colorizeMirc,
+        linkClickListener,
         spans
       )
     )
@@ -139,7 +144,7 @@ class ContentFormatter @Inject constructor(
     }
 
     for (span in spans) {
-      span.apply(formattedText)
+      span.apply(formattedText, linkClickListener)
     }
 
     return Pair(formattedText, hasSpoilers)

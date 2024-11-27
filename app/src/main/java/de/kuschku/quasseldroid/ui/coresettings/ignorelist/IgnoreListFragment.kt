@@ -25,7 +25,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -86,7 +85,7 @@ class IgnoreListFragment : ServiceBoundSettingsFragment(), Savable,
     modelHelper.ignoreListManager
       .filter(Optional<IgnoreListManager>::isPresent)
       .map(Optional<IgnoreListManager>::get)
-      .toLiveData().observe(viewLifecycleOwner, Observer {
+      .toLiveData().observe(viewLifecycleOwner) {
         if (it != null) {
           if (this.ignoreListManager == null) {
             this.ignoreListManager = Pair(it, it.copy())
@@ -95,7 +94,7 @@ class IgnoreListFragment : ServiceBoundSettingsFragment(), Savable,
             }
           }
         }
-      })
+      }
 
     return view
   }

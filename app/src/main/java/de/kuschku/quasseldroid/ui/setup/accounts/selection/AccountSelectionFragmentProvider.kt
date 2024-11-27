@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class AccountSelectionFragmentProvider {
+interface AccountSelectionFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: AccountSelectionActivity): FragmentActivity
+  fun bindFragmentActivity(activity: AccountSelectionActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindAccountSelectionSlide(): AccountSelectionSlide
+  fun bindAccountSelectionSlide(): AccountSelectionSlide
 }

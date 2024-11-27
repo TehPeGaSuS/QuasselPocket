@@ -23,12 +23,13 @@ import android.text.TextPaint
 import android.text.style.ClickableSpan
 import android.view.View
 import de.kuschku.libquassel.protocol.NetworkId
-import de.kuschku.quasseldroid.ui.chat.ChatActivity
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 
 class ChannelLinkSpan(
   private val networkId: NetworkId,
   private val text: String,
-  private val highlight: Boolean
+  private val highlight: Boolean,
+  private val onClickListener: LinkClickListener
 ) : ClickableSpan() {
   override fun updateDrawState(ds: TextPaint) {
     if (!highlight) ds.color = ds.linkColor
@@ -36,8 +37,7 @@ class ChannelLinkSpan(
   }
 
   override fun onClick(widget: View) {
-    ChatActivity.launch(
-      widget.context,
+    onClickListener.openChannel(
       networkId = networkId,
       channel = text
     )

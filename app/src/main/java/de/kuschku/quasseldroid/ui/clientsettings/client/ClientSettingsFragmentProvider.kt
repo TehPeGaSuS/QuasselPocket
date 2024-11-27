@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class ClientSettingsFragmentProvider {
+interface ClientSettingsFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: ClientSettingsActivity): FragmentActivity
+  fun bindFragmentActivity(activity: ClientSettingsActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindClientSettingsFragment(): ClientSettingsFragment
+  fun bindClientSettingsFragment(): ClientSettingsFragment
 }

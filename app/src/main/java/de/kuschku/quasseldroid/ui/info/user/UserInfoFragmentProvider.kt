@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class UserInfoFragmentProvider {
+interface UserInfoFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: UserInfoActivity): FragmentActivity
+  fun bindFragmentActivity(activity: UserInfoActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindUserInfoFragment(): UserInfoFragment
+  fun bindUserInfoFragment(): UserInfoFragment
 }

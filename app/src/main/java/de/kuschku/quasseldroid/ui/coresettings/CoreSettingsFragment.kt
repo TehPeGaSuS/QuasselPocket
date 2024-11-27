@@ -25,7 +25,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import androidx.core.view.ViewCompat
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -132,9 +131,9 @@ class CoreSettingsFragment : ServiceBoundFragment() {
           }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, SettingsItem<NetworkId>::name))
         }
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       networkAdapter.submitList(it.orEmpty())
-    })
+    }
 
     identities.adapter = identityAdapter
     identities.layoutManager = LinearLayoutManager(context)
@@ -151,9 +150,9 @@ class CoreSettingsFragment : ServiceBoundFragment() {
           }.sortedBy(SettingsItem<IdentityId>::name)
         }
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       identityAdapter.submitList(it.orEmpty())
-    })
+    }
 
     chatlists.adapter = chatListAdapter
     chatlists.layoutManager = LinearLayoutManager(context)
@@ -166,18 +165,17 @@ class CoreSettingsFragment : ServiceBoundFragment() {
           SettingsItem(it.bufferViewId(), it.bufferViewName())
         }.sortedBy(SettingsItem<Int>::name)
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       chatListAdapter.submitList(it.orEmpty())
-    })
+    }
 
     var missingFeatureList: List<MissingFeature> = emptyList()
-    modelHelper.negotiatedFeatures.toLiveData().observe(viewLifecycleOwner,
-                                                        Observer { (connected, features) ->
-                                                          missingFeatureList = RequiredFeatures.features.filter {
-                                                            it.feature !in features.enabledFeatures
-                                                          }
-                                                          featureContextMissing.visibleIf(connected && missingFeatureList.isNotEmpty())
-                                                        })
+    modelHelper.negotiatedFeatures.toLiveData().observe(viewLifecycleOwner) { (connected, features) ->
+      missingFeatureList = RequiredFeatures.features.filter {
+        it.feature !in features.enabledFeatures
+      }
+      featureContextMissing.visibleIf(connected && missingFeatureList.isNotEmpty())
+    }
 
     featureContextMissing.setOnClickListener {
       MissingFeaturesDialog.Builder(requireActivity())

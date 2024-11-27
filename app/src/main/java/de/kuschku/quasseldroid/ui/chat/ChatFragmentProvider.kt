@@ -29,22 +29,22 @@ import de.kuschku.quasseldroid.ui.chat.messages.MessageListFragment
 import de.kuschku.quasseldroid.ui.chat.nicks.NickListFragment
 
 @Module
-abstract class ChatFragmentProvider {
+interface ChatFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: ChatActivity): FragmentActivity
+  fun bindFragmentActivity(activity: ChatActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindBufferViewConfigFragment(): BufferViewConfigFragment
+  fun bindBufferViewConfigFragment(): BufferViewConfigFragment
 
   @ContributesAndroidInjector
-  abstract fun bindMessageListFragment(): MessageListFragment
+  fun bindMessageListFragment(): MessageListFragment
 
   @ContributesAndroidInjector
-  abstract fun bindNickListFragment(): NickListFragment
+  fun bindNickListFragment(): NickListFragment
 
   @ContributesAndroidInjector
-  abstract fun bindToolbarFragment(): ToolbarFragment
+  fun bindToolbarFragment(): ToolbarFragment
 
   @ContributesAndroidInjector
-  abstract fun bindChatlineFragment(): ChatlineFragment
+  fun bindChatlineFragment(): ChatlineFragment
 }

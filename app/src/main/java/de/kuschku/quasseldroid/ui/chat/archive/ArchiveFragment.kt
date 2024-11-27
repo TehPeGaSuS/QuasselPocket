@@ -19,10 +19,15 @@
 
 package de.kuschku.quasseldroid.ui.chat.archive
 
+import android.content.Context
 import android.os.Bundle
-import android.view.*
+import android.view.ActionMode
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -39,6 +44,8 @@ import de.kuschku.quasseldroid.persistence.models.Filtered
 import de.kuschku.quasseldroid.settings.MessageSettings
 import de.kuschku.quasseldroid.ui.chat.ChatActivity
 import de.kuschku.quasseldroid.util.helper.toLiveData
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.service.ServiceBoundFragment
 import de.kuschku.quasseldroid.util.ui.presenter.BufferContextPresenter
 import de.kuschku.quasseldroid.util.ui.presenter.BufferPresenter
@@ -63,6 +70,10 @@ class ArchiveFragment : ServiceBoundFragment() {
 
   @Inject
   lateinit var messageSettings: MessageSettings
+
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
 
   private lateinit var listAdapter: ArchiveListAdapter
 
@@ -107,6 +118,17 @@ class ArchiveFragment : ServiceBoundFragment() {
     override fun onDestroyActionMode(mode: ActionMode?) {
       actionMode = null
       listAdapter.unselectAll()
+    }
+  }
+
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
     }
   }
 
@@ -163,15 +185,15 @@ class ArchiveFragment : ServiceBoundFragment() {
           content = getString(R.string.label_permanently_archived_empty)
         ))
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer { processedList ->
+    }.toLiveData().observe(viewLifecycleOwner) { processedList ->
       listAdapter.submitList(processedList)
-    })
+    }
 
-    modelHelper.selectedBuffer.toLiveData().observe(viewLifecycleOwner, Observer { buffer ->
+    modelHelper.selectedBuffer.toLiveData().observe(viewLifecycleOwner) { buffer ->
       actionMode?.let {
         BufferContextPresenter.present(it, buffer)
       }
-    })
+    }
 
     return view
   }
@@ -188,9 +210,7 @@ class ArchiveFragment : ServiceBoundFragment() {
     if (actionMode != null) {
       longClickListener(bufferId)
     } else {
-      context?.let {
-        ChatActivity.launch(it, bufferId = bufferId)
-      }
+      linkClickListener.openBuffer(bufferId = bufferId)
     }
   }
 

@@ -29,7 +29,24 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import de.kuschku.libquassel.protocol.Message.MessageType.*
+import de.kuschku.libquassel.protocol.Message.MessageType.Action
+import de.kuschku.libquassel.protocol.Message.MessageType.DayChange
+import de.kuschku.libquassel.protocol.Message.MessageType.Error
+import de.kuschku.libquassel.protocol.Message.MessageType.Info
+import de.kuschku.libquassel.protocol.Message.MessageType.Invite
+import de.kuschku.libquassel.protocol.Message.MessageType.Join
+import de.kuschku.libquassel.protocol.Message.MessageType.Kick
+import de.kuschku.libquassel.protocol.Message.MessageType.Kill
+import de.kuschku.libquassel.protocol.Message.MessageType.Mode
+import de.kuschku.libquassel.protocol.Message.MessageType.NetsplitJoin
+import de.kuschku.libquassel.protocol.Message.MessageType.NetsplitQuit
+import de.kuschku.libquassel.protocol.Message.MessageType.Nick
+import de.kuschku.libquassel.protocol.Message.MessageType.Notice
+import de.kuschku.libquassel.protocol.Message.MessageType.Part
+import de.kuschku.libquassel.protocol.Message.MessageType.Plain
+import de.kuschku.libquassel.protocol.Message.MessageType.Quit
+import de.kuschku.libquassel.protocol.Message.MessageType.Server
+import de.kuschku.libquassel.protocol.Message.MessageType.Topic
 import de.kuschku.libquassel.protocol.Message_Flag
 import de.kuschku.libquassel.protocol.Message_Type
 import de.kuschku.libquassel.util.flag.hasFlag
@@ -44,6 +61,7 @@ import de.kuschku.quasseldroid.util.helper.styledAttributes
 import de.kuschku.quasseldroid.util.helper.visibleIf
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import de.kuschku.quasseldroid.util.ui.SpanFormatter
 import de.kuschku.quasseldroid.viewmodel.data.FormattedMessage
 import de.kuschku.quasseldroid.viewmodel.helper.EditorViewModelHelper.Companion.IGNORED_CHARS
@@ -58,7 +76,8 @@ class QuasselMessageRenderer @Inject constructor(
   context: Context,
   private val messageSettings: MessageSettings,
   private val contentFormatter: ContentFormatter,
-  private val ircFormatDeserializer: IrcFormatDeserializer
+  private val ircFormatDeserializer: IrcFormatDeserializer,
+  private val linkClickListener: LinkClickListener,
 ) : MessageRenderer {
   private val timeFormatter = DateTimeFormatter.ofPattern(
     timePattern(messageSettings.showSeconds, messageSettings.use24hClock)
@@ -240,8 +259,11 @@ class QuasselMessageRenderer @Inject constructor(
     val monochromeForeground = highlight && monochromeHighlights
     return when (message.content.type.enabledValues().firstOrNull()) {
       Message_Type.Plain        -> {
-        val realName = ircFormatDeserializer.formatString(message.content.realName,
-                                                          !monochromeForeground)
+        val realName = ircFormatDeserializer.formatString(
+          message.content.realName,
+          !monochromeForeground,
+          linkClickListener,
+        )
         val nick = SpannableStringBuilder().apply {
           append(contentFormatter.formatPrefix(message.content.senderPrefixes))
           append(contentFormatter.formatNick(
@@ -251,10 +273,13 @@ class QuasselMessageRenderer @Inject constructor(
             false
           ))
         }
-        val (content, hasSpoilers) = contentFormatter.formatContent(message.content.content,
-                                                                    monochromeForeground,
-                                                                    message.isExpanded,
-                                                                    message.content.networkId)
+        val (content, hasSpoilers) = contentFormatter.formatContent(
+          message.content.content,
+          monochromeForeground,
+          message.isExpanded,
+          message.content.networkId,
+          linkClickListener
+        )
         val nickName = HostmaskHelper.nick(message.content.sender)
         val senderColorIndex = SenderColorUtil.senderColor(nickName)
         val rawInitial = nickName.trimStart(*IGNORED_CHARS)
@@ -303,10 +328,13 @@ class QuasselMessageRenderer @Inject constructor(
         }
         val senderColor = if (useSelfColor) selfColor else senderColors[senderColorIndex]
 
-        val (content, hasSpoilers) = contentFormatter.formatContent(message.content.content,
-                                                                    monochromeForeground,
-                                                                    message.isExpanded,
-                                                                    message.content.networkId)
+        val (content, hasSpoilers) = contentFormatter.formatContent(
+          message.content.content,
+          monochromeForeground,
+          message.isExpanded,
+          message.content.networkId,
+          linkClickListener
+        )
 
         FormattedMessage(
           original = message.content,
@@ -331,7 +359,8 @@ class QuasselMessageRenderer @Inject constructor(
         val (content, hasSpoilers) = contentFormatter.formatContent(message.content.content,
                                                                     monochromeForeground,
                                                                     message.isExpanded,
-                                                                    message.content.networkId)
+          message.content.networkId, linkClickListener
+        )
         FormattedMessage(
           original = message.content,
           time = timeFormatter.format(message.content.time.atZone(zoneId)),
@@ -448,7 +477,8 @@ class QuasselMessageRenderer @Inject constructor(
           val (content, hasSpoilers) = contentFormatter.formatContent(message.content.content,
                                                                       monochromeForeground,
                                                                       message.isExpanded,
-                                                                      message.content.networkId)
+            message.content.networkId, linkClickListener
+          )
           Pair(
             SpanFormatter.format(
               context.getString(R.string.message_format_part_2),
@@ -496,7 +526,8 @@ class QuasselMessageRenderer @Inject constructor(
           val (content, hasSpoilers) = contentFormatter.formatContent(message.content.content,
                                                                       monochromeForeground,
                                                                       message.isExpanded,
-                                                                      message.content.networkId)
+            message.content.networkId, linkClickListener
+          )
           Pair(
             SpanFormatter.format(
               context.getString(R.string.message_format_quit_2),
@@ -544,7 +575,8 @@ class QuasselMessageRenderer @Inject constructor(
           val (content, hasSpoilers) = contentFormatter.formatContent(reason,
                                                                       monochromeForeground,
                                                                       message.isExpanded,
-                                                                      message.content.networkId)
+            message.content.networkId, linkClickListener
+          )
           Pair(
             SpanFormatter.format(
               context.getString(R.string.message_format_kick_2),
@@ -591,7 +623,8 @@ class QuasselMessageRenderer @Inject constructor(
           val (content, hasSpoilers) = contentFormatter.formatContent(reason,
                                                                       monochromeForeground,
                                                                       message.isExpanded,
-                                                                      message.content.networkId)
+            message.content.networkId, linkClickListener
+          )
           Pair(
             SpanFormatter.format(
               context.getString(R.string.message_format_kill_2),
@@ -679,7 +712,8 @@ class QuasselMessageRenderer @Inject constructor(
         val (content, hasSpoilers) = contentFormatter.formatContent(message.content.content,
                                                                     monochromeForeground,
                                                                     message.isExpanded,
-                                                                    message.content.networkId)
+          message.content.networkId, linkClickListener
+        )
         FormattedMessage(
           original = message.content,
           time = timeFormatter.format(message.content.time.atZone(zoneId)),
@@ -696,7 +730,8 @@ class QuasselMessageRenderer @Inject constructor(
         val (content, hasSpoilers) = contentFormatter.formatContent(message.content.content,
                                                                     monochromeForeground,
                                                                     message.isExpanded,
-                                                                    message.content.networkId)
+          message.content.networkId, linkClickListener
+        )
         FormattedMessage(
           original = message.content,
           time = timeFormatter.format(message.content.time.atZone(zoneId)),
@@ -724,7 +759,8 @@ class QuasselMessageRenderer @Inject constructor(
         val (content, hasSpoilers) = contentFormatter.formatContent(message.content.content,
                                                                     monochromeForeground,
                                                                     message.isExpanded,
-                                                                    message.content.networkId)
+          message.content.networkId, linkClickListener
+        )
         FormattedMessage(
           original = message.content,
           time = timeFormatter.format(message.content.time.atZone(zoneId)),

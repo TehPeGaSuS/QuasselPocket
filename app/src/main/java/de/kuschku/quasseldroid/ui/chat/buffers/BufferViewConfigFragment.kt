@@ -19,18 +19,23 @@
 
 package de.kuschku.quasseldroid.ui.chat.buffers
 
+import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.*
+import android.view.ActionMode
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.EditText
 import androidx.annotation.ColorInt
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.appcompat.widget.AppCompatSpinner
 import androidx.appcompat.widget.Toolbar
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -40,7 +45,14 @@ import de.kuschku.libquassel.protocol.BufferId
 import de.kuschku.libquassel.protocol.NetworkId
 import de.kuschku.libquassel.quassel.ExtendedFeature
 import de.kuschku.libquassel.quassel.syncables.BufferViewConfig
-import de.kuschku.libquassel.util.helper.*
+import de.kuschku.libquassel.util.helper.combineLatest
+import de.kuschku.libquassel.util.helper.mapMap
+import de.kuschku.libquassel.util.helper.mapOrElse
+import de.kuschku.libquassel.util.helper.nullIf
+import de.kuschku.libquassel.util.helper.or
+import de.kuschku.libquassel.util.helper.safeSwitchMap
+import de.kuschku.libquassel.util.helper.safeValue
+import de.kuschku.libquassel.util.helper.value
 import de.kuschku.quasseldroid.BuildConfig
 import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.persistence.dao.listenDefaultFiltered
@@ -61,6 +73,8 @@ import de.kuschku.quasseldroid.util.helper.styledAttributes
 import de.kuschku.quasseldroid.util.helper.toLiveData
 import de.kuschku.quasseldroid.util.helper.visibleIf
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.service.ServiceBoundFragment
 import de.kuschku.quasseldroid.util.ui.presenter.BufferContextPresenter
 import de.kuschku.quasseldroid.util.ui.presenter.BufferPresenter
@@ -101,6 +115,10 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
 
   @Inject
   lateinit var bufferPresenter: BufferPresenter
+
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
 
   private var actionMode: ActionMode? = null
 
@@ -147,6 +165,17 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
 
   private lateinit var listAdapter: BufferListAdapter
 
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
+
   override fun onCreateView(
     inflater: LayoutInflater, container: ViewGroup?,
     savedInstanceState: Bundle?
@@ -164,11 +193,11 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
     val adapter = BufferViewConfigAdapter()
     modelHelper.bufferViewConfigs.safeSwitchMap {
       combineLatest(it.map(BufferViewConfig::liveUpdates))
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       if (it != null) {
         adapter.submitList(it)
       }
-    })
+    }
 
     var hasSetBufferViewConfigId = false
     adapter.setOnUpdateFinishedListener {
@@ -212,14 +241,15 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
       }
     }
 
-    modelHelper.negotiatedFeatures.toLiveData().observe(viewLifecycleOwner,
-                                                        Observer { (connected, features) ->
-                                                          featureContextBufferActivitySync.setMode(
-                                                            if (!connected || features.hasFeature(
-                                                                ExtendedFeature.BufferActivitySync)) WarningBarView.MODE_NONE
-                                                            else WarningBarView.MODE_ICON
-                                                          )
-                                                        })
+    modelHelper.negotiatedFeatures.toLiveData().observe(viewLifecycleOwner) { (connected, features) ->
+      featureContextBufferActivitySync.setMode(
+        if (!connected || features.hasFeature(
+            ExtendedFeature.BufferActivitySync
+          )
+        ) WarningBarView.MODE_NONE
+        else WarningBarView.MODE_ICON
+      )
+    }
 
     val filtered = combineLatest(
       database.filtered().listenRx(accountId).toObservable().map {
@@ -230,23 +260,23 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
 
     modelHelper.processChatBufferList(filtered).map { buffers ->
       bufferPresenter.render(buffers)
-    }.toLiveData().observe(viewLifecycleOwner, Observer { processedList ->
+    }.toLiveData().observe(viewLifecycleOwner) { processedList ->
       if (hasRestoredChatListState) {
         chatListState = chatList.layoutManager?.onSaveInstanceState()
         hasRestoredChatListState = false
       }
       listAdapter.submitList(processedList)
-    })
+    }
 
     listAdapter.setOnClickListener(this@BufferViewConfigFragment::clickListener)
     listAdapter.setOnLongClickListener(this@BufferViewConfigFragment::longClickListener)
     chatList.adapter = listAdapter
 
-    modelHelper.selectedBuffer.toLiveData().observe(viewLifecycleOwner, Observer { buffer ->
+    modelHelper.selectedBuffer.toLiveData().observe(viewLifecycleOwner) { buffer ->
       actionMode?.let {
         BufferContextPresenter.present(it, buffer)
       }
-    })
+    }
 
     chatListToolbar.inflateMenu(R.menu.context_bufferlist)
     chatListToolbar.menu.findItem(R.id.action_search).isChecked = modelHelper.chat.bufferSearchTemporarilyVisible.or(
@@ -276,10 +306,10 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
     chatList.itemAnimator = DefaultItemAnimator()
     chatList.setItemViewCacheSize(10)
 
-    modelHelper.chat.stateReset.toLiveData().observe(viewLifecycleOwner, Observer {
+    modelHelper.chat.stateReset.toLiveData().observe(viewLifecycleOwner) {
       listAdapter.submitList(emptyList())
       hasSetBufferViewConfigId = false
-    })
+    }
 
     val bufferSearchPermanentlyVisible = modelHelper.bufferViewConfig
       .mapMap(BufferViewConfig::showSearch)
@@ -287,7 +317,7 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
 
     combineLatest(modelHelper.chat.bufferSearchTemporarilyVisible.distinctUntilChanged(),
                   bufferSearchPermanentlyVisible)
-      .toLiveData().observe(viewLifecycleOwner, Observer { (temporarily, permanently) ->
+      .toLiveData().observe(viewLifecycleOwner) { (temporarily, permanently) ->
         val visible = temporarily || permanently
 
         val menuItem = chatListToolbar.menu.findItem(R.id.action_search)
@@ -297,7 +327,7 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
 
         bufferSearchContainer.visibleIf(visible)
         if (!visible) bufferSearch.setText("")
-      })
+      }
 
     bufferSearch.addTextChangedListener(object : TextWatcher {
       override fun afterTextChanged(s: Editable) {
@@ -411,10 +441,8 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
     if (actionMode != null) {
       longClickListener(bufferId)
     } else {
-      context?.let {
-        modelHelper.chat.bufferSearchTemporarilyVisible.onNext(false)
-        ChatActivity.launch(it, bufferId = bufferId)
-      }
+      modelHelper.chat.bufferSearchTemporarilyVisible.onNext(false)
+      linkClickListener.openBuffer(bufferId = bufferId)
     }
   }
 

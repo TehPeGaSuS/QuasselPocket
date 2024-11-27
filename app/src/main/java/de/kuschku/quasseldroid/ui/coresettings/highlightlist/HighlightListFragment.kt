@@ -28,7 +28,6 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.Spinner
 import androidx.appcompat.widget.SwitchCompat
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -127,29 +126,32 @@ class HighlightListFragment : ServiceBoundSettingsFragment(), Savable, Changeabl
     modelHelper.highlightRuleManager
       .filter(Optional<HighlightRuleManager>::isPresent)
       .map(Optional<HighlightRuleManager>::get)
-      .toLiveData().observe(viewLifecycleOwner, Observer {
+      .toLiveData().observe(viewLifecycleOwner) {
         if (it != null) {
           if (this.ruleManager == null) {
             this.ruleManager = Pair(it, it.copy())
             this.ruleManager?.let { (_, data) ->
               rulesAdapter.list = data.highlightRuleList().filter { !it.isInverse }
               ignoreRulesAdapter.list = data.highlightRuleList().filter { it.isInverse }
-              highlightNickType.setSelection(highlightNickTypeAdapter.indexOf(data.highlightNick())
-                                             ?: 0)
+              highlightNickType.setSelection(
+                highlightNickTypeAdapter.indexOf(data.highlightNick())
+                  ?: 0
+              )
               isCaseSensitive.isChecked = data.nicksCaseSensitive()
             }
           }
         }
-      })
+      }
 
-    modelHelper.negotiatedFeatures.toLiveData().observe(viewLifecycleOwner,
-                                                        Observer { (connected, features) ->
-                                                          featureContextCoreSideHighlights.setMode(
-                                                            if (!connected || features.hasFeature(
-                                                                ExtendedFeature.CoreSideHighlights)) WarningBarView.MODE_NONE
-                                                            else WarningBarView.MODE_ICON
-                                                          )
-                                                        })
+    modelHelper.negotiatedFeatures.toLiveData().observe(viewLifecycleOwner) { (connected, features) ->
+      featureContextCoreSideHighlights.setMode(
+        if (!connected || features.hasFeature(
+            ExtendedFeature.CoreSideHighlights
+          )
+        ) WarningBarView.MODE_NONE
+        else WarningBarView.MODE_ICON
+      )
+    }
 
     return view
   }

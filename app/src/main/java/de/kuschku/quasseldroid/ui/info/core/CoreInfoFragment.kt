@@ -27,7 +27,6 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import de.kuschku.libquassel.quassel.QuasselFeatures
@@ -38,7 +37,12 @@ import de.kuschku.libquassel.util.helper.combineLatest
 import de.kuschku.libquassel.util.helper.value
 import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.ui.info.certificate.CertificateInfoActivity
-import de.kuschku.quasseldroid.util.helper.*
+import de.kuschku.quasseldroid.util.helper.getVectorDrawableCompat
+import de.kuschku.quasseldroid.util.helper.isValid
+import de.kuschku.quasseldroid.util.helper.styledAttributes
+import de.kuschku.quasseldroid.util.helper.tint
+import de.kuschku.quasseldroid.util.helper.toLiveData
+import de.kuschku.quasseldroid.util.helper.visibleIf
 import de.kuschku.quasseldroid.util.missingfeatures.MissingFeature
 import de.kuschku.quasseldroid.util.missingfeatures.MissingFeaturesDialog
 import de.kuschku.quasseldroid.util.missingfeatures.RequiredFeatures
@@ -100,12 +104,12 @@ class CoreInfoFragment : ServiceBoundFragment() {
 
     var missingFeatureList: List<MissingFeature> = emptyList()
     combineLatest(modelHelper.coreInfo, modelHelper.coreFeatures).toLiveData()
-      .observe(viewLifecycleOwner, Observer {
+      .observe(viewLifecycleOwner) {
         val data = it?.first?.orNull()
         val connected = it?.second?.first
-                        ?: false
+          ?: false
         val features = it?.second?.second
-                       ?: QuasselFeatures.empty()
+          ?: QuasselFeatures.empty()
 
         version.text = data?.quasselVersion?.let(Html::fromHtml)
         val versionTime = data?.quasselBuildDate?.toLongOrNull()
@@ -120,10 +124,12 @@ class CoreInfoFragment : ServiceBoundFragment() {
         missingFeatures.visibleIf(connected && missingFeatureList.isNotEmpty())
 
         val startTime = data?.startTime?.atZone(ZoneId.systemDefault())?.let(dateTimeFormatter::format)
-        uptime.text = requireContext().getString(R.string.label_core_online_since,
-                                                 startTime.toString())
+        uptime.text = requireContext().getString(
+          R.string.label_core_online_since,
+          startTime.toString()
+        )
         uptimeContainer.visibleIf(startTime != null)
-      })
+      }
     missingFeatures.setOnClickListener {
       MissingFeaturesDialog.Builder(requireActivity())
         .missingFeatures(missingFeatureList)
@@ -150,7 +156,7 @@ class CoreInfoFragment : ServiceBoundFragment() {
       CertificateInfoActivity.launch(it.context)
     }
 
-    modelHelper.sslSession.toLiveData().observe(viewLifecycleOwner, Observer {
+    modelHelper.sslSession.toLiveData().observe(viewLifecycleOwner) {
       val peerCertificateChain = try {
         it?.orNull()?.peerCertificateChain
       } catch (ignored: SSLPeerUnverifiedException) {
@@ -190,22 +196,28 @@ class CoreInfoFragment : ServiceBoundFragment() {
       if (cipherSuite != null && keyExchangeMechanism != null && protocol != null) {
         // TLSv1.3 has no key exchange mechanism in the ciphersuite
         if (keyExchangeMechanism.isEmpty()) {
-          secureConnectionCiphersuite.text = context?.getString(R.string.label_core_connection_ciphersuite_13,
-                                                                cipherSuite)
+          secureConnectionCiphersuite.text = context?.getString(
+            R.string.label_core_connection_ciphersuite_13,
+            cipherSuite
+          )
         } else {
-          secureConnectionCiphersuite.text = context?.getString(R.string.label_core_connection_ciphersuite,
-                                                                cipherSuite,
-                                                                keyExchangeMechanism)
+          secureConnectionCiphersuite.text = context?.getString(
+            R.string.label_core_connection_ciphersuite,
+            cipherSuite,
+            keyExchangeMechanism
+          )
         }
-        secureConnectionProtocol.text = context?.getString(R.string.label_core_connection_protocol,
-                                                           protocol)
+        secureConnectionProtocol.text = context?.getString(
+          R.string.label_core_connection_protocol,
+          protocol
+        )
         secureConnectionProtocol.visibility = View.VISIBLE
         secureConnectionCiphersuite.visibility = View.VISIBLE
       } else {
         secureConnectionProtocol.visibility = View.GONE
         secureConnectionCiphersuite.visibility = View.GONE
       }
-    })
+    }
 
     clients.layoutManager = LinearLayoutManager(requireContext())
     val adapter = ClientAdapter()
@@ -216,10 +228,10 @@ class CoreInfoFragment : ServiceBoundFragment() {
       rpcHandler?.requestKickClient(it)
     }
     clients.adapter = adapter
-    modelHelper.coreInfoClients.toLiveData().observe(viewLifecycleOwner, Observer {
+    modelHelper.coreInfoClients.toLiveData().observe(viewLifecycleOwner) {
       clientsTitle.visibleIf(it?.isNotEmpty() == true)
       adapter.submitList(it)
-    })
+    }
 
     return view
   }

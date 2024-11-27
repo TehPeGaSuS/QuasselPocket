@@ -26,7 +26,6 @@ import androidx.recyclerview.widget.RecyclerView
 import de.kuschku.libquassel.protocol.NetworkId
 import de.kuschku.libquassel.quassel.BufferInfo
 import de.kuschku.quasseldroid.databinding.WidgetBufferBinding
-import de.kuschku.quasseldroid.ui.chat.ChatActivity
 import de.kuschku.quasseldroid.util.helper.visibleIf
 import de.kuschku.quasseldroid.util.lists.ListAdapter
 import de.kuschku.quasseldroid.viewmodel.data.BufferProps
@@ -61,12 +60,10 @@ class ChannelAdapter : ListAdapter<BufferProps, ChannelAdapter.ChannelViewHolder
 
     init {
       itemView.setOnClickListener {
-        info?.let {
-          ChatActivity.launch(
-            itemView.context,
-            networkId = it.networkId,
-            channel = it.bufferName
-          )
+        info?.let { bufferInfo ->
+          bufferInfo.bufferName?.let { bufferName ->
+            clickListener?.invoke(bufferInfo.networkId, bufferName)
+          }
         }
       }
     }

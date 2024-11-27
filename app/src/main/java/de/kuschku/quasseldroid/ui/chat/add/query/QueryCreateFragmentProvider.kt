@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class QueryCreateFragmentProvider {
+interface QueryCreateFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: QueryCreateActivity): FragmentActivity
+  fun bindFragmentActivity(activity: QueryCreateActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindQueryCreateFragment(): QueryCreateFragment
+  fun bindQueryCreateFragment(): QueryCreateFragment
 }

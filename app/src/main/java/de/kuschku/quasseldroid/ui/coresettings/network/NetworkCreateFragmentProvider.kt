@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class NetworkCreateFragmentProvider {
+interface NetworkCreateFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: NetworkCreateActivity): FragmentActivity
+  fun bindFragmentActivity(activity: NetworkCreateActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindNetworkCreateFragment(): NetworkCreateFragment
+  fun bindNetworkCreateFragment(): NetworkCreateFragment
 }

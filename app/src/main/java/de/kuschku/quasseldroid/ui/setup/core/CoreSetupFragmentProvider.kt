@@ -25,19 +25,19 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class CoreSetupFragmentProvider {
+interface CoreSetupFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: CoreSetupActivity): FragmentActivity
+  fun bindFragmentActivity(activity: CoreSetupActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindCoreStorageBackendChooseSlide(): CoreStorageBackendChooseSlide
+  fun bindCoreStorageBackendChooseSlide(): CoreStorageBackendChooseSlide
 
   @ContributesAndroidInjector
-  abstract fun bindCoreStorageBackendSetupSlide(): CoreStorageBackendSetupSlide
+  fun bindCoreStorageBackendSetupSlide(): CoreStorageBackendSetupSlide
 
   @ContributesAndroidInjector
-  abstract fun bindCoreAuthenticatorBackendChooseSlide(): CoreAuthenticatorBackendChooseSlide
+  fun bindCoreAuthenticatorBackendChooseSlide(): CoreAuthenticatorBackendChooseSlide
 
   @ContributesAndroidInjector
-  abstract fun bindCoreAuthenticatorBackendSetupSlide(): CoreAuthenticatorBackendSetupSlide
+  fun bindCoreAuthenticatorBackendSetupSlide(): CoreAuthenticatorBackendSetupSlide
 }

@@ -22,48 +22,57 @@ package de.kuschku.quasseldroid.util.irc.format.model
 import android.text.Spannable
 import android.text.Spanned
 import de.kuschku.libquassel.protocol.NetworkId
-import de.kuschku.quasseldroid.util.irc.format.spans.*
+import de.kuschku.quasseldroid.util.irc.format.spans.ChannelLinkSpan
+import de.kuschku.quasseldroid.util.irc.format.spans.IrcBackgroundColorSpan
+import de.kuschku.quasseldroid.util.irc.format.spans.IrcBoldSpan
+import de.kuschku.quasseldroid.util.irc.format.spans.IrcForegroundColorSpan
+import de.kuschku.quasseldroid.util.irc.format.spans.IrcItalicSpan
+import de.kuschku.quasseldroid.util.irc.format.spans.IrcMonospaceSpan
+import de.kuschku.quasseldroid.util.irc.format.spans.IrcStrikethroughSpan
+import de.kuschku.quasseldroid.util.irc.format.spans.IrcUnderlineSpan
+import de.kuschku.quasseldroid.util.irc.format.spans.QuasselURLSpan
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 
 sealed class IrcFormat {
-  abstract fun applyTo(editable: Spannable, from: Int, to: Int)
+  abstract fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener)
 
-  object Italic : IrcFormat() {
-    override fun applyTo(editable: Spannable, from: Int, to: Int) {
+  data object Italic : IrcFormat() {
+    override fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener) {
       editable.setSpan(IrcItalicSpan(), from, to,
                        Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
     }
   }
 
-  object Underline : IrcFormat() {
-    override fun applyTo(editable: Spannable, from: Int, to: Int) {
+  data object Underline : IrcFormat() {
+    override fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener) {
       editable.setSpan(IrcUnderlineSpan(), from, to,
                        Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
     }
   }
 
-  object Strikethrough : IrcFormat() {
-    override fun applyTo(editable: Spannable, from: Int, to: Int) {
+  data object Strikethrough : IrcFormat() {
+    override fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener) {
       editable.setSpan(IrcStrikethroughSpan(), from, to,
                        Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
     }
   }
 
-  object Monospace : IrcFormat() {
-    override fun applyTo(editable: Spannable, from: Int, to: Int) {
+  data object Monospace : IrcFormat() {
+    override fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener) {
       editable.setSpan(IrcMonospaceSpan(), from, to,
                        Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
     }
   }
 
-  object Bold : IrcFormat() {
-    override fun applyTo(editable: Spannable, from: Int, to: Int) {
+  data object Bold : IrcFormat() {
+    override fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener) {
       editable.setSpan(IrcBoldSpan(), from, to,
                        Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
     }
   }
 
   data class Hex(val foreground: Int, val background: Int) : IrcFormat() {
-    override fun applyTo(editable: Spannable, from: Int, to: Int) {
+    override fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener) {
       if (foreground >= 0) {
         editable.setSpan(
           IrcForegroundColorSpan.HEX(foreground or 0xFFFFFF.inv()), from, to,
@@ -81,7 +90,7 @@ sealed class IrcFormat {
 
   data class Color(val foreground: Byte, val background: Byte,
                    private val mircColors: IntArray) : IrcFormat() {
-    override fun applyTo(editable: Spannable, from: Int, to: Int) {
+    override fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener) {
       if (foreground.toInt() >= 0 && foreground.toInt() < mircColors.size) {
         editable.setSpan(
           IrcForegroundColorSpan.MIRC(foreground.toInt(),
@@ -130,18 +139,18 @@ sealed class IrcFormat {
   }
 
   data class Url(val target: String, val highlight: Boolean) : IrcFormat() {
-    override fun applyTo(editable: Spannable, from: Int, to: Int) {
+    override fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener) {
       editable.setSpan(
-        QuasselURLSpan(target, highlight), from, to, Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+        QuasselURLSpan(target, highlight, onClickListener), from, to, Spanned.SPAN_INCLUSIVE_EXCLUSIVE
       )
     }
   }
 
   data class Channel(val networkId: NetworkId, val target: String, val highlight: Boolean) :
     IrcFormat() {
-    override fun applyTo(editable: Spannable, from: Int, to: Int) {
+    override fun applyTo(editable: Spannable, from: Int, to: Int, onClickListener: LinkClickListener) {
       editable.setSpan(
-        ChannelLinkSpan(networkId, target, highlight), from, to, Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+        ChannelLinkSpan(networkId, target, highlight, onClickListener), from, to, Spanned.SPAN_INCLUSIVE_EXCLUSIVE
       )
     }
   }

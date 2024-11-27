@@ -26,8 +26,12 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.util.TypedValue
-import android.view.*
-import androidx.lifecycle.Observer
+import android.view.ActionMode
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import androidx.paging.LivePagedListBuilder
 import androidx.paging.PagedList
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -39,25 +43,51 @@ import com.bumptech.glide.integration.recyclerview.RecyclerViewPreloader
 import com.bumptech.glide.util.FixedPreloadSizeProvider
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import de.kuschku.libquassel.connection.ConnectionState
-import de.kuschku.libquassel.protocol.*
+import de.kuschku.libquassel.protocol.BufferId
+import de.kuschku.libquassel.protocol.Buffer_Type
+import de.kuschku.libquassel.protocol.Message_Type
+import de.kuschku.libquassel.protocol.MsgId
+import de.kuschku.libquassel.protocol.NetworkId
 import de.kuschku.libquassel.quassel.BufferInfo
 import de.kuschku.libquassel.quassel.syncables.BufferSyncer
 import de.kuschku.libquassel.session.SessionManager
 import de.kuschku.libquassel.util.flag.hasFlag
-import de.kuschku.libquassel.util.helper.*
+import de.kuschku.libquassel.util.helper.combineLatest
+import de.kuschku.libquassel.util.helper.invoke
+import de.kuschku.libquassel.util.helper.mapSwitchMap
+import de.kuschku.libquassel.util.helper.nullIf
+import de.kuschku.libquassel.util.helper.safeValue
+import de.kuschku.libquassel.util.helper.value
 import de.kuschku.libquassel.util.irc.HostmaskHelper
 import de.kuschku.quasseldroid.R
-import de.kuschku.quasseldroid.persistence.dao.*
+import de.kuschku.quasseldroid.persistence.dao.findByBufferIdPaged
+import de.kuschku.quasseldroid.persistence.dao.findById
+import de.kuschku.quasseldroid.persistence.dao.findFirstByBufferId
+import de.kuschku.quasseldroid.persistence.dao.get
+import de.kuschku.quasseldroid.persistence.dao.hasVisibleMessages
+import de.kuschku.quasseldroid.persistence.dao.lastMsgId
+import de.kuschku.quasseldroid.persistence.dao.listen
 import de.kuschku.quasseldroid.persistence.db.AccountDatabase
 import de.kuschku.quasseldroid.persistence.db.QuasselDatabase
 import de.kuschku.quasseldroid.persistence.models.MessageData
 import de.kuschku.quasseldroid.service.BacklogRequester
-import de.kuschku.quasseldroid.settings.*
-import de.kuschku.quasseldroid.ui.chat.ChatActivity
+import de.kuschku.quasseldroid.settings.AppearanceSettings
+import de.kuschku.quasseldroid.settings.AutoCompleteSettings
+import de.kuschku.quasseldroid.settings.BacklogSettings
+import de.kuschku.quasseldroid.settings.MessageSettings
+import de.kuschku.quasseldroid.settings.RedirectionSettings
 import de.kuschku.quasseldroid.ui.info.user.UserInfoActivity
 import de.kuschku.quasseldroid.util.Patterns
 import de.kuschku.quasseldroid.util.avatars.AvatarHelper
-import de.kuschku.quasseldroid.util.helper.*
+import de.kuschku.quasseldroid.util.helper.loadWithFallbacks
+import de.kuschku.quasseldroid.util.helper.mapReverse
+import de.kuschku.quasseldroid.util.helper.safeSwitchMap
+import de.kuschku.quasseldroid.util.helper.styledAttributes
+import de.kuschku.quasseldroid.util.helper.switchMapNotNull
+import de.kuschku.quasseldroid.util.helper.toLiveData
+import de.kuschku.quasseldroid.util.helper.toggle
+import de.kuschku.quasseldroid.util.helper.zip
+import de.kuschku.quasseldroid.util.listener.AutocompleteTextListener
 import de.kuschku.quasseldroid.util.service.ServiceBoundFragment
 import de.kuschku.quasseldroid.util.ui.LinkLongClickMenuHelper
 import de.kuschku.quasseldroid.util.ui.SpanFormatter
@@ -104,6 +134,9 @@ class MessageListFragment : ServiceBoundFragment() {
 
   @Inject
   lateinit var modelHelper: ChatViewModelHelper
+
+  @Inject
+  lateinit var autocompleteTextListener: AutocompleteTextListener
 
   private lateinit var linearLayoutManager: LinearLayoutManager
 
@@ -270,11 +303,7 @@ class MessageListFragment : ServiceBoundFragment() {
     }
     if (autoCompleteSettings.senderDoubleClick)
       adapter.setOnDoubleClickListener { msg ->
-        ChatActivity.launch(
-          requireContext(),
-          autoCompleteText = HostmaskHelper.nick(msg.sender),
-          autoCompleteSuffix = ": "
-        )
+        autocompleteTextListener.autocompleteText(HostmaskHelper.nick(msg.sender), ": ")
       }
     adapter.setOnSenderIconClickListener { msg ->
       modelHelper.connectedSession.value?.orNull()?.bufferSyncer?.let { bufferSyncer ->
@@ -402,35 +431,39 @@ class MessageListFragment : ServiceBoundFragment() {
       database.message().lastMsgId(it)
     }
 
-    modelHelper.chat.bufferId.toLiveData().observe(viewLifecycleOwner, Observer { bufferId ->
+    modelHelper.chat.bufferId.toLiveData().observe(viewLifecycleOwner) { bufferId ->
       swipeRefreshLayout.isEnabled = (bufferId != null || bufferId?.isValidId() == true)
-    })
+    }
 
     combineLatest(modelHelper.bufferSyncer,
                   modelHelper.sessionManager.mapSwitchMap(SessionManager::state).distinctUntilChanged())
-      .toLiveData().observe(viewLifecycleOwner, Observer { (bufferSyncer, state) ->
+      .toLiveData().observe(viewLifecycleOwner) { (bufferSyncer, state) ->
         if (state?.orNull() == ConnectionState.CONNECTED) {
           runInBackgroundDelayed(16) {
             modelHelper.chat.bufferId { bufferId ->
               val currentNetwork = bufferSyncer.orNull()?.bufferInfo(bufferId)?.networkId
-                                   ?: NetworkId(0)
+                ?: NetworkId(0)
               val currentServerBuffer = bufferSyncer.orNull()?.find(
                 networkId = currentNetwork,
                 type = Buffer_Type.of(Buffer_Type.StatusBuffer)
               )?.bufferId ?: BufferId(0)
 
-              val filtered = database.filtered().get(accountId,
-                                                     bufferId,
-                                                     accountDatabase.accounts().findById(accountId)?.defaultFiltered
-                                                     ?: 0)
+              val filtered = database.filtered().get(
+                accountId,
+                bufferId,
+                accountDatabase.accounts().findById(accountId)?.defaultFiltered
+                  ?: 0
+              )
               // Try loading messages when switching to isEmpty bufferId
-              val hasVisibleMessages = database.message().hasVisibleMessages(currentNetwork,
-                                                                             currentServerBuffer,
-                                                                             bufferId,
-                                                                             filtered,
-                                                                             redirectionSettings.userNotices,
-                                                                             redirectionSettings.serverNotices,
-                                                                             redirectionSettings.errors)
+              val hasVisibleMessages = database.message().hasVisibleMessages(
+                currentNetwork,
+                currentServerBuffer,
+                bufferId,
+                filtered,
+                redirectionSettings.userNotices,
+                redirectionSettings.serverNotices,
+                redirectionSettings.errors
+              )
               if (!hasVisibleMessages) {
                 if (bufferId.isValidId() && bufferId != BufferId.MAX_VALUE) {
                   loadMore(initial = true)
@@ -439,10 +472,9 @@ class MessageListFragment : ServiceBoundFragment() {
             }
           }
         }
-      })
+      }
 
-    modelHelper.connectedSession.toLiveData().zip(lastMessageId).observe(
-      viewLifecycleOwner, Observer {
+    modelHelper.connectedSession.toLiveData().zip(lastMessageId).observe(viewLifecycleOwner) {
       runInBackground {
         val session = it?.first?.orNull()
         val message = it?.second
@@ -452,7 +484,7 @@ class MessageListFragment : ServiceBoundFragment() {
           previousMessageId = message.messageId
         }
       }
-    })
+    }
 
     var hasLoaded = false
     fun checkScroll() {
@@ -512,7 +544,7 @@ class MessageListFragment : ServiceBoundFragment() {
       lastBuffer = BufferId(getInt(KEY_STATE_BUFFER)).nullIf { !it.isValidId() }
     }
 
-    data.observe(viewLifecycleOwner, Observer { list ->
+    data.observe(viewLifecycleOwner) { list ->
       previousLoadKey = list?.lastKey as? Int
       val firstVisibleItemPosition = linearLayoutManager.findFirstVisibleItemPosition()
       val firstVisibleMessageId = adapter[firstVisibleItemPosition]?.content?.messageId
@@ -522,9 +554,9 @@ class MessageListFragment : ServiceBoundFragment() {
         }
 
         val buffer = modelHelper.chat.bufferId.safeValue
-                     ?: BufferId(-1)
+          ?: BufferId(-1)
         val network = modelHelper.bufferSyncer.value?.orNull()?.bufferInfo(buffer)?.networkId
-                      ?: NetworkId(0)
+          ?: NetworkId(0)
         val serverBuffer = modelHelper.bufferSyncer.value?.orNull()?.find(
           networkId = network,
           type = Buffer_Type.of(Buffer_Type.StatusBuffer)
@@ -532,18 +564,20 @@ class MessageListFragment : ServiceBoundFragment() {
         if (buffer != lastBuffer) {
           adapter.clearCache()
           modelHelper.connectedSession.value?.orNull()?.bufferSyncer?.let { bufferSyncer ->
-            onBufferChange(lastBuffer,
-                           network,
-                           buffer,
-                           serverBuffer,
-                           firstVisibleMessageId,
-                           bufferSyncer)
+            onBufferChange(
+              lastBuffer,
+              network,
+              buffer,
+              serverBuffer,
+              firstVisibleMessageId,
+              bufferSyncer
+            )
           }
           modelHelper.backend.value?.orNull()?.setCurrentBuffer(buffer)
           lastBuffer = buffer
         }
       }
-    })
+    }
 
     return view
   }

@@ -24,7 +24,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.lifecycle.Observer
 import de.kuschku.libquassel.ssl.X509Helper
 import de.kuschku.libquassel.ssl.commonName
 import de.kuschku.libquassel.ssl.organization
@@ -93,7 +92,7 @@ class CertificateInfoFragment : ServiceBoundSettingsFragment() {
 
     val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
-    modelHelper.peerCertificateChain.toLiveData().observe(viewLifecycleOwner, Observer {
+    modelHelper.peerCertificateChain.toLiveData().observe(viewLifecycleOwner) {
       val leafCertificate = it.firstOrNull()
       if (leafCertificate != null) {
         content.visibility = View.VISIBLE
@@ -135,7 +134,7 @@ class CertificateInfoFragment : ServiceBoundSettingsFragment() {
         content.visibility = View.GONE
         error.visibility = View.VISIBLE
       }
-    })
+    }
 
     return view
   }

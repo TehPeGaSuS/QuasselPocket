@@ -25,16 +25,16 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class AccountSetupFragmentProvider {
+interface AccountSetupFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: AccountSetupActivity): FragmentActivity
+  fun bindFragmentActivity(activity: AccountSetupActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindAccountSetupConnectionSlide(): AccountSetupConnectionSlide
+  fun bindAccountSetupConnectionSlide(): AccountSetupConnectionSlide
 
   @ContributesAndroidInjector
-  abstract fun bindAccountSetupNameSlide(): AccountSetupNameSlide
+  fun bindAccountSetupNameSlide(): AccountSetupNameSlide
 
   @ContributesAndroidInjector
-  abstract fun bindAccountSetupUserSlide(): AccountSetupUserSlide
+  fun bindAccountSetupUserSlide(): AccountSetupUserSlide
 }

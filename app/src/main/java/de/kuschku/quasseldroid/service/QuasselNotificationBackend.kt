@@ -55,6 +55,7 @@ import de.kuschku.quasseldroid.util.helper.letIf
 import de.kuschku.quasseldroid.util.helper.loadWithFallbacks
 import de.kuschku.quasseldroid.util.helper.styledAttributes
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
 import de.kuschku.quasseldroid.util.ui.drawable.TextDrawable
 import de.kuschku.quasseldroid.viewmodel.helper.EditorViewModelHelper.Companion.IGNORED_CHARS
 import org.threeten.bp.Instant
@@ -66,6 +67,7 @@ class QuasselNotificationBackend @Inject constructor(
   private val context: Context,
   private val database: QuasselDatabase,
   private val contentFormatter: ContentFormatter,
+  private val linkClickListener: LinkClickListener,
   private val notificationHandler: QuasseldroidNotificationManager
 ) : NotificationManager {
   private var notificationSettings: NotificationSettings
@@ -353,7 +355,7 @@ class QuasselNotificationBackend @Inject constructor(
             selfColor = selfColor
           ))
         }
-        val (content, _) = contentFormatter.formatContent(it.content, false, false, it.networkId)
+        val (content, _) = contentFormatter.formatContent(it.content, false, false, it.networkId, linkClickListener)
 
         NotificationMessage(
           messageId = it.messageId,

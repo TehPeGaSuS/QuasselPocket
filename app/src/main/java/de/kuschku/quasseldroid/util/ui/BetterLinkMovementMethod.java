@@ -53,7 +53,7 @@ public class BetterLinkMovementMethod extends LinkMovementMethod {
   private static final int LINKIFY_NONE = -2;
   private static BetterLinkMovementMethod singleInstance;
   private final RectF touchedLineBounds = new RectF();
-  private OnLinkClickListener onLinkClickListener;
+  private OnlinkClickListener onlinkClickListener;
   private OnLinkLongClickListener onLinkLongClickListener;
   private boolean isUrlHighlighted;
   private ClickableSpan clickableSpanUnderTouchOnActionDown;
@@ -178,13 +178,13 @@ public class BetterLinkMovementMethod extends LinkMovementMethod {
   /**
    * Set a listener that will get called whenever any link is clicked on the TextView.
    */
-  public BetterLinkMovementMethod setOnLinkClickListener(OnLinkClickListener clickListener) {
+  public BetterLinkMovementMethod setOnlinkClickListener(OnlinkClickListener clickListener) {
     if (this == singleInstance) {
       throw new UnsupportedOperationException("Setting a click listener on the instance returned by getInstance() is not supported to avoid memory " +
         "leaks. Please use newInstance() or any of the linkify() methods instead.");
     }
 
-    this.onLinkClickListener = clickListener;
+    this.onlinkClickListener = clickListener;
     return this;
   }
 
@@ -383,7 +383,9 @@ public class BetterLinkMovementMethod extends LinkMovementMethod {
 
   protected void dispatchUrlClick(TextView textView, ClickableSpan clickableSpan) {
     ClickableSpanWithText clickableSpanWithText = ClickableSpanWithText.ofSpan(textView, clickableSpan);
-    boolean handled = onLinkClickListener != null && onLinkClickListener.onClick(textView, clickableSpanWithText.text());
+    boolean handled = onlinkClickListener != null && onlinkClickListener.onClick(
+      textView,
+      clickableSpanWithText.text());
 
     if (!handled) {
       // Let Android handle this click.
@@ -401,7 +403,7 @@ public class BetterLinkMovementMethod extends LinkMovementMethod {
     }
   }
 
-  public interface OnLinkClickListener {
+  public interface OnlinkClickListener {
     /**
      * @param textView The TextView on which a click was registered.
      * @param url      The clicked URL.

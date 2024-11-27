@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class AccountEditFragmentProvider {
+interface AccountEditFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: AccountEditActivity): FragmentActivity
+  fun bindFragmentActivity(activity: AccountEditActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindAccountEditFragment(): AccountEditFragment
+  fun bindAccountEditFragment(): AccountEditFragment
 }

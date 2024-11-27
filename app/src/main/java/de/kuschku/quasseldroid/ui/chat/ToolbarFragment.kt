@@ -19,15 +19,14 @@
 
 package de.kuschku.quasseldroid.ui.chat
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatImageView
-import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
-
 import de.kuschku.libquassel.protocol.Buffer_Type
 import de.kuschku.libquassel.quassel.BufferInfo
 import de.kuschku.libquassel.util.flag.hasFlag
@@ -45,6 +44,8 @@ import de.kuschku.quasseldroid.util.helper.setTooltip
 import de.kuschku.quasseldroid.util.helper.toLiveData
 import de.kuschku.quasseldroid.util.helper.visibleIf
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.service.ServiceBoundFragment
 import de.kuschku.quasseldroid.util.ui.SpanFormatter
 import de.kuschku.quasseldroid.viewmodel.helper.EditorViewModelHelper
@@ -71,6 +72,10 @@ class ToolbarFragment : ServiceBoundFragment() {
   @Inject
   lateinit var messageSettings: MessageSettings
 
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
   var title: CharSequence?
     get() = toolbarTitle.text
     set(value) {
@@ -87,6 +92,17 @@ class ToolbarFragment : ServiceBoundFragment() {
       toolbarSubtitle.visibleIf(value?.isNotEmpty() == true)
     }
 
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
+
   override fun onCreateView(
     inflater: LayoutInflater,
     container: ViewGroup?,
@@ -99,7 +115,9 @@ class ToolbarFragment : ServiceBoundFragment() {
     this.actionArea = view.findViewById(R.id.toolbar_action_area)
 
     fun colorizeDescription(description: String?) = ircFormatDeserializer.formatString(
-      description, messageSettings.colorizeMirc
+      description,
+      messageSettings.colorizeMirc,
+      linkClickListener,
     )
 
     val avatarSize = resources.getDimensionPixelSize(R.dimen.avatar_size_buffer)
@@ -125,7 +143,7 @@ class ToolbarFragment : ServiceBoundFragment() {
 
       Triple(it.first, it.second, avatarInfo)
     }.toLiveData()
-      .observe(viewLifecycleOwner, Observer {
+      .observe(viewLifecycleOwner) {
         if (it != null) {
           val (data, lag, avatarInfo) = it
 
@@ -159,7 +177,7 @@ class ToolbarFragment : ServiceBoundFragment() {
             }
           }
         }
-      })
+      }
 
     actionArea.setOnClickListener {
       val bufferData = modelHelper.bufferData.value

@@ -19,12 +19,12 @@
 
 package de.kuschku.quasseldroid.ui.info.channellist
 
+import android.content.Context
 import android.os.Bundle
 import android.view.*
 import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatImageButton
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -36,8 +36,11 @@ import de.kuschku.libquassel.util.helper.combineLatest
 import de.kuschku.libquassel.util.helper.mapSwitchMap
 import de.kuschku.libquassel.util.helper.value
 import de.kuschku.quasseldroid.R
+import de.kuschku.quasseldroid.ui.chat.ChatActivity
 import de.kuschku.quasseldroid.util.helper.retint
 import de.kuschku.quasseldroid.util.helper.toLiveData
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.ui.settings.fragment.ServiceBoundSettingsFragment
 import de.kuschku.quasseldroid.util.ui.view.MaterialContentLoadingProgressBar
 import de.kuschku.quasseldroid.util.ui.view.WarningBarView
@@ -58,6 +61,10 @@ class ChannelListFragment : ServiceBoundSettingsFragment() {
 
   @Inject
   lateinit var modelHelper: EditorViewModelHelper
+
+  @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
 
   private var query: Query? = null
   private var state: State = State()
@@ -98,6 +105,17 @@ class ChannelListFragment : ServiceBoundSettingsFragment() {
   val results = BehaviorSubject.createDefault(emptyList<IrcListHelper.ChannelDescription>())
   val sort = BehaviorSubject.createDefault(Sort(Sort.Field.CHANNEL_NAME, Sort.Direction.ASC))
 
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
+
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
     val view = inflater.inflate(R.layout.info_channellist, container, false)
@@ -109,66 +127,76 @@ class ChannelListFragment : ServiceBoundSettingsFragment() {
 
     val networkId = NetworkId(arguments?.getInt("network_id", -1) ?: -1)
 
+    adapter.setOnClickListener(linkClickListener)
     searchResults.adapter = adapter
     searchResults.layoutManager = LinearLayoutManager(view.context)
     searchResults.itemAnimator = DefaultItemAnimator()
 
-    combineLatest(results, sort).toLiveData().observe(viewLifecycleOwner,
-                                                      Observer { (results, sort) ->
-                                                        adapter.submitList(results.let {
-                                                          when (sort.field) {
-                                                            Sort.Field.CHANNEL_NAME -> {
-                                                              when (sort.direction) {
-                                                                Sort.Direction.ASC  ->
-                                                                  it.sortedBy(IrcListHelper.ChannelDescription::channelName)
-                                                                Sort.Direction.DESC ->
-                                                                  it.sortedByDescending(
-                                                                    IrcListHelper.ChannelDescription::channelName)
-                                                              }
-                                                            }
-                                                            Sort.Field.USER_COUNT   -> {
-                                                              when (sort.direction) {
-                                                                Sort.Direction.ASC  ->
-                                                                  it.sortedBy(IrcListHelper.ChannelDescription::userCount)
-                                                                Sort.Direction.DESC ->
-                                                                  it.sortedByDescending(
-                                                                    IrcListHelper.ChannelDescription::userCount)
-                                                              }
-                                                            }
-                                                            Sort.Field.TOPIC        -> {
-                                                              when (sort.direction) {
-                                                                Sort.Direction.ASC  ->
-                                                                  it.sortedBy(IrcListHelper.ChannelDescription::topic)
-                                                                Sort.Direction.DESC ->
-                                                                  it.sortedByDescending(
-                                                                    IrcListHelper.ChannelDescription::topic)
-                                                              }
-                                                            }
-                                                          }
-                                                        })
-                                                      })
+    combineLatest(results, sort).toLiveData().observe(viewLifecycleOwner) { (results, sort) ->
+      adapter.submitList(results.let {
+        when (sort.field) {
+          Sort.Field.CHANNEL_NAME -> {
+            when (sort.direction) {
+              Sort.Direction.ASC ->
+                it.sortedBy(IrcListHelper.ChannelDescription::channelName)
+
+              Sort.Direction.DESC ->
+                it.sortedByDescending(
+                  IrcListHelper.ChannelDescription::channelName
+                )
+            }
+          }
+
+          Sort.Field.USER_COUNT -> {
+            when (sort.direction) {
+              Sort.Direction.ASC ->
+                it.sortedBy(IrcListHelper.ChannelDescription::userCount)
+
+              Sort.Direction.DESC ->
+                it.sortedByDescending(
+                  IrcListHelper.ChannelDescription::userCount
+                )
+            }
+          }
+
+          Sort.Field.TOPIC -> {
+            when (sort.direction) {
+              Sort.Direction.ASC ->
+                it.sortedBy(IrcListHelper.ChannelDescription::topic)
+
+              Sort.Direction.DESC ->
+                it.sortedByDescending(
+                  IrcListHelper.ChannelDescription::topic
+                )
+            }
+          }
+        }
+      })
+    }
 
     modelHelper.ircListHelper
       .mapSwitchMap(IrcListHelper::observable)
       .filter(Optional<IrcListHelper.Event>::isPresent)
       .map(Optional<IrcListHelper.Event>::get)
-      .toLiveData(BackpressureStrategy.BUFFER).observe(viewLifecycleOwner, Observer {
+      .toLiveData(BackpressureStrategy.BUFFER).observe(viewLifecycleOwner) {
         when (it) {
           is IrcListHelper.Event.ChannelList -> {
             if (it.netId == query?.networkId) {
               results.onNext(it.data)
             }
           }
-          is IrcListHelper.Event.Finished    -> {
+
+          is IrcListHelper.Event.Finished -> {
             if (it.netId == query?.networkId) {
               updateState(false, null)
             }
           }
-          is IrcListHelper.Event.Error       -> {
+
+          is IrcListHelper.Event.Error -> {
             updateState(false, it.error)
           }
         }
-      })
+      }
 
     searchButton.setOnClickListener {
       modelHelper.ircListHelper.value?.orNull()?.let { ircListHelper ->

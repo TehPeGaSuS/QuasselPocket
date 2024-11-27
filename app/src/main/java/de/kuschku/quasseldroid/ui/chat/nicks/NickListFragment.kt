@@ -19,11 +19,11 @@
 
 package de.kuschku.quasseldroid.ui.chat.nicks
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -40,6 +40,7 @@ import de.kuschku.libquassel.util.irc.SenderColorUtil
 import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.settings.AppearanceSettings
 import de.kuschku.quasseldroid.settings.MessageSettings
+import de.kuschku.quasseldroid.ui.chat.ChatActivity
 import de.kuschku.quasseldroid.ui.info.user.UserInfoActivity
 import de.kuschku.quasseldroid.util.ColorContext
 import de.kuschku.quasseldroid.util.avatars.AvatarHelper
@@ -48,6 +49,8 @@ import de.kuschku.quasseldroid.util.helper.styledAttributes
 import de.kuschku.quasseldroid.util.helper.toLiveData
 import de.kuschku.quasseldroid.util.irc.format.ContentFormatter
 import de.kuschku.quasseldroid.util.irc.format.IrcFormatDeserializer
+import de.kuschku.quasseldroid.util.listener.LinkClickListener
+import de.kuschku.quasseldroid.util.listener.QuasselLinkClickListener
 import de.kuschku.quasseldroid.util.service.ServiceBoundFragment
 import de.kuschku.quasseldroid.viewmodel.data.Avatar
 import de.kuschku.quasseldroid.viewmodel.helper.ChatViewModelHelper
@@ -67,10 +70,25 @@ class NickListFragment : ServiceBoundFragment() {
   lateinit var ircFormatDeserializer: IrcFormatDeserializer
 
   @Inject
+  lateinit var internalLinkClickListener: LinkClickListener
+  lateinit var linkClickListener: LinkClickListener
+
+  @Inject
   lateinit var contentFormatter: ContentFormatter
 
   @Inject
   lateinit var modelHelper: ChatViewModelHelper
+
+  override fun onAttach(context: Context) {
+    super.onAttach(context)
+    linkClickListener = QuasselLinkClickListener(internalLinkClickListener) {
+      activity?.let {
+        if (it !is ChatActivity) {
+          it.finish()
+        }
+      }
+    }
+  }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
@@ -102,18 +120,18 @@ class NickListFragment : ServiceBoundFragment() {
     val colorContext = ColorContext(requireContext(), messageSettings)
 
     val avatarSize = resources.getDimensionPixelSize(R.dimen.avatar_size)
-    modelHelper.nickDataThrottled.toLiveData().observe(viewLifecycleOwner, Observer {
+    modelHelper.nickDataThrottled.toLiveData().observe(viewLifecycleOwner) {
       runInBackground {
         it?.asSequence()?.map {
           val nickName = it.nick
           val senderColorIndex = SenderColorUtil.senderColor(nickName)
           val rawInitial = nickName.trimStart(*IGNORED_CHARS)
-                             .firstOrNull() ?: nickName.firstOrNull()
+            .firstOrNull() ?: nickName.firstOrNull()
           val initial = rawInitial?.uppercase().toString()
           val useSelfColor = when (messageSettings.colorizeNicknames) {
-            MessageSettings.SenderColorMode.ALL          -> false
+            MessageSettings.SenderColorMode.ALL -> false
             MessageSettings.SenderColorMode.ALL_BUT_MINE -> it.self
-            MessageSettings.SenderColorMode.NONE         -> true
+            MessageSettings.SenderColorMode.NONE -> true
           }
           val senderColor = if (useSelfColor) selfColor else senderColors[senderColorIndex]
 
@@ -124,11 +142,13 @@ class NickListFragment : ServiceBoundFragment() {
             modes = when (messageSettings.showPrefix) {
               MessageSettings.ShowPrefixMode.ALL ->
                 it.modes
-              else                               ->
+              else ->
                 it.modes.substring(0, Math.min(it.modes.length, 1))
             },
             realname = ircFormatDeserializer.formatString(
-              it.realname.toString(), messageSettings.colorizeMirc
+              it.realname.toString(),
+              messageSettings.colorizeMirc,
+              linkClickListener,
             ),
             avatarUrls = AvatarHelper.avatar(messageSettings, it, avatarSize)
           )
@@ -143,7 +163,7 @@ class NickListFragment : ServiceBoundFragment() {
           }
         }
       }
-    })
+    }
     savedInstanceState?.run {
       (nickList.layoutManager as RecyclerView.LayoutManager)
         .onRestoreInstanceState(getParcelable(KEY_STATE_LIST))

@@ -30,7 +30,6 @@ import android.widget.EditText
 import android.widget.Spinner
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.ViewCompat
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -149,7 +148,7 @@ abstract class NetworkBaseFragment(private val initDefault: Boolean) :
       combineLatest(it.values.map(Identity::liveUpdates)).map {
         it.sortedBy(Identity::identityName)
       }
-    }.toLiveData().observe(viewLifecycleOwner, Observer {
+    }.toLiveData().observe(viewLifecycleOwner) {
       if (it != null) {
         val selectOriginal = identity.selectedItemId == Spinner.INVALID_ROW_ID
         identityAdapter.submitList(it)
@@ -159,37 +158,37 @@ abstract class NetworkBaseFragment(private val initDefault: Boolean) :
           }
         }
       }
-    })
+    }
 
     if (initDefault) {
       modelHelper.connectedSession
         .filter(Optional<ISession>::isPresent)
         .map(Optional<ISession>::get)
         .firstElement()
-        .toLiveData().observe(viewLifecycleOwner, Observer {
+        .toLiveData().observe(viewLifecycleOwner) {
           it?.let {
             update(Defaults.network(requireContext(), it.proxy), identityAdapter)
           }
-        })
+        }
     } else {
       modelHelper.networks.map { Optional.ofNullable(it[networkId]) }
         .filter(Optional<Network>::isPresent)
         .map(Optional<Network>::get)
         .firstElement()
         .toLiveData()
-        .observe(viewLifecycleOwner, Observer {
+        .observe(viewLifecycleOwner) {
           it?.let {
             update(it, identityAdapter)
           }
-        })
+        }
       modelHelper.networks.map { Optional.ofNullable(it[networkId]) }
         .filter(Optional<Network>::isPresent)
         .map(Optional<Network>::get)
         .safeSwitchMap(Network::liveCaps)
         .toLiveData()
-        .observe(viewLifecycleOwner, Observer {
+        .observe(viewLifecycleOwner) {
           autoidentifyWarning.visibleIf(it.contains("sasl"))
-        })
+        }
     }
 
 

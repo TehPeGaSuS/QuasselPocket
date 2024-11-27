@@ -25,10 +25,10 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 
 @Module
-abstract class ArchiveFragmentProvider {
+interface ArchiveFragmentProvider {
   @Binds
-  abstract fun bindFragmentActivity(activity: ArchiveActivity): FragmentActivity
+  fun bindFragmentActivity(activity: ArchiveActivity): FragmentActivity
 
   @ContributesAndroidInjector
-  abstract fun bindArchiveFragment(): ArchiveFragment
+  fun bindArchiveFragment(): ArchiveFragment
 }

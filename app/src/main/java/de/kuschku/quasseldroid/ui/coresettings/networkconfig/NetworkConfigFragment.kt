@@ -25,7 +25,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import androidx.appcompat.widget.SwitchCompat
-import androidx.lifecycle.Observer
 import de.kuschku.libquassel.quassel.syncables.NetworkConfig
 import de.kuschku.libquassel.util.Optional
 import de.kuschku.quasseldroid.R
@@ -73,7 +72,7 @@ class NetworkConfigFragment : ServiceBoundSettingsFragment(), Savable,
       .filter(Optional<NetworkConfig>::isPresent)
       .map(Optional<NetworkConfig>::get)
       .firstElement()
-      .toLiveData().observe(viewLifecycleOwner, Observer {
+      .toLiveData().observe(viewLifecycleOwner) {
         it?.let {
           if (this.networkConfig == null) {
             this.networkConfig = Pair(it, it.copy())
@@ -91,7 +90,7 @@ class NetworkConfigFragment : ServiceBoundSettingsFragment(), Savable,
             }
           }
         }
-      })
+      }
 
     pingTimeoutEnabled.setDependent(pingTimeoutGroup)
     autoWhoEnabled.setDependent(autoWhoGroup)

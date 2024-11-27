@@ -23,7 +23,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import androidx.lifecycle.Observer
 import de.kuschku.libquassel.protocol.IdentityId
 import de.kuschku.libquassel.quassel.syncables.Identity
 import de.kuschku.libquassel.quassel.syncables.interfaces.INetwork
@@ -63,9 +62,10 @@ class UserSetupActivity : ServiceBoundSetupActivity() {
             .filter(Collection<Identity>::isNotEmpty)
             .map(Collection<Identity>::first)
             .firstElement()
-            .toLiveData().observe(this@UserSetupActivity, Observer {
+            .toLiveData().observe(this@UserSetupActivity) {
               if (it != null) {
-                createNetwork(INetwork.NetworkInfo(
+                createNetwork(
+                  INetwork.NetworkInfo(
                   networkName = network.name,
                   identity = it.id(),
                   serverList = network.servers.map {
@@ -79,7 +79,7 @@ class UserSetupActivity : ServiceBoundSetupActivity() {
 
                 backend.requestConnectNewNetwork()
               }
-            })
+            }
         }
       }
     }

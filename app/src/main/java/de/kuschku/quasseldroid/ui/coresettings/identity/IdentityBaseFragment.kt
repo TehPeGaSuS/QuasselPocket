@@ -27,7 +27,6 @@ import android.widget.Button
 import android.widget.EditText
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.ViewCompat
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -116,21 +115,21 @@ abstract class IdentityBaseFragment(private val initDefault: Boolean) :
         .filter(Optional<ISession>::isPresent)
         .map(Optional<ISession>::get)
         .firstElement()
-        .toLiveData().observe(viewLifecycleOwner, Observer {
+        .toLiveData().observe(viewLifecycleOwner) {
           it?.let {
             update(Defaults.identity(requireContext(), it.proxy))
           }
-        })
+        }
     } else {
       modelHelper.identities.map { Optional.ofNullable(it[identityId]) }
         .filter(Optional<Identity>::isPresent)
         .map(Optional<Identity>::get)
         .firstElement()
-        .toLiveData().observe(viewLifecycleOwner, Observer {
+        .toLiveData().observe(viewLifecycleOwner) {
           it?.let {
             update(it)
           }
-        })
+        }
     }
 
     detachAway.setDependent(detachAwayGroup)

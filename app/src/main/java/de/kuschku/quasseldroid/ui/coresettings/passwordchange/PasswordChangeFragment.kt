@@ -27,7 +27,6 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import androidx.lifecycle.Observer
 import com.google.android.material.textfield.TextInputLayout
 import de.kuschku.libquassel.quassel.syncables.RpcHandler
 import de.kuschku.libquassel.session.ISession
@@ -87,7 +86,7 @@ class PasswordChangeFragment : ServiceBoundFragment() {
       .mapSwitchMap(RpcHandler::passwordChanged)
       .filter(Optional<Boolean>::isPresent)
       .map(Optional<Boolean>::get)
-      .toLiveData().observe(viewLifecycleOwner, Observer {
+      .toLiveData().observe(viewLifecycleOwner) {
         val waiting = this.waiting
         if (waiting != null) {
           if (it) {
@@ -105,7 +104,7 @@ class PasswordChangeFragment : ServiceBoundFragment() {
             error.visibility = View.VISIBLE
           }
         }
-      })
+      }
 
     oldPassword.addTextChangedListener(object : TextValidator(
       activity,
