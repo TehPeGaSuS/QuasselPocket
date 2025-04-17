@@ -46,6 +46,9 @@
     <activity
       android:name="de.kuschku.quasseldroid.ui.chat.ChatActivity"
       android:exported="true"
+      android:launchMode="singleTop"
+      android:allowTaskReparenting="true"
+      android:alwaysRetainTaskState="true"
       android:windowSoftInputMode="adjustResize">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
