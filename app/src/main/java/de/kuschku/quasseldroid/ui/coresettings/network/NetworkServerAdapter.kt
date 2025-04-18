@@ -27,7 +27,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import de.kuschku.libquassel.quassel.syncables.interfaces.INetwork
 import de.kuschku.quasseldroid.R
-import de.kuschku.quasseldroid.databinding.SettingsNetworkServerBinding
+import de.kuschku.quasseldroid.databinding.SettingsNetworkServersBinding
 import de.kuschku.quasseldroid.util.helper.getVectorDrawableCompat
 import de.kuschku.quasseldroid.util.helper.styledAttributes
 import de.kuschku.quasseldroid.util.helper.tint
@@ -84,7 +84,7 @@ class NetworkServerAdapter(
   override fun getItemCount() = data.size
 
   override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = NetworkServerViewHolder(
-    SettingsNetworkServerBinding.inflate(LayoutInflater.from(parent.context), parent, false),
+    SettingsNetworkServersBinding.inflate(LayoutInflater.from(parent.context), parent, false),
     clickListener,
     dragListener
   )
@@ -94,7 +94,7 @@ class NetworkServerAdapter(
   }
 
   class NetworkServerViewHolder(
-    private val binding: SettingsNetworkServerBinding,
+    private val binding: SettingsNetworkServersBinding,
     clickListener: (INetwork.Server) -> Unit,
     dragListener: (NetworkServerViewHolder) -> Unit
   ) : RecyclerView.ViewHolder(binding.root) {
