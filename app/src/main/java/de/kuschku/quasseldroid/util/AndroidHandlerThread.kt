@@ -113,14 +113,6 @@ class AndroidHandlerThread(name: String) : HandlerThread(name) {
     started().let { handler?.postAtFrontOfQueue(r) }
     ?: throw RuntimeException("Thread not started")
 
-  fun removeCallbacks(r: () -> Unit) =
-    started().let { handler?.removeCallbacks(r) }
-    ?: throw RuntimeException("Thread not started")
-
-  fun removeCallbacks(r: () -> Unit, token: Any) =
-    started().let { handler?.removeCallbacks(r, token) }
-    ?: throw RuntimeException("Thread not started")
-
   fun sendMessage(msg: Message): Boolean =
     started().let { handler?.sendMessage(msg) }
     ?: throw RuntimeException("Thread not started")

@@ -54,4 +54,5 @@
   <issue id="NewerVersionAvailable" severity="informational"/>
   <issue id="SetTextI18n" severity="informational"/>
   <issue id="DefaultLocale" severity="informational"/>
+  <issue id="UseKtx" severity="informational"/>
 </lint>
