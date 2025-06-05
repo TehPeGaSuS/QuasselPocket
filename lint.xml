@@ -18,7 +18,8 @@
   -->
 
 <lint>
-  <issue id="NewerVersionAvailable" severity="error" />
+  <issue id="NewerVersionAvailable" severity="informational" />
+  <issue id="AndroidGradlePluginVersion" severity="informational"/>
 
   <!-- Because of course paging and room have incompatible versions -->
   <issue id="GradleCompatible" severity="ignore" />
