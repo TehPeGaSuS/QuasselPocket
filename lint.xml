@@ -23,6 +23,7 @@
 
   <!-- Because of course paging and room have incompatible versions -->
   <issue id="GradleCompatible" severity="ignore" />
+  <issue id="GradleDependency" severity="informational" />
 
   <!-- Because these are entirely broken -->
   <issue id="ResourceType" severity="ignore" />
