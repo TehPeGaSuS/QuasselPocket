@@ -25,6 +25,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.StringRes
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
@@ -35,6 +38,7 @@ import de.kuschku.quasseldroid.R
 abstract class SlideFragment : DaggerFragment() {
   @get:StringRes
   protected abstract val title: Int
+
   @get:StringRes
   protected abstract val description: Int
 
@@ -58,16 +62,28 @@ abstract class SlideFragment : DaggerFragment() {
     valid.value = isValid()
   }
 
-  override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                            savedInstanceState: Bundle?): View {
+  override fun onCreateView(
+    inflater: LayoutInflater, container: ViewGroup?,
+    savedInstanceState: Bundle?
+  ): View {
     val view = inflater.inflate(R.layout.setup_slide, container, false)
     val viewGroup = view.findViewById<View>(R.id.content_host) as ViewGroup
     viewGroup.addView(onCreateContent(inflater, viewGroup, savedInstanceState))
 
     view.findViewById<TextView>(R.id.title)?.setText(title)
-    view.findViewById<CollapsingToolbarLayout>(R.id.collapsingToolbar)?.title =
-      resources.getString(title)
+    val toolbar = view.findViewById<CollapsingToolbarLayout>(R.id.collapsingToolbar)
+    toolbar?.title = resources.getString(title)
     view.findViewById<TextView>(R.id.description).setText(description)
+
+    ViewCompat.setOnApplyWindowInsetsListener(toolbar) { v, windowInsets ->
+      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      v.updatePadding(
+        left = insets.left,
+        top = insets.top,
+        right = insets.right
+      )
+      WindowInsetsCompat.CONSUMED
+    }
 
     initialized = true
 
@@ -114,6 +130,8 @@ abstract class SlideFragment : DaggerFragment() {
     hasChangedListener?.invoke(this)
   }
 
-  protected abstract fun onCreateContent(inflater: LayoutInflater, container: ViewGroup?,
-                                         savedInstanceState: Bundle?): View
+  protected abstract fun onCreateContent(
+    inflater: LayoutInflater, container: ViewGroup?,
+    savedInstanceState: Bundle?
+  ): View
 }

@@ -22,9 +22,14 @@ package de.kuschku.quasseldroid.ui.setup
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.ViewGroup
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.appcompat.widget.ActionMenuView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.lifecycle.MutableLiveData
 import androidx.viewpager.widget.ViewPager
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -41,6 +46,7 @@ import de.kuschku.quasseldroid.util.helper.safeSwitchMap
 import de.kuschku.quasseldroid.util.helper.setTooltip
 import de.kuschku.quasseldroid.util.helper.updateRecentsHeader
 import de.kuschku.quasseldroid.util.ui.LocaleHelper
+import kotlin.math.roundToInt
 
 abstract class SetupActivity : DaggerAppCompatActivity() {
   lateinit var menuView: ActionMenuView
@@ -114,6 +120,28 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
     this.menuView = this.findViewById(R.id.menu_view)
     this.viewPager = this.findViewById(R.id.view_pager)
     this.button = this.findViewById(R.id.next_button)
+
+    ViewCompat.setOnApplyWindowInsetsListener(menuView) { v, windowInsets ->
+      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        leftMargin = insets.left
+        topMargin = insets.top
+        rightMargin = insets.right
+        bottomMargin = insets.bottom
+      }
+      WindowInsetsCompat.CONSUMED
+    }
+
+    ViewCompat.setOnApplyWindowInsetsListener(button) { v, windowInsets ->
+      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        leftMargin = insets.left
+        topMargin = insets.top
+        rightMargin = insets.right + button.resources.getDimension(R.dimen.fab_margin).roundToInt()
+        bottomMargin = insets.bottom + button.resources.getDimension(R.dimen.fab_margin).roundToInt()
+      }
+      WindowInsetsCompat.CONSUMED
+    }
 
     descriptionFinish = getString(R.string.label_finish)
     descriptionNext = getString(R.string.label_next)
