@@ -21,6 +21,10 @@ plugins {
   id("justjanne.android.library")
 }
 
+ksp {
+  arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 android {
   namespace = "de.kuschku.quasseldroid.persistence"
 }
