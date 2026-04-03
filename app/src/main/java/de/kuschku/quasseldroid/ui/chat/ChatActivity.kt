@@ -114,6 +114,7 @@ import de.kuschku.quasseldroid.viewmodel.data.BufferData
 import de.kuschku.quasseldroid.viewmodel.helper.ChatViewModelHelper
 import io.reactivex.BackpressureStrategy
 import io.reactivex.Observable
+import io.reactivex.Observable.combineLatest
 import io.reactivex.subjects.BehaviorSubject
 import org.threeten.bp.Instant
 import org.threeten.bp.ZoneId
@@ -728,14 +729,22 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     }.filter { it }
 
     val missingIdentity: Observable<Boolean> = modelHelper.connectedSession
-      .mapSwitchMap(ISession::liveIdentities)
-      .mapMap(Map<IdentityId, Identity>::isEmpty)
+      .mapSwitchMap {
+        combineLatest(it.progress.state, it.liveIdentities()) { progress, identities ->
+          progress == ConnectionState.CONNECTED && identities.isEmpty()
+        }
+      }
       .mapOrElse(false)
 
-    val missingFeatures: Observable<List<MissingFeature>> =
-      modelHelper.connectedSession.mapMap { session ->
-        RequiredFeatures.features.filter {
-          it.feature !in session.features.core.enabledFeatures
+    val missingFeatures: Observable<List<MissingFeature>> = modelHelper.connectedSession
+      .mapSwitchMap { session ->
+        session.progress.state.map { progress ->
+          when (progress) {
+            ConnectionState.CONNECTED -> RequiredFeatures.features.filter {
+              it.feature !in session.features.core.enabledFeatures
+            }
+            else -> emptyList()
+          }
         }
       }.mapOrElse(emptyList())
 
