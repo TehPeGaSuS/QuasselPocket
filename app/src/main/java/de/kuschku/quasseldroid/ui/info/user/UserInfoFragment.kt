@@ -310,7 +310,7 @@ class UserInfoFragment : ServiceBoundFragment() {
                       val imageUrl = matrixApi.avatarImage(
                         server = url.host ?: "",
                         id = url.pathSegments.first()
-                      ).request().url()
+                      ).request().url
                       actualUrl = imageUrl.toString()
                     }
                   }

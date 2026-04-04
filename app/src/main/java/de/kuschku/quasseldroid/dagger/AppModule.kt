@@ -29,6 +29,7 @@ import de.kuschku.quasseldroid.util.avatars.MatrixApi
 import de.kuschku.quasseldroid.util.emoji.EmojiProvider
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 
 @Module
@@ -39,7 +40,7 @@ object AppModule {
   @Provides
   fun provideMatrixApi(): MatrixApi = Retrofit.Builder()
     .baseUrl("https://matrix.org/")
-    .addConverterFactory(Json.asConverterFactory(MediaType.get("application/json")))
+    .addConverterFactory(Json.asConverterFactory("application/json".toMediaType()))
     .build()
     .create(MatrixApi::class.java)
 

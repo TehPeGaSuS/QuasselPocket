@@ -35,6 +35,7 @@ import de.kuschku.quasseldroid.util.avatars.MatrixModelLoader
 import de.kuschku.quasseldroid.viewmodel.data.Avatar
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import java.io.InputStream
 
@@ -49,7 +50,7 @@ class QuasseldroidGlideModule : AppGlideModule() {
   override fun registerComponents(context: Context, glide: Glide, registry: Registry) {
     val matrixApi = Retrofit.Builder()
       .baseUrl("https://matrix.org/")
-      .addConverterFactory(Json.asConverterFactory(MediaType.get("application/json")))
+      .addConverterFactory(Json.asConverterFactory("application/json".toMediaType()))
       .build()
       .create(MatrixApi::class.java)
 
