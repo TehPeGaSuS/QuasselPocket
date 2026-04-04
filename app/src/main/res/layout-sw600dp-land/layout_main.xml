@@ -25,6 +25,13 @@
   android:fitsSystemWindows="true"
   android:orientation="vertical">
 
+  <View
+    android:id="@+id/statusbar_scrim"
+    android:layout_width="match_parent"
+    android:layout_height="0dip"
+    android:fitsSystemWindows="true"
+    android:background="?attr/colorPrimaryDark"/>
+
   <include
     android:id="@+id/layout_toolbar"
     layout="@layout/layout_toolbar" />

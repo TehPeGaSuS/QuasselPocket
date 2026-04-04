@@ -17,80 +17,86 @@
   with this program. If not, see <http://www.gnu.org/licenses/>.
   -->
 
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<de.kuschku.quasseldroid.util.ui.view.NavigationDrawerLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto"
   xmlns:tools="http://schemas.android.com/tools"
   android:fitsSystemWindows="true"
+  android:background="?attr/colorBackground"
   android:layout_width="match_parent"
   android:layout_height="match_parent">
 
-  <com.google.android.material.appbar.AppBarLayout
+  <androidx.coordinatorlayout.widget.CoordinatorLayout
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:theme="?attr/actionBarTheme">
+    android:layout_height="match_parent">
 
-    <androidx.appcompat.widget.Toolbar
-      android:id="@+id/chatListToolbar"
+    <com.google.android.material.appbar.AppBarLayout
+      android:id="@+id/chatListAppbar"
       android:layout_width="match_parent"
-      android:layout_height="?attr/actionBarSize"
-      app:contentInsetLeft="0dip"
-      app:contentInsetStart="0dip"
-      app:contentInsetStartWithNavigation="0dip"
-      app:popupTheme="?attr/actionBarPopupTheme">
+      android:layout_height="wrap_content"
+      android:theme="?attr/actionBarTheme">
 
-      <androidx.appcompat.widget.AppCompatSpinner
-        android:id="@+id/chatListSpinner"
-        style="@style/Widget.FullWidthSpinner"
-        android:layout_width="fill_parent"
+      <androidx.appcompat.widget.Toolbar
+        android:id="@+id/chatListToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:contentInsetLeft="0dip"
+        app:contentInsetStart="0dip"
+        app:contentInsetStartWithNavigation="0dip"
+        app:popupTheme="?attr/actionBarPopupTheme">
+
+        <androidx.appcompat.widget.AppCompatSpinner
+          android:id="@+id/chatListSpinner"
+          style="@style/Widget.FullWidthSpinner"
+          android:layout_width="fill_parent"
+          android:layout_height="match_parent"
+          app:popupTheme="?attr/actionBarPopupTheme"
+          tools:listitem="@layout/widget_spinner_item_toolbar"/>
+
+      </androidx.appcompat.widget.Toolbar>
+
+      <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:popupTheme="?attr/actionBarPopupTheme"
-        tools:listitem="@layout/widget_spinner_item_toolbar" />
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-    </androidx.appcompat.widget.Toolbar>
+        <include layout="@layout/widget_search"/>
 
-    <LinearLayout
+        <de.kuschku.quasseldroid.util.ui.view.WarningBarView
+          android:id="@+id/feature_context_bufferactivitysync"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          app:icon="@drawable/ic_alert"
+          app:text="@string/label_feature_context_bufferactivitysync"/>
+      </LinearLayout>
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <de.kuschku.quasseldroid.util.ui.view.DrawerRecyclerView
+      android:id="@+id/chatList"
+      style="@style/Widget.FastScroller"
       android:layout_width="match_parent"
       android:layout_height="match_parent"
-      android:orientation="vertical"
-      app:layout_behavior="@string/appbar_scrolling_view_behavior">
+      android:background="?attr/colorBackground"
+      android:clipToPadding="false"
+      app:layout_behavior="@string/appbar_scrolling_view_behavior"
+      tools:listitem="@layout/widget_buffer"/>
 
-      <include layout="@layout/widget_search" />
+    <com.leinardi.android.speeddial.SpeedDialOverlayLayout
+      android:id="@+id/fab_chatlist_overlay"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:background="?colorBackgroundAlpha"
+      app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
-      <de.kuschku.quasseldroid.util.ui.view.WarningBarView
-        android:id="@+id/feature_context_bufferactivitysync"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:icon="@drawable/ic_alert"
-        app:text="@string/label_feature_context_bufferactivitysync" />
-    </LinearLayout>
+    <com.leinardi.android.speeddial.SpeedDialView
+      android:id="@+id/fab_chatlist"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="bottom|end"
+      app:layout_behavior="@string/speeddial_scrolling_view_snackbar_behavior"
+      app:sdMainFabClosedSrc="@drawable/ic_add"
+      app:sdOverlayLayout="@id/fab_chatlist_overlay"/>
 
-  </com.google.android.material.appbar.AppBarLayout>
-
-  <de.kuschku.quasseldroid.util.ui.view.DrawerRecyclerView
-    android:id="@+id/chatList"
-    style="@style/Widget.FastScroller"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?attr/colorBackground"
-    android:clipToPadding="false"
-    android:fitsSystemWindows="true"
-    app:layout_behavior="@string/appbar_scrolling_view_behavior"
-    tools:listitem="@layout/widget_buffer" />
-
-  <com.leinardi.android.speeddial.SpeedDialOverlayLayout
-    android:id="@+id/fab_chatlist_overlay"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?colorBackgroundAlpha"
-    app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-
-  <com.leinardi.android.speeddial.SpeedDialView
-    android:id="@+id/fab_chatlist"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_gravity="bottom|end"
-    app:layout_behavior="@string/speeddial_scrolling_view_snackbar_behavior"
-    app:sdMainFabClosedSrc="@drawable/ic_add"
-    app:sdOverlayLayout="@id/fab_chatlist_overlay" />
-
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+  </androidx.coordinatorlayout.widget.CoordinatorLayout>
+</de.kuschku.quasseldroid.util.ui.view.NavigationDrawerLayout>

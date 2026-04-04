@@ -27,6 +27,7 @@
 
   <include
     android:id="@+id/layout_toolbar"
+    android:fitsSystemWindows="true"
     layout="@layout/layout_toolbar" />
 
   <androidx.coordinatorlayout.widget.CoordinatorLayout

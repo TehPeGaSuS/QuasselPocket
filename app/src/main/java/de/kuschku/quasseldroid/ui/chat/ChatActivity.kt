@@ -36,6 +36,7 @@ import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.Window
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.BackEventCompat
@@ -44,6 +45,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.core.app.ActivityCompat
 import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -986,7 +990,6 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
 
   private var bufferData: BufferData? = null
   var actionMode: ActionMode? = null
-  private var statusBarColor: Int? = null
 
   override fun onActionModeStarted(mode: ActionMode?) {
     when (mode?.tag) {
@@ -994,20 +997,12 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       "MESSAGES" -> mode.menu?.retint(binding.layoutMain.layoutToolbar.toolbar.context)
     }
     actionMode = mode
-    statusBarColor = window.statusBarColor
-    window.statusBarColor = theme.styledAttributes(androidx.appcompat.R.attr.colorPrimaryDark) {
-      getColor(0, 0)
-    }
     super.onActionModeStarted(mode)
   }
 
   override fun onActionModeFinished(mode: ActionMode?) {
     actionMode = null
     super.onActionModeFinished(mode)
-    statusBarColor?.let {
-      window.statusBarColor = it
-      statusBarColor = null
-    }
   }
 
   override fun onStart() {

@@ -99,11 +99,12 @@ class NickListFragment : ServiceBoundFragment() {
     val view = inflater.inflate(R.layout.chat_nicklist, container, false)
 
     this.nickList = view.findViewById(R.id.nickList)
-    ViewCompat.setOnApplyWindowInsetsListener(nickList) { v, windowInsets ->
+    ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
       val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
       v.updatePadding(
-        left = insets.left,
         right = insets.right,
+      )
+      nickList.updatePadding(
         top = insets.top,
         bottom = insets.bottom,
       )

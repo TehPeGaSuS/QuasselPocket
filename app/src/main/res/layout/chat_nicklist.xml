@@ -17,14 +17,23 @@
   with this program. If not, see <http://www.gnu.org/licenses/>.
   -->
 
-<de.kuschku.quasseldroid.util.ui.view.DrawerRecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
+<de.kuschku.quasseldroid.util.ui.view.NavigationDrawerLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
   xmlns:tools="http://schemas.android.com/tools"
-  android:id="@+id/nickList"
-  style="@style/Widget.FastScroller"
-  android:layout_width="match_parent"
-  android:layout_height="match_parent"
-  android:background="?attr/colorBackground"
-  android:clipToPadding="false"
   android:fitsSystemWindows="true"
-  tools:listitem="@layout/widget_nick"
-  tools:showIn="@layout/activity_main" />
+  android:background="?attr/colorBackground"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <de.kuschku.quasseldroid.util.ui.view.DrawerRecyclerView
+    android:id="@+id/nickList"
+    style="@style/Widget.FastScroller"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorBackground"
+    android:clipToPadding="false"
+    tools:listitem="@layout/widget_nick"
+    tools:showIn="@layout/activity_main" />
+
+</de.kuschku.quasseldroid.util.ui.view.NavigationDrawerLayout>

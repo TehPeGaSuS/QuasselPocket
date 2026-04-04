@@ -136,7 +136,7 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
         rightMargin = insets.right
         bottomMargin = insets.bottom
       }
-      WindowInsetsCompat.CONSUMED
+      windowInsets
     }
 
     ViewCompat.setOnApplyWindowInsetsListener(button) { v, windowInsets ->
@@ -150,7 +150,7 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
         rightMargin = insets.right + button.resources.getDimension(R.dimen.fab_margin).roundToInt()
         bottomMargin = insets.bottom + button.resources.getDimension(R.dimen.fab_margin).roundToInt()
       }
-      WindowInsetsCompat.CONSUMED
+      windowInsets
     }
 
     descriptionFinish = getString(R.string.label_finish)

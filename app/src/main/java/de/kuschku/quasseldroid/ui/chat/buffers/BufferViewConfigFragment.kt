@@ -24,21 +24,14 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.ActionMode
-import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuItem
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.widget.AdapterView
 import android.widget.EditText
 import androidx.annotation.ColorInt
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.appcompat.widget.AppCompatSpinner
 import androidx.appcompat.widget.Toolbar
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import androidx.core.view.*
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -48,14 +41,7 @@ import de.kuschku.libquassel.protocol.BufferId
 import de.kuschku.libquassel.protocol.NetworkId
 import de.kuschku.libquassel.quassel.ExtendedFeature
 import de.kuschku.libquassel.quassel.syncables.BufferViewConfig
-import de.kuschku.libquassel.util.helper.combineLatest
-import de.kuschku.libquassel.util.helper.mapMap
-import de.kuschku.libquassel.util.helper.mapOrElse
-import de.kuschku.libquassel.util.helper.nullIf
-import de.kuschku.libquassel.util.helper.or
-import de.kuschku.libquassel.util.helper.safeSwitchMap
-import de.kuschku.libquassel.util.helper.safeValue
-import de.kuschku.libquassel.util.helper.value
+import de.kuschku.libquassel.util.helper.*
 import de.kuschku.quasseldroid.BuildConfig
 import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.persistence.dao.listenDefaultFiltered
@@ -184,38 +170,36 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
     savedInstanceState: Bundle?
   ): View? {
     val view = inflater.inflate(R.layout.chat_chatlist, container, false)
-    ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
-      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-      v.updatePadding(
-        left = insets.left,
-        right = insets.right,
-        top = insets.top
-      )
-      windowInsets
-    }
+    val chatListAppbar: ViewGroup = view.findViewById(R.id.chatListAppbar)
 
     this.chatListToolbar = view.findViewById(R.id.chatListToolbar)
     this.chatListSpinner = view.findViewById(R.id.chatListSpinner)
     this.chatList = view.findViewById(R.id.chatList)
-    ViewCompat.setOnApplyWindowInsetsListener(chatList) { v, windowInsets ->
-      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-      v.updatePadding(
-        bottom = insets.bottom,
-      )
-      WindowInsetsCompat.CONSUMED
-    }
-
     this.featureContextBufferActivitySync = view.findViewById(R.id.feature_context_bufferactivitysync)
     this.bufferSearch = view.findViewById(R.id.buffer_search)
     this.bufferSearchClear = view.findViewById(R.id.buffer_search_clear)
     this.bufferSearchContainer = view.findViewById(R.id.buffer_search_container)
     this.fab = view.findViewById(R.id.fab_chatlist)
-    ViewCompat.setOnApplyWindowInsetsListener(fab) { v, windowInsets ->
+
+    val initialToolbarPaddingTop = chatListAppbar.paddingTop
+    val initialListPaddingBottom = chatList.paddingBottom
+    val initialFabMarginBottom = fab.marginBottom
+
+    ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
       val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-      v.updatePadding(
-        bottom = insets.bottom,
+      view.updatePadding(
+        left = insets.left,
       )
-      WindowInsetsCompat.CONSUMED
+      chatListAppbar.updatePadding(
+        top = initialToolbarPaddingTop + insets.top,
+      )
+      chatList.updatePadding(
+        bottom = initialListPaddingBottom + insets.bottom
+      )
+      fab.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        bottomMargin = initialFabMarginBottom + insets.bottom
+      }
+      windowInsets
     }
 
     val adapter = BufferViewConfigAdapter()
@@ -231,7 +215,7 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
     adapter.setOnUpdateFinishedListener {
       if (!hasSetBufferViewConfigId) {
         chatListSpinner.setSelection(adapter.indexOf(modelHelper.chat.bufferViewConfigId.or(-1)).nullIf { it == -1 }
-                                     ?: 0)
+          ?: 0)
         modelHelper.chat.bufferViewConfigId.onNext(chatListSpinner.selectedItemId.toInt())
         hasSetBufferViewConfigId = true
       }
@@ -344,7 +328,7 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
       .mapOrElse(false)
 
     combineLatest(modelHelper.chat.bufferSearchTemporarilyVisible.distinctUntilChanged(),
-                  bufferSearchPermanentlyVisible)
+      bufferSearchPermanentlyVisible)
       .toLiveData().observe(viewLifecycleOwner) { (temporarily, permanently) ->
         val visible = temporarily || permanently
 

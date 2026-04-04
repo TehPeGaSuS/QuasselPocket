@@ -82,7 +82,7 @@ abstract class SlideFragment : DaggerFragment() {
         top = insets.top,
         right = insets.right
       )
-      WindowInsetsCompat.CONSUMED
+      windowInsets
     }
 
     initialized = true

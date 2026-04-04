@@ -34,7 +34,7 @@ class NavigationDrawerLayout @JvmOverloads constructor(
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
     super.onMeasure(
       MeasureSpec.makeMeasureSpec(
-        MeasureSpec.getSize(widthMeasureSpec).coerceAtMost(maxWidth),
+        MeasureSpec.getSize(widthMeasureSpec).coerceAtMost(maxWidth + paddingLeft + paddingRight),
         MeasureSpec.getMode(widthMeasureSpec)
       ),
       heightMeasureSpec
