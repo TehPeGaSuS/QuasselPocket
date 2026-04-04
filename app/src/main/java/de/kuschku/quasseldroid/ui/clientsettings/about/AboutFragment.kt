@@ -257,6 +257,11 @@ class AboutFragment : DaggerFragment() {
         url = "http://ethanschoonover.com/solarized"
       ),
       Library(
+        name = "tokyonight.nvim",
+        license = apache2,
+        url = "https://github.com/folke/tokyonight.nvim"
+      ),
+      Library(
         name = "ThreeTen backport project",
         license = License(
           shortName = "BSD 3-clause",
