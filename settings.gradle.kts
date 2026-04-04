@@ -17,12 +17,17 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 rootProject.name = "Quasseldroid"
-rootProject.buildFileName = "build.gradle.kts"
 
 pluginManagement {
   includeBuild("gradle/convention")
   repositories {
-    google()
+    google {
+      content {
+        includeGroupByRegex("com\\.android.*")
+        includeGroupByRegex("com\\.google.*")
+        includeGroupByRegex("androidx.*")
+      }
+    }
     mavenCentral()
     gradlePluginPortal()
   }
