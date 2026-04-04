@@ -36,7 +36,7 @@ data class AppearanceSettings(
     NEWLINE;
 
     companion object {
-      private val map = values().associateBy { it.name }
+      private val map = entries.associateBy { it.name }
       fun of(name: String) = map[name]
     }
   }
@@ -51,10 +51,14 @@ data class AppearanceSettings(
     SOLARIZED_DARK(R.style.Theme_ChatTheme_Solarized_Dark),
     GRUVBOX_LIGHT(R.style.Theme_ChatTheme_Gruvbox_Light),
     GRUVBOX_DARK(R.style.Theme_ChatTheme_Gruvbox_Dark),
-    DRACULA(R.style.Theme_ChatTheme_Dracula);
+    DRACULA(R.style.Theme_ChatTheme_Dracula),
+    TOKYONIGHT_DAY(R.style.Theme_ChatTheme_TokyoNight_Day),
+    TOKYONIGHT_MOON(R.style.Theme_ChatTheme_TokyoNight_Moon),
+    TOKYONIGHT_NIGHT(R.style.Theme_ChatTheme_TokyoNight_Night),
+    TOKYONIGHT_STORM(R.style.Theme_ChatTheme_TokyoNight_Storm);
 
     companion object {
-      private val map = values().associateBy { it.name }
+      private val map = entries.associateBy { it.name }
       fun of(name: String) = map[name]
     }
   }

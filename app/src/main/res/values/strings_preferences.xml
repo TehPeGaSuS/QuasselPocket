@@ -36,6 +36,10 @@
   <string name="preference_theme_entry_gruvbox_light">Gruvbox (Light)</string>
   <string name="preference_theme_entry_gruvbox_dark">Gruvbox (Dark)</string>
   <string name="preference_theme_entry_dracula">Dracula</string>
+  <string name="preference_theme_entry_tokyonight_day">TokyoNight (Day)</string>
+  <string name="preference_theme_entry_tokyonight_moon">TokyoNight (Moon)</string>
+  <string name="preference_theme_entry_tokyonight_night">TokyoNight (Night)</string>
+  <string name="preference_theme_entry_tokyonight_storm">TokyoNight (Storm)</string>
 
   <string name="preference_input_enter_key" translatable="false">input_enter</string>
   <string name="preference_input_enter_title">Enter key on keyboard</string>
@@ -266,6 +270,10 @@
     <item>@string/preference_theme_entry_gruvbox_light</item>
     <item>@string/preference_theme_entry_gruvbox_dark</item>
     <item>@string/preference_theme_entry_dracula</item>
+    <item>@string/preference_theme_entry_tokyonight_day</item>
+    <item>@string/preference_theme_entry_tokyonight_moon</item>
+    <item>@string/preference_theme_entry_tokyonight_night</item>
+    <item>@string/preference_theme_entry_tokyonight_storm</item>
   </string-array>
   <string-array name="preference_theme_entryvalues" translatable="false">
     <item>MATERIAL_LIGHT</item>
@@ -278,6 +286,10 @@
     <item>GRUVBOX_LIGHT</item>
     <item>GRUVBOX_DARK</item>
     <item>DRACULA</item>
+    <item>TOKYONIGHT_DAY</item>
+    <item>TOKYONIGHT_MOON</item>
+    <item>TOKYONIGHT_NIGHT</item>
+    <item>TOKYONIGHT_STORM</item>
   </string-array>
 
   <string-array name="preference_input_enter_entries" translatable="false">

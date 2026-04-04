@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tokyo Night colorscheme for Quasseldroid
+
+  Copyright (c) 2026 Janne Mareike Koschinski
+  Copyright (c) 2026 folke
+  Copyright (c) 2025 Enkia
+
+  This program is free software: you can redistribute it and/or modify it
+  under the terms of the GNU General Public License version 3 as published
+  by the Free Software Foundation.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program. If not, see <http://www.gnu.org/licenses/>.
+  -->
+
+<resources>
+  <style name="Theme.ChatTheme.TokyoNight_Day" parent="Theme.ChatTheme.Light.Auto">
+    <item name="colorPrimary">?attr/colorBackgroundCard</item>
+    <item name="colorPrimaryDark">#c1c9df</item>
+    <item name="colorAccent">#9854f1</item>
+
+    <item name="senderColor0">#2e7de9</item>
+    <item name="senderColor1">#8c6c3e</item>
+    <item name="senderColor2">#587539</item>
+    <item name="senderColor3">#118c74</item>
+    <item name="senderColor4">#9854f1</item>
+    <item name="senderColor5">#7847bd</item>
+    <item name="senderColor6">#b15c00</item>
+    <item name="senderColor7">#f52a65</item>
+    <item name="senderColor8">#2e7de9</item>
+    <item name="senderColor9">#8c6c3e</item>
+    <item name="senderColorA">#587539</item>
+    <item name="senderColorB">#118c74</item>
+    <item name="senderColorC">#9854f1</item>
+    <item name="senderColorD">#7847bd</item>
+    <item name="senderColorE">#b15c00</item>
+    <item name="senderColorF">#f52a65</item>
+
+    <item name="colorForeground">#3760bf</item>
+    <item name="colorForegroundHighlight">#3760bf</item>
+    <item name="colorForegroundHighlightSecondary">#2e7de9</item>
+    <item name="colorForegroundSecondary">#6172b0</item>
+    <item name="colorForegroundAction">#587539</item>
+    <item name="colorForegroundNotice">#8c6c3e</item>
+    <item name="colorForegroundError">#c64343</item>
+
+    <item name="colorTextPrimary">#3760bf</item>
+    <item name="colorTextPrimaryInverse">#e1e2e7</item>
+    <item name="colorTextSecondary">#6172b0</item>
+    <item name="colorTextSecondaryInverse">#68709a</item>
+    <item name="colorTextSearch">#3760bf</item>
+    <item name="colorTextSearchSecondary">#6172b0</item>
+    <item name="colorDivider">#193760bf</item>
+
+    <item name="colorForegroundMirc">0x1</item>
+
+    <item name="android:windowBackground">@color/tokyonight_day_background</item>
+    <item name="colorBackground">#e1e2e7</item>
+    <item name="colorBackgroundAlpha">#aae1e2e7</item>
+    <item name="colorBackgroundHighlight">#209854f1</item>
+    <item name="colorBackgroundSecondary">#c4c8da</item>
+    <item name="colorBackgroundCard">#d0d5e3</item>
+    <item name="colorBackgroundDialog">#e1e2e7</item>
+
+    <item name="colorOffline">#8990b3</item>
+    <item name="colorAway">#8990b3</item>
+
+    <item name="colorMarkerLine">#f52a65</item>
+
+    <item name="colorTintActivity">#2e7de9</item>
+    <item name="colorTintMessage">#6172b0</item>
+    <item name="colorTintHighlight">#3760bf</item>
+    <item name="colorTintNotification">#f52a65</item>
+
+    <item name="colorTintSecure">#587539</item>
+    <item name="colorTintPartiallySecure">#8c6c3e</item>
+    <item name="colorTintInsecure">#f52a65</item>
+  </style>
+
+  <color name="tokyonight_day_background">#e1e2e7</color>
+</resources>
