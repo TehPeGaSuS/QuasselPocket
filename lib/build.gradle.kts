@@ -30,7 +30,11 @@ dependencies {
   implementation(project(":invokerannotations"))
   ksp(project(":invokergenerator"))
 
+  testImplementation(kotlin("test"))
+  testImplementation(libs.junit.jupiter.api)
+  testImplementation(libs.junit.jupiter.params)
+  testRuntimeOnly(libs.junit.jupiter.engine)
+  testRuntimeOnly(libs.junit.jupiter.vintage)
+  testRuntimeOnly(libs.junit.jupiter.platform)
   testImplementation(libs.hamcrest)
-  testImplementation(libs.junit.api)
-  testRuntimeOnly(libs.junit.engine)
 }

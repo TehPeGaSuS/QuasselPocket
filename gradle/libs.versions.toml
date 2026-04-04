@@ -14,6 +14,9 @@ ksp = "2.3.4"
 materialdialogs = "0.9.6.0"
 retrofit = "3.0.0"
 
+junitJupiter = "5.11.4"
+junitPlatform = "1.14.1"
+
 [libraries]
 androidx-annotation = { module = "androidx.annotation:annotation", version = "1.9.1" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
@@ -65,9 +68,14 @@ glide-compiler = { module = "com.github.bumptech.glide:ksp", version.ref = "glid
 glide-core = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 glide-recyclerview = { module = "com.github.bumptech.glide:recyclerview-integration", version.ref = "glide" }
 
+
+junit-jupiter-api = { group = "org.junit.jupiter", name = "junit-jupiter-api", version.ref = "junitJupiter" }
+junit-jupiter-engine = { group = "org.junit.jupiter", name = "junit-jupiter-engine", version.ref = "junitJupiter" }
+junit-jupiter-vintage = { group = "org.junit.vintage", name = "junit-vintage-engine", version.ref = "junitJupiter" }
+junit-jupiter-params = { group = "org.junit.jupiter", name = "junit-jupiter-params", version.ref = "junitJupiter" }
+junit-jupiter-platform = { group = "org.junit.platform", name = "junit-platform-launcher", version.ref = "junitPlatform" }
+
 hamcrest = { module = "org.hamcrest:hamcrest", version = "2.2" }
-junit-api = { module = "org.junit.jupiter:junit-jupiter-api", version = "5.10.1" }
-junit-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version = "5.10.1" }
 kotlinpoet = { module = "com.squareup:kotlinpoet", version = "1.14.2" }
 ksp = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
 leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version = "2.14" }

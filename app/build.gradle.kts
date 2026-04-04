@@ -125,16 +125,24 @@ dependencies {
   implementation(libs.dagger.android.core)
   implementation(libs.dagger.android.support)
 
-  testImplementation(libs.junit.api)
-  testRuntimeOnly(libs.junit.engine)
+  testImplementation(kotlin("test"))
+  testImplementation(libs.junit.jupiter.api)
+  testImplementation(libs.junit.jupiter.params)
+  testRuntimeOnly(libs.junit.jupiter.engine)
+  testRuntimeOnly(libs.junit.jupiter.vintage)
+  testRuntimeOnly(libs.junit.jupiter.platform)
   testImplementation(libs.androidx.test.core)
   testImplementation(libs.robolectric) {
     exclude(group = "org.threeten", module = "threetenbp")
     exclude(group = "com.google.auto.service", module = "auto-service")
   }
 
-  androidTestImplementation(libs.junit.api)
-  androidTestRuntimeOnly(libs.junit.engine)
+  androidTestImplementation(kotlin("test"))
+  androidTestImplementation(libs.junit.jupiter.api)
+  androidTestImplementation(libs.junit.jupiter.params)
+  androidTestRuntimeOnly(libs.junit.jupiter.engine)
+  androidTestRuntimeOnly(libs.junit.jupiter.vintage)
+  androidTestRuntimeOnly(libs.junit.jupiter.platform)
   androidTestImplementation(libs.androidx.test.espresso.core)
   androidTestImplementation(libs.androidx.test.espresso.contrib)
   androidTestImplementation(libs.androidx.test.junit)
