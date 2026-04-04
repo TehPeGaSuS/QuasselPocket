@@ -71,7 +71,12 @@ class CrashFragment : DaggerFragment() {
         .orEmpty()
         .map {
           Pair<Report?, Uri>(
-            Json.decodeFromString<Report>(it.readText()),
+            try {
+              Json.decodeFromString<Report>(it.readText())
+            } catch (e: Throwable) {
+              e.printStackTrace()
+              null
+            },
             FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileprovider", it)
           )
         }
