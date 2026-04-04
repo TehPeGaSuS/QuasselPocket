@@ -998,8 +998,7 @@ public class MaterialSpinnerLayout extends LinearLayout {
     try {
       TextViewCompat.setTextAppearance(textView, textAppearance);
 
-      if (VERSION.SDK_INT >= VERSION_CODES.M
-        && textView.getTextColors().getDefaultColor() == Color.MAGENTA) {
+      if (textView.getTextColors().getDefaultColor() == Color.MAGENTA) {
         // Caused by our theme not extending from Theme.Design*. On API 23 and
         // above, unresolved theme attrs result in MAGENTA rather than an exception.
         // Flag so that we use a decent default

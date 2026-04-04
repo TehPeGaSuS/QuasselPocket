@@ -21,6 +21,8 @@ package de.kuschku.quasseldroid.util.ui.settings
 
 import android.os.Bundle
 import android.view.MenuItem
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.addCallback
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import com.afollestad.materialdialogs.MaterialDialog
@@ -61,6 +63,17 @@ abstract class ServiceBoundSettingsActivity(private val fragment: Fragment? = nu
     }
 
     this.changeable = fragment as? Changeable
+
+    val callback = object : OnBackPressedCallback(true) {
+      override fun handleOnBackPressed() {
+        shouldNavigateAway {
+          isEnabled = false
+          onBackPressedDispatcher.onBackPressed()
+          isEnabled = true
+        }
+      }
+    }
+    onBackPressedDispatcher.addCallback(this, callback)
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
@@ -88,10 +101,6 @@ abstract class ServiceBoundSettingsActivity(private val fragment: Fragment? = nu
     } else callback()
   }
 
-  override fun onBackPressed() = shouldNavigateAway {
-    super.onBackPressed()
-  }
-
   override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
     android.R.id.home -> {
       shouldNavigateAway {
@@ -99,7 +108,7 @@ abstract class ServiceBoundSettingsActivity(private val fragment: Fragment? = nu
           startActivity(supportParentActivityIntent)
           finish()
         } else {
-          super.onBackPressed()
+          onBackPressedDispatcher.onBackPressed()
         }
       }
       true

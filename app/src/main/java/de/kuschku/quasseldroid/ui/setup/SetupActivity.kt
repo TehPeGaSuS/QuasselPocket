@@ -23,13 +23,13 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.appcompat.widget.ActionMenuView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
-import androidx.core.view.updatePadding
 import androidx.lifecycle.MutableLiveData
 import androidx.viewpager.widget.ViewPager
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -40,11 +40,7 @@ import de.kuschku.quasseldroid.ui.clientsettings.about.AboutActivity
 import de.kuschku.quasseldroid.ui.clientsettings.client.ClientSettingsActivity
 import de.kuschku.quasseldroid.ui.clientsettings.crash.CrashActivity
 import de.kuschku.quasseldroid.ui.clientsettings.whitelist.WhitelistActivity
-import de.kuschku.quasseldroid.util.helper.observeSticky
-import de.kuschku.quasseldroid.util.helper.or
-import de.kuschku.quasseldroid.util.helper.safeSwitchMap
-import de.kuschku.quasseldroid.util.helper.setTooltip
-import de.kuschku.quasseldroid.util.helper.updateRecentsHeader
+import de.kuschku.quasseldroid.util.helper.*
 import de.kuschku.quasseldroid.util.ui.LocaleHelper
 import kotlin.math.roundToInt
 
@@ -62,6 +58,7 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
 
   @DrawableRes
   protected val icon: Int = R.mipmap.ic_launcher_recents
+
   @ColorRes
   protected val recentsHeaderColor: Int = R.color.colorPrimary
 
@@ -73,10 +70,18 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
       }
     }
 
-    override fun onPageScrolled(position: Int, positionOffset: Float,
-                                positionOffsetPixels: Int) = Unit
+    override fun onPageScrolled(
+      position: Int, positionOffset: Float,
+      positionOffsetPixels: Int
+    ) = Unit
 
     override fun onPageSelected(position: Int) = Unit
+  }
+
+  private val callback = object : OnBackPressedCallback(true) {
+    override fun handleOnBackPressed() {
+      viewPager.currentItem = viewPager.currentItem.dec().coerceAtLeast(0)
+    }
   }
 
   private lateinit var pageChangeListener: SetupActivityViewPagerPageChangeListener
@@ -97,6 +102,8 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
     )
 
     page.requestFocus()
+
+    callback.isEnabled = viewPager.currentItem != 0
   }
 
   fun updateRecentsHeader() {
@@ -133,7 +140,10 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
     }
 
     ViewCompat.setOnApplyWindowInsetsListener(button) { v, windowInsets ->
-      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      val insets = windowInsets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or
+          WindowInsetsCompat.Type.ime()
+      )
       v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
         leftMargin = insets.left
         topMargin = insets.top
@@ -154,19 +164,23 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
           ClientSettingsActivity.launch(this)
           true
         }
-        R.id.action_certificates    -> {
+
+        R.id.action_certificates -> {
           WhitelistActivity.launch(this)
           true
         }
-        R.id.action_crashes         -> {
+
+        R.id.action_crashes -> {
           CrashActivity.launch(this)
           true
         }
-        R.id.action_about           -> {
+
+        R.id.action_about -> {
           AboutActivity.launch(this)
           true
         }
-        else                        -> false
+
+        else -> false
       }
     }
 
@@ -196,6 +210,7 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
     viewPager.addOnPageChangeListener(pageChangeListener)
     pageChanged()
     updateRecentsHeader()
+    onBackPressedDispatcher.addCallback(this, callback)
   }
 
   override fun attachBaseContext(newBase: Context) {
@@ -231,13 +246,6 @@ abstract class SetupActivity : DaggerAppCompatActivity() {
       viewPager.currentItem = savedInstanceState.getInt(currentItemKey)
     currentPage.value = adapter.getItem(viewPager.currentItem)
     pageChanged()
-  }
-
-  override fun onBackPressed() {
-    if (viewPager.currentItem == 0)
-      super.onBackPressed()
-    else
-      viewPager.currentItem -= 1
   }
 
   companion object {

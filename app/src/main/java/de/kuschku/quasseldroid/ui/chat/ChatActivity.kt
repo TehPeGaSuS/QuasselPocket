@@ -18,7 +18,6 @@
  */
 
 package de.kuschku.quasseldroid.ui.chat
-
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -39,6 +38,8 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.BackEventCompat
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.core.app.ActivityCompat
@@ -54,7 +55,6 @@ import de.kuschku.libquassel.connection.QuasselSecurityException
 import de.kuschku.libquassel.protocol.*
 import de.kuschku.libquassel.protocol.coresetup.CoreSetupData
 import de.kuschku.libquassel.protocol.message.HandshakeMessage
-import de.kuschku.libquassel.quassel.syncables.Identity
 import de.kuschku.libquassel.quassel.syncables.interfaces.INetwork.PortDefaults.PORT_PLAINTEXT
 import de.kuschku.libquassel.quassel.syncables.interfaces.INetwork.PortDefaults.PORT_SSL
 import de.kuschku.libquassel.session.Error
@@ -180,6 +180,26 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
   private var restoredDrawerState = false
 
   private val permissionGranted = BehaviorSubject.createDefault(false)
+
+  private val editorBottomSheetCallback: OnBackPressedCallback = object : OnBackPressedCallback(false) {
+    override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+      editorBottomSheet.updateBackProgress(backEvent)
+    }
+
+    override fun handleOnBackStarted(backEvent: BackEventCompat) {
+      editorBottomSheet.startBackProgress(backEvent)
+    }
+
+    override fun handleOnBackCancelled() {
+      editorBottomSheet.cancelBackProgress()
+    }
+
+    override fun handleOnBackPressed() {
+      editorBottomSheet.handleBackInvoked()
+      editorBottomSheet.state = BottomSheetBehavior.STATE_COLLAPSED
+    }
+  }
+
 
   fun processIntent(intent: Intent) {
     when {
@@ -898,17 +918,33 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     editorBottomSheet =
       DragInterceptBottomSheetBehavior.from(binding.root.findViewById(R.id.fragment_chatline))
     editorBottomSheet.state = BottomSheetBehavior.STATE_COLLAPSED
-    chatlineFragment?.panelSlideListener?.let(editorBottomSheet::setBottomSheetCallback)
+    editorBottomSheet.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+      override fun onSlide(bottomSheet: View, slideOffset: Float) = Unit
+      override fun onStateChanged(bottomSheet: View, newState: Int) {
+        editorBottomSheetCallback.isEnabled = newState == BottomSheetBehavior.STATE_EXPANDED
+          && chatlineFragment?.historyBottomSheet?.state != BottomSheetBehavior.STATE_EXPANDED
+      }
+    })
+    onBackPressedDispatcher.addCallback(this, editorBottomSheetCallback)
 
+    chatlineFragment?.panelSlideListener?.let(editorBottomSheet::addBottomSheetCallback)
     chatlineFragment?.historyBottomSheet?.addBottomSheetCallback(object :
       BottomSheetBehavior.BottomSheetCallback() {
       override fun onSlide(bottomSheet: View, slideOffset: Float) {
-        val opacity = (1.0f - slideOffset) / 2.0f
+        val opacity = (1.0f - slideOffset)
         chatlineFragment?.editorContainer?.alpha = opacity
       }
 
       override fun onStateChanged(bottomSheet: View, newState: Int) {
+        if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+          chatlineFragment?.editorContainer?.alpha = 0.0f
+        } else {
+          chatlineFragment?.editorContainer?.alpha = 1.0f
+        }
+
         editorBottomSheet.allowDragging = newState == BottomSheetBehavior.STATE_HIDDEN
+        editorBottomSheetCallback.isEnabled = newState != BottomSheetBehavior.STATE_EXPANDED
+          && editorBottomSheet.state == BottomSheetBehavior.STATE_EXPANDED
       }
     })
 
@@ -1149,20 +1185,6 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     }
 
     else -> super.onOptionsItemSelected(item)
-  }
-
-  override fun onBackPressed() {
-    if (chatlineFragment?.historyBottomSheet?.state == BottomSheetBehavior.STATE_EXPANDED) {
-      chatlineFragment?.historyBottomSheet?.state = BottomSheetBehavior.STATE_HIDDEN
-      return
-    }
-
-    if (editorBottomSheet.state == BottomSheetBehavior.STATE_EXPANDED) {
-      editorBottomSheet.state = BottomSheetBehavior.STATE_COLLAPSED
-      return
-    }
-
-    super.onBackPressed()
   }
 
   private fun disconnect() {

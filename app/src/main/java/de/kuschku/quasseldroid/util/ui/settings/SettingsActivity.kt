@@ -21,6 +21,7 @@ package de.kuschku.quasseldroid.util.ui.settings
 
 import android.os.Bundle
 import android.view.MenuItem
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import com.afollestad.materialdialogs.MaterialDialog
@@ -60,6 +61,17 @@ abstract class SettingsActivity(protected val fragment: Fragment? = null) : Them
     }
 
     this.changeable = fragment as? Changeable
+
+    val callback = object : OnBackPressedCallback(true) {
+      override fun handleOnBackPressed() {
+        shouldNavigateAway {
+          isEnabled = false
+          onBackPressedDispatcher.onBackPressed()
+          isEnabled = true
+        }
+      }
+    }
+    onBackPressedDispatcher.addCallback(this, callback)
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
@@ -87,10 +99,6 @@ abstract class SettingsActivity(protected val fragment: Fragment? = null) : Them
     } else callback()
   }
 
-  override fun onBackPressed() = shouldNavigateAway {
-    super.onBackPressed()
-  }
-
   override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
     android.R.id.home -> {
       shouldNavigateAway {
@@ -98,7 +106,7 @@ abstract class SettingsActivity(protected val fragment: Fragment? = null) : Them
           startActivity(supportParentActivityIntent)
           finish()
         } else {
-          super.onBackPressed()
+          onBackPressedDispatcher.onBackPressed()
         }
       }
       true

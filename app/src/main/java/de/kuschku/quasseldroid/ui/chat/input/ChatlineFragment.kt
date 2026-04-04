@@ -26,6 +26,9 @@ import android.text.Spanned
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.BackEventCompat
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.OnBackPressedDispatcher
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -103,6 +106,33 @@ class ChatlineFragment : ServiceBoundFragment() {
   @Inject
   lateinit var modelHelper: EditorViewModelHelper
 
+  private val historyBottomSheetCallback: OnBackPressedCallback = object : OnBackPressedCallback(false) {
+    override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+      historyBottomSheet.updateBackProgress(backEvent)
+    }
+
+    override fun handleOnBackStarted(backEvent: BackEventCompat) {
+      historyBottomSheet.startBackProgress(backEvent)
+    }
+
+    override fun handleOnBackCancelled() {
+      historyBottomSheet.cancelBackProgress()
+    }
+
+    override fun handleOnBackPressed() {
+      historyBottomSheet.handleBackInvoked()
+      historyBottomSheet.state = BottomSheetBehavior.STATE_COLLAPSED
+    }
+  }
+
+  val historySlideListener = object : BottomSheetBehavior.BottomSheetCallback() {
+    override fun onSlide(bottomSheet: View, slideOffset: Float) = Unit
+
+    override fun onStateChanged(bottomSheet: View, newState: Int) {
+      historyBottomSheetCallback.isEnabled = newState == BottomSheetBehavior.STATE_EXPANDED
+    }
+  }
+
   val panelSlideListener = object : BottomSheetBehavior.BottomSheetCallback() {
     override fun onSlide(bottomSheet: View, slideOffset: Float) = Unit
 
@@ -120,6 +150,8 @@ class ChatlineFragment : ServiceBoundFragment() {
         }
       }
     }
+
+    activity?.onBackPressedDispatcher?.addCallback(this, historyBottomSheetCallback)
   }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
@@ -173,6 +205,7 @@ class ChatlineFragment : ServiceBoundFragment() {
 
     historyBottomSheet = BottomSheetBehavior.from(cardPanel)
     historyBottomSheet.state = BottomSheetBehavior.STATE_HIDDEN
+    historyBottomSheet.addBottomSheetCallback(historySlideListener)
     messageHistory.itemAnimator = DefaultItemAnimator()
     messageHistory.layoutManager = LinearLayoutManager(requireContext())
     val messageHistoryAdapter = MessageHistoryAdapter()

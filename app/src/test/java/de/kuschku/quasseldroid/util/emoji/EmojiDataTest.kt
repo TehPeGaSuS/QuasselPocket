@@ -42,7 +42,7 @@ class EmojiDataTest {
   @OptIn(ExperimentalSerializationApi::class)
   object TestEmojiProvider : EmojiProvider {
     override val emoji: List<EmojiHandler.Emoji> = Json.decodeToSequence<EmojiHandler.Emoji>(
-      TestEmojiProvider::class.java.getResourceAsStream("/emoji.json"),
+      TestEmojiProvider::class.java.getResourceAsStream("/emoji.json")!!,
       DecodeSequenceMode.ARRAY_WRAPPED
     ).toList()
     override val shortcodes: Map<String, EmojiHandler.Emoji> = emoji.flatMap { entry ->

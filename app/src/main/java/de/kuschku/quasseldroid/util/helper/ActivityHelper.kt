@@ -42,7 +42,7 @@ fun Activity.updateRecentsHeader(
   @DrawableRes icon: Int,
   @ColorRes colorPrimary: Int
 ) {
-  val colorPrimaryRaw = resources.getColorBackport(colorPrimary, theme)
+    val colorPrimaryRaw = resources.getColor(colorPrimary, theme)
   updateRecentsHeaderInternal(label, icon, colorPrimaryRaw)
 }
 
@@ -61,7 +61,7 @@ fun Activity.updateRecentsHeader(
   @ColorRes colorPrimary: Int
 ) {
   val labelRaw = resources.getString(label)
-  val colorPrimaryRaw = resources.getColorBackport(colorPrimary, theme)
+    val colorPrimaryRaw = resources.getColor(colorPrimary, theme)
   updateRecentsHeaderInternal(labelRaw, icon, colorPrimaryRaw)
 }
 

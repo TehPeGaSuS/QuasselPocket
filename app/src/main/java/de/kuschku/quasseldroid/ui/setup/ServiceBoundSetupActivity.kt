@@ -24,6 +24,7 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.appcompat.widget.ActionMenuView
@@ -95,6 +96,12 @@ abstract class ServiceBoundSetupActivity :
 
   protected var accountId: Long = -1
 
+  private val callback = object : OnBackPressedCallback(true) {
+    override fun handleOnBackPressed() {
+      viewPager.currentItem = viewPager.currentItem.dec().coerceAtLeast(0)
+    }
+  }
+
   class SetupActivityViewPagerPageChangeListener(private val activity: ServiceBoundSetupActivity) :
     ViewPager.OnPageChangeListener {
     override fun onPageScrollStateChanged(state: Int) {
@@ -127,6 +134,8 @@ abstract class ServiceBoundSetupActivity :
     )
 
     page.requestFocus()
+
+    callback.isEnabled = viewPager.currentItem != 0
   }
 
   fun updateRecentsHeader() {
@@ -210,6 +219,7 @@ abstract class ServiceBoundSetupActivity :
     connection.context = this
     lifecycle.addObserver(connection)
     checkConnection()
+    onBackPressedDispatcher.addCallback(this, callback)
   }
 
   override fun attachBaseContext(newBase: Context) {
@@ -283,13 +293,6 @@ abstract class ServiceBoundSetupActivity :
       connection.start()
       connection.bind()
     }
-  }
-
-  override fun onBackPressed() {
-    if (viewPager.currentItem == 0)
-      super.onBackPressed()
-    else
-      viewPager.currentItem -= 1
   }
 
   companion object {

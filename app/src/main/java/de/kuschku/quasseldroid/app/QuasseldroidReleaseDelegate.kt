@@ -145,9 +145,8 @@ class QuasseldroidReleaseDelegate(private val app: Quasseldroid) : QuasseldroidB
         StrictMode.ThreadPolicy.Builder()
           .detectNetwork()
           .detectCustomSlowCalls()
-          .letIf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            it.detectResourceMismatches()
-          }.letIf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+          .detectResourceMismatches()
+          .letIf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             it.detectUnbufferedIo()
           }
           .penaltyLog()
