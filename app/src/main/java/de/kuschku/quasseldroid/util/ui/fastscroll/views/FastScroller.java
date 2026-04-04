@@ -193,7 +193,7 @@ public class FastScroller {
         if (mIsDragging) {
           // Update the fastscroller section name at this touch position
           int top = 0;
-          int bottom = mRecyclerView.getHeight() - mThumbHeight;
+          int bottom = mRecyclerView.getHeight() - mThumbHeight - mRecyclerView.getPaddingTop() - mRecyclerView.getPaddingBottom();
           float boundedY = (float) Math.max(top, Math.min(bottom, y - mTouchOffset));
           String sectionName = mRecyclerView.scrollToPositionAtProgress((boundedY - top) / (bottom - top));
           mPopup.setSectionName(sectionName);
@@ -227,18 +227,18 @@ public class FastScroller {
     //Background
     canvas.drawRect(
       mThumbPosition.x + mOffset.x,
-      mOffset.y,
+      mOffset.y + mRecyclerView.getPaddingTop(),
       mWidth + mThumbPosition.x + mOffset.x,
-      mRecyclerView.getHeight() + mOffset.y,
+      mRecyclerView.getHeight() + mOffset.y - mRecyclerView.getPaddingBottom(),
       mTrack
     );
 
     //Handle
     canvas.drawRect(
       mThumbPosition.x + mOffset.x,
-      mThumbPosition.y + mOffset.y,
+      mThumbPosition.y + mOffset.y + mRecyclerView.getPaddingTop(),
       mWidth + mThumbPosition.x + mOffset.x,
-      mThumbHeight + mThumbPosition.y + mOffset.y,
+      mThumbHeight + mThumbPosition.y + mOffset.y + mRecyclerView.getPaddingTop(),
       mThumb
     );
 
@@ -263,7 +263,7 @@ public class FastScroller {
     // do not create new objects here, this is called quite often
     mInvalidateRect.set(mRecyclerView.getPaddingLeft() + mThumbPosition.x + mOffset.x, mRecyclerView.getPaddingTop() + mOffset.y, mThumbPosition.x + mOffset.x + mWidth - mRecyclerView.getPaddingRight(), mRecyclerView.getPaddingTop() + mRecyclerView.getHeight() - mRecyclerView.getPaddingBottom() + mOffset.y);
     int totalWidth = mRecyclerView.getWidth() + mRecyclerView.getPaddingLeft();
-    int totalHeight = mRecyclerView.getHeight() + mRecyclerView.getPaddingTop();
+    int totalHeight = mRecyclerView.getHeight();
 
     int dx;
     if (totalWidth == 0) {

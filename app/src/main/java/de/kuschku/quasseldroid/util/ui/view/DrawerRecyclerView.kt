@@ -24,7 +24,7 @@ import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
-import androidx.core.view.ViewCompat
+import androidx.core.graphics.withSave
 import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.util.ui.fastscroll.views.FastScrollRecyclerView
 
@@ -34,7 +34,6 @@ class DrawerRecyclerView @JvmOverloads constructor(
   defStyleAttr: Int = 0
 ) : FastScrollRecyclerView(context, attrs, defStyleAttr) {
   private var mInsetForeground: Drawable? = null
-  private var mInsets: Rect? = null
   private val mTempRect = Rect()
   private val maxWidth: Int
 
@@ -46,27 +45,6 @@ class DrawerRecyclerView @JvmOverloads constructor(
     )
     mInsetForeground = a.getDrawable(R.styleable.DrawerRecyclerView_insetBackground)
     a.recycle()
-    setWillNotDraw(true) // No need to draw until the insets are adjusted
-    ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
-      if (null == mInsets) {
-        mInsets = Rect()
-      }
-      mInsets!!.set(
-        insets.systemWindowInsetLeft,
-        insets.systemWindowInsetTop,
-        insets.systemWindowInsetRight,
-        insets.systemWindowInsetBottom
-      )
-      setPadding(
-        insets.systemWindowInsetLeft,
-        insets.systemWindowInsetTop,
-        insets.systemWindowInsetRight,
-        insets.systemWindowInsetBottom
-      )
-      setWillNotDraw(!insets.hasSystemWindowInsets() || mInsetForeground == null)
-      ViewCompat.postInvalidateOnAnimation(this@DrawerRecyclerView)
-      insets.consumeSystemWindowInsets()
-    }
 
     maxWidth = context.resources.getDimensionPixelSize(R.dimen.navigation_drawer_max_width)
   }
@@ -74,7 +52,7 @@ class DrawerRecyclerView @JvmOverloads constructor(
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
     super.onMeasure(
       MeasureSpec.makeMeasureSpec(
-        Math.min(MeasureSpec.getSize(widthMeasureSpec), maxWidth),
+        MeasureSpec.getSize(widthMeasureSpec).coerceAtMost(maxWidth),
         MeasureSpec.getMode(widthMeasureSpec)
       ),
       heightMeasureSpec
@@ -85,26 +63,18 @@ class DrawerRecyclerView @JvmOverloads constructor(
     super.draw(canvas)
     val width = width
     val height = height
-    if (mInsets != null && mInsetForeground != null) {
-      val sc = canvas.save()
-      canvas.translate(scrollX.toFloat(), scrollY.toFloat())
-      // Top
-      mTempRect.set(0, 0, width, mInsets!!.top)
-      mInsetForeground!!.bounds = mTempRect
-      mInsetForeground!!.draw(canvas)
-      // Bottom
-      mTempRect.set(0, height - mInsets!!.bottom, width, height)
-      mInsetForeground!!.bounds = mTempRect
-      mInsetForeground!!.draw(canvas)
-      // Left
-      mTempRect.set(0, mInsets!!.top, mInsets!!.left, height - mInsets!!.bottom)
-      mInsetForeground!!.bounds = mTempRect
-      mInsetForeground!!.draw(canvas)
-      // Right
-      mTempRect.set(width - mInsets!!.right, mInsets!!.top, width, height - mInsets!!.bottom)
-      mInsetForeground!!.bounds = mTempRect
-      mInsetForeground!!.draw(canvas)
-      canvas.restoreToCount(sc)
+    if (mInsetForeground != null) {
+      canvas.withSave {
+        canvas.translate(scrollX.toFloat(), scrollY.toFloat())
+        // Top
+        mTempRect.set(0, 0, width, paddingTop)
+        mInsetForeground!!.bounds = mTempRect
+        mInsetForeground!!.draw(canvas)
+        // Bottom
+        mTempRect.set(0, height - paddingBottom, width, height)
+        mInsetForeground!!.bounds = mTempRect
+        mInsetForeground!!.draw(canvas)
+      }
     }
   }
 

@@ -36,6 +36,9 @@ import androidx.annotation.ColorInt
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.appcompat.widget.AppCompatSpinner
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -181,14 +184,39 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
     savedInstanceState: Bundle?
   ): View? {
     val view = inflater.inflate(R.layout.chat_chatlist, container, false)
+    ViewCompat.setOnApplyWindowInsetsListener(view) { v, windowInsets ->
+      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      v.updatePadding(
+        left = insets.left,
+        right = insets.right,
+        top = insets.top
+      )
+      windowInsets
+    }
+
     this.chatListToolbar = view.findViewById(R.id.chatListToolbar)
     this.chatListSpinner = view.findViewById(R.id.chatListSpinner)
     this.chatList = view.findViewById(R.id.chatList)
+    ViewCompat.setOnApplyWindowInsetsListener(chatList) { v, windowInsets ->
+      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      v.updatePadding(
+        bottom = insets.bottom,
+      )
+      WindowInsetsCompat.CONSUMED
+    }
+
     this.featureContextBufferActivitySync = view.findViewById(R.id.feature_context_bufferactivitysync)
     this.bufferSearch = view.findViewById(R.id.buffer_search)
     this.bufferSearchClear = view.findViewById(R.id.buffer_search_clear)
     this.bufferSearchContainer = view.findViewById(R.id.buffer_search_container)
     this.fab = view.findViewById(R.id.fab_chatlist)
+    ViewCompat.setOnApplyWindowInsetsListener(fab) { v, windowInsets ->
+      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      v.updatePadding(
+        bottom = insets.bottom,
+      )
+      WindowInsetsCompat.CONSUMED
+    }
 
     val adapter = BufferViewConfigAdapter()
     modelHelper.bufferViewConfigs.safeSwitchMap {

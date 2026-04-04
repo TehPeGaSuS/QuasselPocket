@@ -24,6 +24,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import androidx.core.view.updatePaddingRelative
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -93,7 +97,18 @@ class NickListFragment : ServiceBoundFragment() {
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
     val view = inflater.inflate(R.layout.chat_nicklist, container, false)
+
     this.nickList = view.findViewById(R.id.nickList)
+    ViewCompat.setOnApplyWindowInsetsListener(nickList) { v, windowInsets ->
+      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      v.updatePadding(
+        left = insets.left,
+        right = insets.right,
+        top = insets.top,
+        bottom = insets.bottom,
+      )
+      windowInsets
+    }
 
     val nickListAdapter = NickListAdapter(messageSettings, clickListener)
     nickList.adapter = nickListAdapter

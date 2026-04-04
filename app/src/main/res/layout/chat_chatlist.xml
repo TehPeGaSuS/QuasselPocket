@@ -20,6 +20,7 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto"
   xmlns:tools="http://schemas.android.com/tools"
+  android:fitsSystemWindows="true"
   android:layout_width="match_parent"
   android:layout_height="match_parent">
 
@@ -65,11 +66,14 @@
 
   </com.google.android.material.appbar.AppBarLayout>
 
-  <de.kuschku.quasseldroid.util.ui.fastscroll.views.FastScrollRecyclerView
+  <de.kuschku.quasseldroid.util.ui.view.DrawerRecyclerView
     android:id="@+id/chatList"
     style="@style/Widget.FastScroller"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorBackground"
+    android:clipToPadding="false"
+    android:fitsSystemWindows="true"
     app:layout_behavior="@string/appbar_scrolling_view_behavior"
     tools:listitem="@layout/widget_buffer" />
 
