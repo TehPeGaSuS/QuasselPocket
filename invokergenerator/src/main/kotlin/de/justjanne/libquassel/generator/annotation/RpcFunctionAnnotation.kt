@@ -11,7 +11,7 @@ package de.justjanne.libquassel.generator.annotation
 
 import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.symbol.KSAnnotated
-import com.google.devtools.ksp.symbol.KSType
+import com.google.devtools.ksp.symbol.KSClassDeclaration
 import de.justjanne.libquassel.annotations.ProtocolSide
 import de.justjanne.libquassel.annotations.SyncedCall
 import de.justjanne.libquassel.generator.util.findAnnotationWithType
@@ -28,7 +28,7 @@ data class RpcFunctionAnnotation(
         ?: return null
       return RpcFunctionAnnotation(
         name = annotation.getMember<String>("name")?.ifBlank { null },
-        target = annotation.getMember<KSType>("target")
+        target = annotation.getMember<KSClassDeclaration>("target")
           ?.toEnum<ProtocolSide>(),
       )
     }

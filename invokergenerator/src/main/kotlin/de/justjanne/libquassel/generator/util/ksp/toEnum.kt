@@ -9,22 +9,15 @@
 
 package de.justjanne.libquassel.generator.util.ksp
 
-import com.google.devtools.ksp.symbol.KSType
-import com.squareup.kotlinpoet.ClassName
+import com.google.devtools.ksp.symbol.ClassKind
+import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.squareup.kotlinpoet.asClassName
-import kotlin.reflect.KClass
 
-internal inline fun <reified T : Enum<T>> KSType.toEnum(): T? {
-    return asClassName().toEnum(T::class)
-}
-
-internal inline fun <reified T : Enum<T>> ClassName.toEnum(): T? {
-    return toEnum(T::class)
-}
-
-internal fun <T : Enum<T>> ClassName.toEnum(clazz: KClass<T>): T? {
-  val enumClassName = clazz.asClassName()
-    return clazz.java.enumConstants.find {
-    this.canonicalName == enumClassName.nestedClass(it.name).canonicalName
+internal inline fun <reified T : Enum<T>> KSClassDeclaration.toEnum(): T? {
+  val qualifiedName = qualifiedName?.asString() ?: return null
+  if (classKind != ClassKind.ENUM_ENTRY) return null
+  val enumClassName = T::class.asClassName()
+  return T::class.java.enumConstants.find {
+    qualifiedName == enumClassName.nestedClass(it.name).canonicalName
   }
 }
