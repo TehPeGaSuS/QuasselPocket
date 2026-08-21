@@ -41,7 +41,7 @@ import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.X509TrustManager
 
 class Session(
-  address: SocketAddress,
+  override val address: SocketAddress,
   private var userData: Pair<String, String>,
   requireSsl: Boolean = false,
   trustManager: X509TrustManager = TrustManagers.default(),

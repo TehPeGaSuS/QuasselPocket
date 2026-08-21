@@ -184,6 +184,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
   private var restoredDrawerState = false
 
   private val permissionGranted = BehaviorSubject.createDefault(false)
+  private val localNetworkPermissionGranted = BehaviorSubject.createDefault(false)
 
   private val editorBottomSheetCallback: OnBackPressedCallback = object : OnBackPressedCallback(false) {
     override fun handleOnBackProgressed(backEvent: BackEventCompat) {
@@ -272,7 +273,24 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       permissionGranted.onNext(true)
     }
     registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
-      permissionGranted.onNext(isGranted)
+      if (isGranted) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          permissionGranted.onNext(
+            PackageManager.PERMISSION_GRANTED == ActivityCompat.checkSelfPermission(
+              applicationContext,
+              Manifest.permission.POST_NOTIFICATIONS
+            )
+          )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+          localNetworkPermissionGranted.onNext(
+            PackageManager.PERMISSION_GRANTED == ActivityCompat.checkSelfPermission(
+              applicationContext,
+              Manifest.permission.ACCESS_LOCAL_NETWORK
+            )
+          )
+        }
+      }
     }
 
     chatlineFragment =
@@ -286,6 +304,36 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
         binding.drawerLayout.closeDrawer(GravityCompat.START, true)
       }
+    }
+
+    combineLatest(modelHelper.addressIsLocal, localNetworkPermissionGranted)
+      .toLiveData().observe(this) { (addressIsLocal, localPermissionGranted) ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+          if (addressIsLocal.orNull() == true && !localPermissionGranted) {
+            if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.ACCESS_LOCAL_NETWORK
+              ) != PackageManager.PERMISSION_GRANTED
+            ) {
+              ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.ACCESS_LOCAL_NETWORK),
+                2
+              )
+            }
+          }
+        }
+      }
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+      localNetworkPermissionGranted.onNext(
+        PackageManager.PERMISSION_GRANTED == ActivityCompat.checkSelfPermission(
+          applicationContext,
+          Manifest.permission.ACCESS_LOCAL_NETWORK
+        )
+      )
+    } else {
+      localNetworkPermissionGranted.onNext(true)
     }
 
     // Don’t show a drawer toggle if in tablet landscape mode
@@ -818,7 +866,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
           ActivityCompat.requestPermissions(
             this,
             arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-            1
+            2
           )
         }
       } else {

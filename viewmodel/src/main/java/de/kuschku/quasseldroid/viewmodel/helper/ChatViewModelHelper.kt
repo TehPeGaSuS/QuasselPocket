@@ -26,6 +26,7 @@ import de.kuschku.libquassel.quassel.syncables.BufferViewConfig
 import de.kuschku.libquassel.quassel.syncables.IrcChannel
 import de.kuschku.libquassel.quassel.syncables.IrcUser
 import de.kuschku.libquassel.quassel.syncables.Network
+import de.kuschku.libquassel.session.SessionManager
 import de.kuschku.libquassel.util.Optional
 import de.kuschku.libquassel.util.flag.hasFlag
 import de.kuschku.libquassel.util.helper.*
@@ -179,6 +180,10 @@ open class ChatViewModelHelper @Inject constructor(
     network.mapSwitchMap(Network::liveNetworkInfo)
       .mapMap(deceptiveNetworkManager::isDeceptive)
       .mapOrElse(false)
+
+  val addressIsLocal = sessionManager.mapSwitchMap(SessionManager::connectingSession)
+    .mapMap { it.address.data().address }
+    .mapMap { it.isSiteLocalAddress || it.isLinkLocalAddress || it.isLoopbackAddress }
 
   fun processChatBufferList(
     filtered: Observable<Pair<Map<BufferId, Int>, Int>>

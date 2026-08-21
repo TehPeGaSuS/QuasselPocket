@@ -48,11 +48,11 @@ class AndroidApplicationConvention : Plugin<Project> {
       }
 
       extensions.configure<ApplicationExtension> {
-        compileSdk = 36
+        compileSdk = 37
 
         defaultConfig {
           minSdk = 23
-          targetSdk = 36
+          targetSdk = 37
 
           applicationId = "${rootProject.group}.${rootProject.name.lowercase(Locale.ROOT)}"
 
