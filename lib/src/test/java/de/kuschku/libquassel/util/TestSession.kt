@@ -21,6 +21,7 @@ package de.kuschku.libquassel.util
 
 import de.kuschku.libquassel.connection.ConnectionState
 import de.kuschku.libquassel.connection.Features
+import de.kuschku.libquassel.connection.SocketAddress
 import de.kuschku.libquassel.protocol.IdentityId
 import de.kuschku.libquassel.protocol.Message_Type
 import de.kuschku.libquassel.protocol.Message_Types
@@ -57,6 +58,7 @@ import io.reactivex.Observable
 import io.reactivex.subjects.BehaviorSubject
 import io.reactivex.subjects.PublishSubject
 import org.junit.jupiter.api.Assertions.assertTrue
+import java.net.InetSocketAddress
 import javax.net.ssl.SSLSession
 
 class TestSession : ProtocolHandler({ throw it }), ISession {
@@ -174,6 +176,7 @@ class TestSession : ProtocolHandler({ throw it }), ISession {
 
   override val proxy = this
   override val objectStorage = ObjectStorage(this)
+  override val address = SocketAddress("127.0.0.1", 4242)
 
   override val progress = ISession.ProgressData(
     state = BehaviorSubject.createDefault(ConnectionState.CONNECTED),
