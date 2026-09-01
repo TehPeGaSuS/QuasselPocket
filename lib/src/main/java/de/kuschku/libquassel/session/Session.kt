@@ -36,12 +36,13 @@ import io.reactivex.Observable
 import io.reactivex.subjects.BehaviorSubject
 import io.reactivex.subjects.PublishSubject
 import org.threeten.bp.Instant
+import java.net.InetAddress
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.X509TrustManager
 
 class Session(
-  override val address: SocketAddress,
+  address: SocketAddress,
   private var userData: Pair<String, String>,
   requireSsl: Boolean = false,
   trustManager: X509TrustManager = TrustManagers.default(),
@@ -72,6 +73,9 @@ class Session(
     trustManager,
     hostnameVerifier
   )
+
+  override val resolvedAddress: BehaviorSubject<List<InetAddress>>
+    get() = coreConnection.resolvedAddress
 
   private val __error = ReusableUnicastSubject.create<Error>()
   private val __connectionError = ReusableUnicastSubject.create<Throwable>()

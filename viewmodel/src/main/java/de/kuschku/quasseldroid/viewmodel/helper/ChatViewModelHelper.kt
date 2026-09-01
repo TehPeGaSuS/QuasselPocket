@@ -182,8 +182,8 @@ open class ChatViewModelHelper @Inject constructor(
       .mapOrElse(false)
 
   val addressIsLocal = sessionManager.mapSwitchMap(SessionManager::connectingSession)
-    .mapMap { it.address.data().address }
-    .mapMap { it.isSiteLocalAddress || it.isLinkLocalAddress || it.isLoopbackAddress }
+    .mapSwitchMap { it.resolvedAddress }
+    .mapMap { it.any { it.isSiteLocalAddress || it.isLinkLocalAddress || it.isLoopbackAddress } }
 
   fun processChatBufferList(
     filtered: Observable<Pair<Map<BufferId, Int>, Int>>

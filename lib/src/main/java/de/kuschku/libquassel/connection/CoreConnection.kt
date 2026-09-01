@@ -45,7 +45,9 @@ import de.kuschku.libquassel.util.nio.ChainedByteBuffer
 import de.kuschku.libquassel.util.nio.WrappedChannel
 import io.reactivex.subjects.BehaviorSubject
 import java.io.Closeable
-import java.lang.Thread.UncaughtExceptionHandler
+import java.net.InetAddress
+import java.net.InetAddress.getAllByName
+import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketException
 import java.nio.ByteBuffer
@@ -63,9 +65,7 @@ class CoreConnection(
   private val trustManager: X509TrustManager = TrustManagers.default(),
   private val hostnameVerifier: HostnameVerifier = HttpsURLConnection.getDefaultHostnameVerifier()
 ) : Thread(), Closeable {
-  companion object {
-    private const val TAG = "CoreConnection"
-  }
+  val resolvedAddress = BehaviorSubject.createDefault(emptyList<InetAddress>())
 
   private var handler: ProtocolHandler? = null
   private var securityExceptionCallback: ((QuasselSecurityException) -> Unit)? = null
@@ -98,10 +98,13 @@ class CoreConnection(
 
   private fun connect() {
     setState(ConnectionState.CONNECTING)
-    val socket = Socket()
-    if (CompatibilityUtils.supportsKeepAlive)
-      socket.keepAlive = true
-    socket.connect(address.data(), 10_000)
+
+
+    // Resolve all A/AAAA records for the host and try all of them.
+    val resolvedList = getAllByName(address.host).toList()
+    resolvedAddress.onNext(resolvedList)
+    val socket = openSocket(address, resolvedList)
+
     handlerService.exceptionHandler = exceptionHandler
     channel = WrappedChannel.ofSocket(socket)
   }
@@ -315,4 +318,32 @@ class CoreConnection(
 
 
   val sslSession: BehaviorSubject<Optional<SSLSession>> = BehaviorSubject.createDefault(Optional.empty())
+
+
+  companion object {
+    private const val TAG = "CoreConnection"
+
+    private fun openSocket(address: SocketAddress, resolvedList: List<InetAddress>): Socket {
+      val socket = Socket().apply {
+        if (CompatibilityUtils.supportsKeepAlive)
+          keepAlive = true
+      }
+
+      var lastException: SocketException? = null
+      for (resolvedAddress in resolvedList) {
+        try {
+          socket.connect(InetSocketAddress(resolvedAddress, address.port), 10_000)
+          return socket
+        } catch (e: SocketException) {
+          lastException = e
+        }
+      }
+
+      if (lastException != null) {
+        throw lastException
+      } else {
+        throw SocketException("Unable to resolve $address")
+      }
+    }
+  }
 }

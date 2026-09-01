@@ -58,6 +58,7 @@ import io.reactivex.Observable
 import io.reactivex.subjects.BehaviorSubject
 import io.reactivex.subjects.PublishSubject
 import org.junit.jupiter.api.Assertions.assertTrue
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import javax.net.ssl.SSLSession
 
@@ -176,7 +177,7 @@ class TestSession : ProtocolHandler({ throw it }), ISession {
 
   override val proxy = this
   override val objectStorage = ObjectStorage(this)
-  override val address = SocketAddress("127.0.0.1", 4242)
+  override val resolvedAddress = BehaviorSubject.createDefault<List<InetAddress>>(emptyList())
 
   override val progress = ISession.ProgressData(
     state = BehaviorSubject.createDefault(ConnectionState.CONNECTED),

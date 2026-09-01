@@ -21,7 +21,6 @@ package de.kuschku.libquassel.session
 
 import de.kuschku.libquassel.connection.ConnectionState
 import de.kuschku.libquassel.connection.Features
-import de.kuschku.libquassel.connection.SocketAddress
 import de.kuschku.libquassel.protocol.IdentityId
 import de.kuschku.libquassel.protocol.NetworkId
 import de.kuschku.libquassel.protocol.QVariantMap
@@ -33,10 +32,11 @@ import io.reactivex.Observable
 import io.reactivex.subjects.BehaviorSubject
 import io.reactivex.subjects.PublishSubject
 import java.io.Closeable
+import java.net.InetAddress
 import javax.net.ssl.SSLSession
 
 interface ISession : Closeable {
-  val address: SocketAddress
+  val resolvedAddress: BehaviorSubject<List<InetAddress>>
   val features: Features
   val sslSession: Observable<Optional<SSLSession>>
   val lag: BehaviorSubject<Long>
@@ -84,7 +84,7 @@ interface ISession : Closeable {
 
   companion object {
     val NULL = object : ISession {
-      override val address: SocketAddress = SocketAddress("127.0.0.1", 4242)
+      override val resolvedAddress: BehaviorSubject<List<InetAddress>> = BehaviorSubject.createDefault(emptyList())
       override val features: Features = Features(
         QuasselFeatures.empty(),
         QuasselFeatures.empty())
