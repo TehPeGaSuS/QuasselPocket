@@ -75,14 +75,16 @@ abstract class SlideFragment : DaggerFragment() {
     toolbar?.title = resources.getString(title)
     view.findViewById<TextView>(R.id.description).setText(description)
 
-    ViewCompat.setOnApplyWindowInsetsListener(toolbar) { v, windowInsets ->
-      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-      v.updatePadding(
-        left = insets.left,
-        top = insets.top,
-        right = insets.right
-      )
-      windowInsets
+    toolbar?.let {
+      ViewCompat.setOnApplyWindowInsetsListener(it) { v, windowInsets ->
+        val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+        v.updatePadding(
+          left = insets.left,
+          top = insets.top,
+          right = insets.right
+        )
+        windowInsets
+      }
     }
 
     initialized = true
