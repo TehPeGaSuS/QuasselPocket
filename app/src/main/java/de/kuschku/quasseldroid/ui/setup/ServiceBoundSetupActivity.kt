@@ -22,14 +22,16 @@ package de.kuschku.quasseldroid.ui.setup
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
+import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.appcompat.widget.ActionMenuView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.Observer
 import androidx.viewpager.widget.ViewPager
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import dagger.android.support.DaggerAppCompatActivity
@@ -45,12 +47,18 @@ import de.kuschku.quasseldroid.ui.clientsettings.about.AboutActivity
 import de.kuschku.quasseldroid.ui.clientsettings.client.ClientSettingsActivity
 import de.kuschku.quasseldroid.ui.clientsettings.crash.CrashActivity
 import de.kuschku.quasseldroid.ui.clientsettings.whitelist.WhitelistActivity
-import de.kuschku.quasseldroid.util.helper.*
+import de.kuschku.quasseldroid.util.helper.observeSticky
+import de.kuschku.quasseldroid.util.helper.or
+import de.kuschku.quasseldroid.util.helper.safeSwitchMap
+import de.kuschku.quasseldroid.util.helper.setTooltip
+import de.kuschku.quasseldroid.util.helper.sharedPreferences
+import de.kuschku.quasseldroid.util.helper.updateRecentsHeader
 import de.kuschku.quasseldroid.util.service.BackendServiceConnection
 import de.kuschku.quasseldroid.util.ui.LocaleHelper
 import de.kuschku.quasseldroid.viewmodel.QuasselViewModel
 import io.reactivex.subjects.BehaviorSubject
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 abstract class ServiceBoundSetupActivity :
   DaggerAppCompatActivity(), SharedPreferences.OnSharedPreferenceChangeListener {
@@ -160,6 +168,31 @@ abstract class ServiceBoundSetupActivity :
     this.menuView = this.findViewById(R.id.menu_view)
     this.viewPager = this.findViewById(R.id.view_pager)
     this.button = this.findViewById(R.id.next_button)
+
+    ViewCompat.setOnApplyWindowInsetsListener(menuView) { v, windowInsets ->
+      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+      v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        leftMargin = insets.left
+        topMargin = insets.top
+        rightMargin = insets.right
+        bottomMargin = insets.bottom
+      }
+      windowInsets
+    }
+
+    ViewCompat.setOnApplyWindowInsetsListener(button) { v, windowInsets ->
+      val insets = windowInsets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or
+          WindowInsetsCompat.Type.ime()
+      )
+      v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        leftMargin = insets.left
+        topMargin = insets.top
+        rightMargin = insets.right + button.resources.getDimension(R.dimen.fab_margin).roundToInt()
+        bottomMargin = insets.bottom + button.resources.getDimension(R.dimen.fab_margin).roundToInt()
+      }
+      windowInsets
+    }
 
     descriptionFinish = getString(R.string.label_finish)
     descriptionNext = getString(R.string.label_next)
