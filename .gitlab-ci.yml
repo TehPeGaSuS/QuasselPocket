@@ -52,7 +52,7 @@ deploy-local:
   script:
     - "echo $S3_CONFIG | base64 -d > $HOME/.s3cfg"
     - "export VERSION=$(ls *.apk)"
-    - "s3cmd put $VERSION s3://releases/quasseldroid-ng/$VERSION"
+    - "s3cmd put --preserve $VERSION s3://releases/quasseldroid-ng/$VERSION"
     - "s3cmd put version.json s3://releases/quasseldroid-ng/version.json"
     - "s3cmd cp s3://releases/quasseldroid-ng/$VERSION s3://releases/quasseldroid-ng/Quasseldroid-latest.apk"
   rules:
