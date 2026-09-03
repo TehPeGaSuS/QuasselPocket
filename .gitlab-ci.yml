@@ -44,19 +44,19 @@ version:
 
 deploy-local:
   stage: "release"
-  image: "k8r.eu/justjanne/docker-s3cmd:latest"
+  image: "quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z"
   cache: { }
   dependencies:
     - "test"
     - "version"
   script:
-    - "echo $S3_CONFIG | base64 -d > $HOME/.s3cfg"
+    - "mc cp $MC_CONFIG /root/.mc/config.json"
     - "export VERSION=$(ls *.apk)"
-    - "s3cmd put --preserve $VERSION s3://releases/quasseldroid-ng/$VERSION"
-    - "s3cmd put version.json s3://releases/quasseldroid-ng/version.json"
-    - "s3cmd cp s3://releases/quasseldroid-ng/$VERSION s3://releases/quasseldroid-ng/Quasseldroid-latest.apk"
+    - "mc cp --preserve $VERSION s3/releases/quasseldroid-ng/$VERSION"
+    - "mc cp version.json s3/releases/quasseldroid-ng/version.json"
+    - "mc cp s3/releases/quasseldroid-ng/$VERSION s3/releases/quasseldroid-ng/Quasseldroid-latest.apk"
   rules:
-    - if: "$S3_CONFIG != ''"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: on_success
 
 deploy-beta:
