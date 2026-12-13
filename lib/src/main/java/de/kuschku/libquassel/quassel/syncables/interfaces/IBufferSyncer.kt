@@ -34,6 +34,28 @@ interface IBufferSyncer : ISyncableObject {
   fun initSetHighlightCounts(data: QVariantList)
   fun initSetLastSeenMsg(data: QVariantList)
   fun initSetMarkerLines(data: QVariantList)
+  fun initMutedBuffers(): QVariantList
+  fun initSetMutedBuffers(data: QVariantList)
+
+  @SyncedCall(target = ProtocolSide.CORE)
+  fun requestSetBufferMuted(buffer: BufferId, muted: Boolean) {
+    sync(
+      target = ProtocolSide.CORE,
+      "requestSetBufferMuted",
+      qVariant(buffer, QuasselType.BufferId),
+      qVariant(muted, QtType.Bool),
+    )
+  }
+
+  @SyncedCall(target = ProtocolSide.CLIENT)
+  fun setBufferMuted(buffer: BufferId, muted: Boolean) {
+    sync(
+      target = ProtocolSide.CLIENT,
+      "setBufferMuted",
+      qVariant(buffer, QuasselType.BufferId),
+      qVariant(muted, QtType.Bool),
+    )
+  }
 
   @SyncedCall(target = ProtocolSide.CLIENT)
   fun markBufferAsRead(buffer: BufferId) {

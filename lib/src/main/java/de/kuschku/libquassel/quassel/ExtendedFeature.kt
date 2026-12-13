@@ -58,7 +58,9 @@ enum class ExtendedFeature {
   /** 64-bit IDs for messages */
   LongMessageId,
   /** CoreInfo dynamically updated using signals */
-  SyncedCoreInfo;
+  SyncedCoreInfo,
+  /** quassel-qt6: muted buffers, stored in the core and synced to all clients */
+  BufferMute;
 
   companion object {
     private val map = values().associateBy(ExtendedFeature::name)

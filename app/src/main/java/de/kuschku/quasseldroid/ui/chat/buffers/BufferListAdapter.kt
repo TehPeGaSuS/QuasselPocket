@@ -230,6 +230,10 @@ class BufferListAdapter(
           }
         )
 
+        // Muted chats are dimmed (quassel-qt6 BufferMute)
+
+        binding.name.alpha = if (item.props.muted) 0.5f else 1f
+
         this.expanded = item.state.networkExpanded
 
         itemView.isSelected = item.state.selected
@@ -315,6 +319,10 @@ class BufferListAdapter(
           }
         )
 
+        // Muted chats are dimmed (quassel-qt6 BufferMute)
+
+        binding.name.alpha = if (item.props.muted) 0.5f else 1f
+
         itemView.isSelected = item.state.selected
 
         binding.handle.visibleIf(item.state.showHandle)
@@ -393,6 +401,10 @@ class BufferListAdapter(
           }
         )
 
+        // Muted chats are dimmed (quassel-qt6 BufferMute)
+
+        binding.name.alpha = if (item.props.muted) 0.5f else 1f
+
         itemView.isSelected = item.state.selected
 
         binding.handle.visibleIf(item.state.showHandle)
@@ -465,6 +477,10 @@ class BufferListAdapter(
             else                                                             -> none
           }
         )
+
+        // Muted chats are dimmed (quassel-qt6 BufferMute)
+
+        binding.name.alpha = if (item.props.muted) 0.5f else 1f
 
         itemView.isSelected = item.state.selected
 
@@ -540,6 +556,10 @@ class BufferListAdapter(
             else                                                             -> none
           }
         )
+
+        // Muted chats are dimmed (quassel-qt6 BufferMute)
+
+        binding.name.alpha = if (item.props.muted) 0.5f else 1f
 
         itemView.isSelected = item.state.selected
 

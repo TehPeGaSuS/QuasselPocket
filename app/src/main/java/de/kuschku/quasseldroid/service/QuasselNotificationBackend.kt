@@ -227,6 +227,9 @@ class QuasselNotificationBackend @Inject constructor(
     }.filter {
       !it.flag.hasFlag(Message_Flag.Self)
     }.filter {
+      // Muted in the core (quassel-qt6), on every client
+      !session.bufferSyncer.isMuted(it.bufferInfo.bufferId)
+    }.filter {
       it.messageId > session.bufferSyncer.lastSeenMsg(it.bufferInfo.bufferId)
     }.map {
       val network = session.network(it.bufferInfo.networkId)

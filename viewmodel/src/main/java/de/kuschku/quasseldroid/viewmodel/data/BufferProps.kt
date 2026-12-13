@@ -41,7 +41,9 @@ data class BufferProps(
   val ircUser: IrcUser? = null,
   val avatarUrls: List<Avatar> = emptyList(),
   val fallbackDrawable: Drawable? = null,
-  val matchMode: MatchMode = MatchMode.EXACT
+  val matchMode: MatchMode = MatchMode.EXACT,
+  /** Muted in the core (quassel-qt6 BufferMute) */
+  val muted: Boolean = false
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -58,6 +60,7 @@ data class BufferProps(
     if (highlights != other.highlights) return false
     if (bufferActivity != other.bufferActivity) return false
     if (ircUser != other.ircUser) return false
+    if (muted != other.muted) return false
     if (avatarUrls != other.avatarUrls) return false
 
     return true
@@ -74,6 +77,7 @@ data class BufferProps(
     result = 31 * result + bufferActivity.hashCode()
     result = 31 * result + (ircUser?.hashCode() ?: 0)
     result = 31 * result + avatarUrls.hashCode()
+    result = 31 * result + muted.hashCode()
     return result
   }
 }

@@ -23,6 +23,7 @@ import de.kuschku.libquassel.connection.ConnectionState
 import de.kuschku.libquassel.connection.Features
 import de.kuschku.libquassel.protocol.*
 import de.kuschku.libquassel.quassel.BufferInfo
+import de.kuschku.libquassel.quassel.ExtendedFeature
 import de.kuschku.libquassel.quassel.syncables.*
 import de.kuschku.libquassel.quassel.syncables.interfaces.INetwork
 import de.kuschku.libquassel.session.ISession
@@ -304,6 +305,11 @@ open class QuasselViewModelHelper @Inject constructor(
                       else                                  -> Observable.empty()
                     }
                   }
+                }.map { propsObservable ->
+                  propsObservable.safeSwitchMap { props ->
+                    session.bufferSyncer.liveIsMuted(props.info.bufferId)
+                      .map { muted -> props.copy(muted = muted) }
+                  }
                 }
 
                 /**
@@ -513,6 +519,11 @@ open class QuasselViewModelHelper @Inject constructor(
               Observable.just(SelectedBufferItem())
             }
           }
+        }.safeSwitchMap { item ->
+          if (item.info != null && item.info.bufferId.isValidId() &&
+            session.features.negotiated.hasFeature(ExtendedFeature.BufferMute)
+          ) bufferSyncer.liveIsMuted(item.info.bufferId).map { item.copy(muted = it) }
+          else Observable.just(item)
         }
       } else {
         Observable.just(SelectedBufferItem())

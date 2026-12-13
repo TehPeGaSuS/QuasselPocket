@@ -29,6 +29,8 @@
   <string name="label_accept">Aceitar</string>
   <string name="label_acknowledgements">Agradecimentos</string>
   <string name="label_archive">Arquivar</string>
+  <string name="label_mute">Silenciar</string>
+  <string name="label_unmute">Deixar de silenciar</string>
   <string name="label_archive_chat">Arquivar Chat</string>
   <string name="label_archived_chats">Chats Arquivados</string>
   <string name="label_ascending">Ascendente</string>

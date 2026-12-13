@@ -26,5 +26,7 @@ data class SelectedBufferItem(
   val info: BufferInfo? = null,
   val connectionState: INetwork.ConnectionState = INetwork.ConnectionState.Disconnected,
   val joined: Boolean = false,
-  val hiddenState: BufferHiddenState = BufferHiddenState.VISIBLE
+  val hiddenState: BufferHiddenState = BufferHiddenState.VISIBLE,
+  /** null: the core can't mute (no BufferMute feature) */
+  val muted: Boolean? = null
 )

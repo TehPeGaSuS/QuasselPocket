@@ -48,6 +48,14 @@
     android:title="@string/label_unhide"
     app:showAsAction="never" />
   <item
+    android:id="@+id/action_mute"
+    android:title="@string/label_mute"
+    app:showAsAction="never" />
+  <item
+    android:id="@+id/action_unmute"
+    android:title="@string/label_unmute"
+    app:showAsAction="never" />
+  <item
     android:id="@+id/action_archive"
     android:title="@string/label_archive"
     app:showAsAction="never" />

@@ -33,6 +33,8 @@
   <string name="label_accept">Accept</string>
   <string name="label_acknowledgements">Acknowledgements</string>
   <string name="label_archive">Archive</string>
+  <string name="label_mute">Mute</string>
+  <string name="label_unmute">Unmute</string>
   <string name="label_archive_chat">Archive Chat</string>
   <string name="label_archived_chats">Archived Chats</string>
   <string name="label_ascending">Ascending</string>

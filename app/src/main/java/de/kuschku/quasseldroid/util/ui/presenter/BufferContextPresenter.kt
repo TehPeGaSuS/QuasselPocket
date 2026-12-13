@@ -51,8 +51,16 @@ object BufferContextPresenter {
           R.id.action_delete,
           R.id.action_rename,
           R.id.action_unhide,
-          R.id.action_archive
+          R.id.action_archive,
+          R.id.action_mute,
+          R.id.action_unmute
         )
+
+        val muteActions = when (buffer.muted) {
+          false -> setOf(R.id.action_mute)
+          true -> setOf(R.id.action_unmute)
+          null -> emptySet()
+        }
 
         val visibilityActions = when (buffer.hiddenState) {
           BufferHiddenState.VISIBLE -> setOf(
@@ -93,9 +101,9 @@ object BufferContextPresenter {
           else -> visibilityActions
         }
 
-        val unavailableActions = allActions - availableActions
+        val unavailableActions = allActions - (availableActions + muteActions)
 
-        for (action in availableActions) {
+        for (action in availableActions + muteActions) {
           menu.findItem(action)?.isVisible = true
         }
         for (action in unavailableActions) {
@@ -214,6 +222,13 @@ object BufferContextPresenter {
       } else {
         false
       }
+    }
+    R.id.action_mute, R.id.action_unmute -> {
+      if (info != null) {
+        bufferSyncer?.requestSetBufferMuted(info.bufferId, item.itemId == R.id.action_mute)
+      }
+      actionMode.finish()
+      true
     }
     R.id.action_archive -> {
       if (info != null) {

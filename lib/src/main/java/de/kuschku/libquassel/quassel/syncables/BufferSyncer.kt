@@ -71,6 +71,11 @@ class BufferSyncer constructor(
   fun liveHighlightCounts(): Observable<Map<BufferId, Int>> =
     live_highlightCounts.map { _highlightCounts.toMap() }
 
+  fun isMuted(buffer: BufferId): Boolean = _mutedBuffers.contains(buffer)
+  fun liveMutedBuffers(): Observable<Set<BufferId>> = live_mutedBuffers.map { _mutedBuffers.toSet() }
+  fun liveIsMuted(buffer: BufferId): Observable<Boolean> =
+    live_mutedBuffers.map { isMuted(buffer) }.distinctUntilChanged()
+
   fun bufferInfo(bufferId: BufferId) = _bufferInfos[bufferId]
   fun liveBufferInfo(bufferId: BufferId) =
     live_bufferInfos.map { Optional.ofNullable(bufferInfo(bufferId)) }.distinctUntilChanged()
@@ -82,7 +87,8 @@ class BufferSyncer constructor(
     "Activities" to QVariant.of(initActivities(), QtType.QVariantList),
     "HighlightCounts" to QVariant.of(initHighlightCounts(), QtType.QVariantList),
     "LastSeenMsg" to QVariant.of(initLastSeenMsg(), QtType.QVariantList),
-    "MarkerLines" to QVariant.of(initMarkerLines(), QtType.QVariantList)
+    "MarkerLines" to QVariant.of(initMarkerLines(), QtType.QVariantList),
+    "MutedBuffers" to QVariant.of(initMutedBuffers(), QtType.QVariantList)
   )
 
   override fun fromVariantMap(properties: QVariantMap) {
@@ -90,6 +96,7 @@ class BufferSyncer constructor(
     initSetHighlightCounts(properties["HighlightCounts"].valueOr(::emptyList))
     initSetLastSeenMsg(properties["LastSeenMsg"].valueOr(::emptyList))
     initSetMarkerLines(properties["MarkerLines"].valueOr(::emptyList))
+    initSetMutedBuffers(properties["MutedBuffers"].valueOr(::emptyList))
   }
 
   fun copy() = BufferSyncer(session).also {
@@ -138,6 +145,21 @@ class BufferSyncer constructor(
       list.add(QVariant.of(value, QuasselType.MsgId))
     }
     return list
+  }
+
+  override fun initMutedBuffers(): QVariantList =
+    _mutedBuffers.map<BufferId, QVariant_> { QVariant.of(it, QuasselType.BufferId) }
+
+  override fun initSetMutedBuffers(data: QVariantList) {
+    _mutedBuffers.clear()
+    data.mapTo(_mutedBuffers) { it.value(BufferId(0)) }
+    live_mutedBuffers.onNext(Unit)
+  }
+
+  override fun setBufferMuted(buffer: BufferId, muted: Boolean) {
+    val changed = if (muted) _mutedBuffers.add(buffer) else _mutedBuffers.remove(buffer)
+    if (changed) live_mutedBuffers.onNext(Unit)
+    super.setBufferMuted(buffer, muted)
   }
 
   override fun initSetActivities(data: QVariantList) {
@@ -225,6 +247,7 @@ class BufferSyncer constructor(
     _markerLines.remove(buffer);live_markerLines.onNext(Unit)
     _bufferActivities.remove(buffer);live_bufferActivities.onNext(Unit)
     _highlightCounts.remove(buffer);live_highlightCounts.onNext(Unit)
+    if (_mutedBuffers.remove(buffer)) live_mutedBuffers.onNext(Unit)
     _bufferInfos.remove(buffer);live_bufferInfos.onNext(Unit)
     session.backlogManager.removeBuffer(buffer)
     notificationManager?.clear(buffer)
@@ -365,6 +388,9 @@ class BufferSyncer constructor(
 
   private val _markerLines: MutableMap<BufferId, MsgId> = mutableMapOf()
   private val live_markerLines = BehaviorSubject.createDefault(Unit)
+
+  private val _mutedBuffers: MutableSet<BufferId> = mutableSetOf()
+  private val live_mutedBuffers = BehaviorSubject.createDefault(Unit)
 
   private val _bufferActivities: MutableMap<BufferId, Message_Types> = mutableMapOf()
   private val live_bufferActivities = BehaviorSubject.createDefault(Unit)
