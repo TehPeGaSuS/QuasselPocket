@@ -18,7 +18,7 @@
   -->
 
 <resources xmlns:tools="http://schemas.android.com/tools">
-  <string name="app_name">Quasseldroid</string>
+  <string name="app_name">QuasselPocket</string>
   <string name="app_description">Android klientas decentralizuotam Quassel IRC klientui.</string>
 
   <string name="app_description_long">Quassel yra išskirstytas, decentralizuotas IRC klientas, parašytas C++ ir Qt kalbomis. Quasseldroid yra klientas Quassel branduoliui, leidžiantis jums prisijungti prie Quassel branduolio naudojantis jūsų Android™ įrenginiu.</string>

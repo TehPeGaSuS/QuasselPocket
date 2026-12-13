@@ -22,7 +22,7 @@
     <item quantity="one">%1$d Nutzer</item>
     <item quantity="other">%1$d Nutzer</item>
   </plurals>
-  <string name="app_name">Quasseldroid</string>
+  <string name="app_name">QuasselPocket</string>
   <string name="app_description">Ein Android-Client für das dezentralen Quassel IRC Client.</string>
 
   <string name="app_description_long">Quassel ist ein dezentraler IRC client, entwickelt in C++ mit Qt. Quasseldroid ist ein Kotlin-basierter Client für den Quassel Core, der es ermöglicht, Quassel auch auf Android™-Telefonen zu nutzen.</string>

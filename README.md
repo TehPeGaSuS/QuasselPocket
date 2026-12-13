@@ -1,4 +1,24 @@
-# [Quasseldroid](https://quasseldroid.info/)
+# QuasselPocket
+
+> [!WARNING]
+> This fork is developed with the help of AI (Claude by Anthropic). Changes are reviewed and tested
+> by the maintainer, but please keep that in mind when using it or reporting issues.
+
+QuasselPocket is an Android client for [Quassel IRC](https://quassel-irc.org/) cores. It's a fork of
+[Quasseldroid](https://git.kuschku.de/justJanne/QuasselDroid-ng) by Janne Mareike Koschinski, with the
+full history kept, and it installs next to Quasseldroid (package `io.github.tehpegasus.quasselpocket`).
+
+It works with any Quassel core, and adds support for the features of the
+[quassel-qt6](https://github.com/TehPeGaSuS/quassel-qt6) core as they're implemented.
+
+All credit for the app itself goes to Janne and the Quasseldroid contributors listed below.
+Licensed under the GNU GPL v3, like the original.
+
+---
+
+*The original Quasseldroid README follows.*
+
+## [Quasseldroid](https://quasseldroid.info/)
 
 [![Release Version](https://img.shields.io/github/release/justjanne/quasseldroid-ng/all.svg)](https://github.com/justjanne/Quasseldroid-ng/releases)
 

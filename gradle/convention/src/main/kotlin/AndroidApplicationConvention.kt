@@ -60,7 +60,7 @@ class AndroidApplicationConvention : Plugin<Project> {
           versionName = name
 
           val fancyVersionName = if (commit == null || name == null) name
-          else "<a href=\\\"https://git.kuschku.de/justJanne/QuasselDroid-ng/commit/$commit\\\">$name</a>"
+          else "<a href=\\\"https://github.com/TehPeGaSuS/QuasselPocket/commit/$commit\\\">$name</a>"
 
           buildConfigField("String", "GIT_HEAD", "\"${git("rev-parse", "HEAD").getOrElse("")}\"")
           buildConfigField("String", "FANCY_VERSION_NAME", "\"${fancyVersionName ?: ""}\"")

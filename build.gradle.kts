@@ -17,7 +17,7 @@
  * with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-group = "com.iskrembilen"
+group = "io.github.tehpegasus"
 
 plugins {
   alias(libs.plugins.android.application) apply false

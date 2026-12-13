@@ -18,7 +18,7 @@
   -->
 
 <resources xmlns:tools="http://schemas.android.com/tools">
-  <string name="app_name">Quasseldroid</string>
+  <string name="app_name">QuasselPocket</string>
   <string name="app_description">Android baziran klijent za decentralizovani Quassel IRC klijent.</string>
 
   <string name="app_description_long">Quassel je distribuirani, decentralizovani IRC klijent, napisan koristeći C++ i Qt. Quasseldroid je klijent za Quassel jezgro napisan u Kotlinu, koji vam omogućava povezivanje na Quassel jezgro koristeći svoj Android™ telefon.</string>
