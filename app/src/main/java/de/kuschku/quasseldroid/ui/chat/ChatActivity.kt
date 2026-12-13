@@ -1019,7 +1019,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       }
     }.filter {
       it.isNotEmpty()
-    }.firstElement().toLiveData().observeForever {
+    }.firstElement().toLiveData().observe(this) {
       it?.firstOrNull()?.let { info ->
         openBuffer(bufferId = info.bufferId)
       }
@@ -1387,7 +1387,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
               })
             }.filter {
               it.isNotEmpty()
-            }.firstElement().toLiveData().observeForever {
+            }.firstElement().toLiveData().observe(this) {
               it?.firstOrNull()?.let { info ->
                 openBuffer(bufferId = info.bufferId)
               }

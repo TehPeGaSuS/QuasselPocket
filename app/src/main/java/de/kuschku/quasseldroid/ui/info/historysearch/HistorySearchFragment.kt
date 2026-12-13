@@ -90,10 +90,15 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
         ?: io.reactivex.Observable.never<BacklogManager.SearchResult>()
     }.toLiveData(BackpressureStrategy.BUFFER).observe(viewLifecycleOwner) { onResults(it) }
 
-    val session = modelHelper.connectedSession.value?.orNull()
-    if (session?.features?.negotiated?.hasFeature(ExtendedFeature.HistorySearch) != true) {
-      errorDisplay.setText(getString(R.string.label_search_history_unsupported))
-      errorDisplay.setMode(WarningBarView.MODE_ICON)
+    // The session arrives once the service is bound, so check whenever it changes
+    modelHelper.connectedSession.toLiveData().observe(viewLifecycleOwner) {
+      val supported = it?.orNull()?.features?.negotiated?.hasFeature(ExtendedFeature.HistorySearch) == true
+      if (supported) {
+        if (results.isNotEmpty() || text.isEmpty()) errorDisplay.setMode(WarningBarView.MODE_NONE)
+      } else {
+        errorDisplay.setText(getString(R.string.label_search_history_unsupported))
+        errorDisplay.setMode(WarningBarView.MODE_ICON)
+      }
     }
     return view
   }

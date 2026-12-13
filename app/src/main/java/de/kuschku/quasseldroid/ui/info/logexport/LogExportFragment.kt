@@ -84,9 +84,15 @@ class LogExportFragment : ServiceBoundSettingsFragment() {
     list.layoutManager = LinearLayoutManager(view.context)
     list.adapter = adapter
 
-    if (manager() == null) {
-      errorDisplay.setText(getString(R.string.label_log_export_unsupported))
-      errorDisplay.setMode(WarningBarView.MODE_ICON)
+    // The session arrives once the service is bound, so check whenever it changes
+    modelHelper.connectedSession.toLiveData().observe(viewLifecycleOwner) {
+      val supported = it?.orNull()?.features?.negotiated?.hasFeature(ExtendedFeature.LogExport) == true
+      if (supported) {
+        errorDisplay.setMode(WarningBarView.MODE_NONE)
+      } else {
+        errorDisplay.setText(getString(R.string.label_log_export_unsupported))
+        errorDisplay.setMode(WarningBarView.MODE_ICON)
+      }
     }
 
     modelHelper.connectedSession.switchMap {
