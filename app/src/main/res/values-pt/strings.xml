@@ -61,6 +61,9 @@
   <string name="label_monitor_long">Monitorizar este nick (MONITOR): saber quando entra ou sai</string>
   <string name="label_monitor_stop">Deixar de monitorizar</string>
   <string name="label_monitor_list">Lista de monitorizados</string>
+  <string name="label_log_export_scope_all">Todas as conversas</string>
+  <string name="label_log_export_scope_network">Esta rede (%1$s)</string>
+  <string name="label_log_export_scope_buffer">Esta conversa (%1$s)</string>
   <string name="label_mute">Silenciar</string>
   <string name="label_unmute">Deixar de silenciar</string>
   <string name="label_archive_chat">Arquivar Chat</string>

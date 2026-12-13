@@ -73,12 +73,39 @@ class LogExportFragment : ServiceBoundSettingsFragment() {
     startButton.contentDescription = getString(R.string.label_log_export_new)
     startButton.setOnClickListener {
       val manager = manager() ?: return@setOnClickListener
-      val title = titleInput.text.toString().trim().ifEmpty { getString(R.string.label_log_export_default_title) }
-      manager.requestStartExport(mapOf(
-        "scope" to QVariant.of("all", QtType.QString),
-        "title" to QVariant.of(title, QtType.QString)
-      ))
-      titleInput.setText("")
+      val bufferId = arguments?.getInt("buffer_id", -1) ?: -1
+      val networkId = arguments?.getInt("network_id", -1) ?: -1
+      val session = modelHelper.connectedSession.value?.orNull()
+      val bufferName = session?.bufferSyncer?.bufferInfo(de.kuschku.libquassel.protocol.BufferId(bufferId))?.bufferName
+      val networkName = session?.network(de.kuschku.libquassel.protocol.NetworkId(networkId))?.networkName()
+      // (label, scope, id, default title)
+      val choices = listOfNotNull(
+        Triple(getString(R.string.label_log_export_scope_all), "all", -1) to getString(R.string.label_log_export_default_title),
+        networkName?.takeIf { networkId > 0 }?.let {
+          Triple(getString(R.string.label_log_export_scope_network, it), "network", networkId) to it
+        },
+        bufferName?.takeIf { bufferId > 0 && it.isNotEmpty() }?.let {
+          Triple(getString(R.string.label_log_export_scope_buffer, it), "buffer", bufferId) to it
+        }
+      )
+      MaterialDialog.Builder(requireContext())
+        .title(R.string.label_log_export_new)
+        .items(choices.map { it.first.first })
+        .itemsCallback { _, _, which, _ ->
+          val (choice, defaultTitle) = choices[which]
+          val title = titleInput.text.toString().trim().ifEmpty { defaultTitle }
+          val params = mutableMapOf(
+            "scope" to QVariant.of<Any>(choice.second, QtType.QString),
+            "title" to QVariant.of<Any>(title, QtType.QString)
+          )
+          if (choice.third > 0)
+            params["ids"] = QVariant.of<Any>(listOf(QVariant.of(choice.third, QtType.Int)), QtType.QVariantList)
+          manager.requestStartExport(params)
+          titleInput.setText("")
+        }
+        .negativeText(R.string.label_cancel)
+        .build()
+        .show()
     }
 
     list.layoutManager = LinearLayoutManager(view.context)

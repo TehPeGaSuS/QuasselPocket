@@ -64,6 +64,9 @@
   <string name="label_monitor_long">Watch this nick (MONITOR): get told when they come online or leave</string>
   <string name="label_monitor_stop">Unwatch</string>
   <string name="label_monitor_list">Watch list</string>
+  <string name="label_log_export_scope_all">All chats</string>
+  <string name="label_log_export_scope_network">This network (%1$s)</string>
+  <string name="label_log_export_scope_buffer">This chat (%1$s)</string>
   <string name="label_mute">Mute</string>
   <string name="label_unmute">Unmute</string>
   <string name="label_archive_chat">Archive Chat</string>

@@ -15,6 +15,10 @@ import de.kuschku.quasseldroid.util.ui.settings.ServiceBoundSettingsActivity
 /** Log exports built by a quassel-qt6 core (feature "LogExport") */
 class LogExportActivity : ServiceBoundSettingsActivity(LogExportFragment()) {
   companion object {
-    fun launch(context: Context) = context.startActivity(Intent(context, LogExportActivity::class.java))
+    fun launch(context: Context, bufferId: Int = -1, networkId: Int = -1) =
+      context.startActivity(Intent(context, LogExportActivity::class.java).apply {
+        putExtra("buffer_id", bufferId)
+        putExtra("network_id", networkId)
+      })
   }
 }

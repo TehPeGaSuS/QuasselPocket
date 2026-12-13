@@ -1153,7 +1153,13 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       true
     }
     R.id.action_log_exports -> {
-      de.kuschku.quasseldroid.ui.info.logexport.LogExportActivity.launch(this)
+      val session = modelHelper.connectedSession.value?.orNull()
+      chatViewModel.bufferId { buffer ->
+        val info = session?.bufferSyncer?.bufferInfo(buffer)
+        de.kuschku.quasseldroid.ui.info.logexport.LogExportActivity.launch(
+          this, buffer.id, info?.networkId?.id ?: -1
+        )
+      }
       true
     }
     R.id.action_filter_messages -> {
