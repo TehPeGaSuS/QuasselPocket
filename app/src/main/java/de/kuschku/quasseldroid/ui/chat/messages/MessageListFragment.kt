@@ -276,6 +276,15 @@ class MessageListFragment : ServiceBoundFragment() {
 
     backlogRequester = BacklogRequester(modelHelper.connectedSession, database, accountDatabase)
 
+    // BOT tag on the separate nickname line
+    var botSession: de.kuschku.libquassel.session.ISession? = null
+    modelHelper.connectedSession.toLiveData().observe(viewLifecycleOwner) { botSession = it?.orNull() }
+    adapter.setBotLookup { networkId, nick ->
+      botSession?.network(networkId)?.let { network ->
+        val botMode = network.support("BOT").orEmpty().take(1)
+        botMode.isNotEmpty() && network.ircUser(nick)?.userModes()?.contains(botMode) == true
+      } ?: false
+    }
     adapter.setOnClickListener { msg ->
       if (actionMode != null) {
         when (modelHelper.chat.selectedMessagesToggle(msg.original.messageId, msg)) {

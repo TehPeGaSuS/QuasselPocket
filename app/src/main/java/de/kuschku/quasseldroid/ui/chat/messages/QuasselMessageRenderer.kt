@@ -247,6 +247,9 @@ class QuasselMessageRenderer @Inject constructor(
                 hasDayChange = message.hasDayChange,
                 messageSettings = messageSettings)
 
+  /** Whether a nick on a network currently has the bot mode; set by the message list */
+  var botLookup: (de.kuschku.libquassel.protocol.NetworkId, String) -> Boolean = { _, _ -> false }
+
   override fun render(context: Context, message: DisplayMessage): FormattedMessage {
     val avatarSize = TypedValue.applyDimension(
       TypedValue.COMPLEX_UNIT_SP,
@@ -297,7 +300,10 @@ class QuasselMessageRenderer @Inject constructor(
           original = message.content,
           time = timeFormatter.format(message.content.time.atZone(zoneId)),
           dayChange = formatDayChange(message),
-          name = nick,
+          // BOT tag only on the separate nickname line, like other clients
+          name = if (messageSettings.nicksOnNewLine && botLookup(message.content.networkId, nickName))
+            de.kuschku.quasseldroid.ui.chat.nicks.NickListAdapter.withBotLabel(nick, true)
+          else nick,
           content = content,
           combined = SpannableStringBuilder().apply {
             append(nick)

@@ -55,6 +55,10 @@ class MessageAdapter @Inject constructor(
   }) {
   private val movementMethod = BetterLinkMovementMethod.newInstance()
   private var clickListener: ((FormattedMessage) -> Unit)? = null
+
+  fun setBotLookup(lookup: (de.kuschku.libquassel.protocol.NetworkId, String) -> Boolean) {
+    (messageRenderer as? QuasselMessageRenderer)?.botLookup = lookup
+  }
   private var longClickListener: ((FormattedMessage) -> Unit)? = null
   private var doubleClickListener: ((MessageData) -> Unit)? = null
   private var senderIconClickListener: ((MessageData) -> Unit)? = null
