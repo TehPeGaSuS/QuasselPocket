@@ -128,11 +128,11 @@ class IrcUser(
   fun channels() = _channels.map(IrcChannel::name)
 
   override fun addUserModes(modes: String) {
-    (_userModes.toSet() + modes.toSet()).joinToString()
+    setUserModes((_userModes.toSet() + modes.toSet()).joinToString(""))
   }
 
   override fun removeUserModes(modes: String) {
-    (_userModes.toSet() - modes.toSet()).joinToString()
+    setUserModes((_userModes.toSet() - modes.toSet()).joinToString(""))
   }
 
   override fun setUser(user: String) {
