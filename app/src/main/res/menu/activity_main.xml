@@ -28,6 +28,12 @@
     android:id="@+id/action_filter_messages"
     android:title="@string/label_filter_messages" />
   <item
+    android:id="@+id/action_search_history"
+    android:title="@string/label_search_history" />
+  <item
+    android:id="@+id/action_log_exports"
+    android:title="@string/label_log_exports" />
+  <item
     android:id="@+id/action_core_settings"
     android:title="@string/label_settings_core" />
   <item

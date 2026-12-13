@@ -84,6 +84,7 @@ class UserInfoFragment : ServiceBoundFragment() {
   lateinit var actionIgnore: Button
   lateinit var actionWhois: Button
   lateinit var actionMention: Button
+  lateinit var actionMonitor: Button
   lateinit var actionShortcut: Button
   lateinit var awayContainer: ViewGroup
   lateinit var awayMessage: TextView
@@ -142,6 +143,7 @@ class UserInfoFragment : ServiceBoundFragment() {
     this.actionIgnore = view.findViewById(R.id.action_ignore)
     this.actionWhois = view.findViewById(R.id.action_whois)
     this.actionMention = view.findViewById(R.id.action_mention)
+    this.actionMonitor = view.findViewById(R.id.action_monitor)
     this.actionShortcut = view.findViewById(R.id.action_shortcut)
     this.awayContainer = view.findViewById(R.id.away_container)
     this.awayMessage = view.findViewById(R.id.away_message)
@@ -435,6 +437,29 @@ class UserInfoFragment : ServiceBoundFragment() {
           menu.show()
         }
       }
+      // MONITOR watch list, kept by quassel-qt6 cores (SyncedSettings "Monitor/<network>")
+      modelHelper.connectedSession {
+        it.orNull()?.let { session ->
+          val supported = session.features.negotiated.hasFeature(
+            de.kuschku.libquassel.quassel.ExtendedFeature.SyncedSettings
+          ) && session.network(user.networkId)?.supports("MONITOR") == true
+          actionMonitor.visibleIf(supported)
+          val key = de.kuschku.libquassel.quassel.syncables.SyncedSettings.monitorKey(user.networkId)
+          fun watched() = (session.syncedSettings.value(key)?.data as? List<*>).orEmpty()
+            .any { nick -> nick.toString().equals(user.nick, ignoreCase = true) }
+          actionMonitor.setText(if (watched()) R.string.label_monitor_stop else R.string.label_monitor)
+          actionMonitor.setOnClickListener {
+            val watched = watched()
+            session.bufferSyncer.find(
+              networkId = user.networkId,
+              type = Buffer_Type.of(Buffer_Type.StatusBuffer)
+            )?.let { statusInfo ->
+              session.rpcHandler.sendInput(statusInfo, "/monitor ${if (watched) "-" else "+"}${user.nick}")
+              actionMonitor.setText(if (watched) R.string.label_monitor else R.string.label_monitor_stop)
+            }
+          }
+        }
+      }
       actionMention.setOnClickListener { view ->
         autocompleteTextListener.autocompleteText(user.nick, ": ")
         activity?.finish()
@@ -507,6 +532,15 @@ class UserInfoFragment : ServiceBoundFragment() {
       null
     )
     actionWhois.retint()
+
+    actionMonitor.setTooltip()
+    actionMonitor.setCompoundDrawablesWithIntrinsicBounds(
+      null,
+      requireContext().getVectorDrawableCompat(R.drawable.ic_bell),
+      null,
+      null
+    )
+    actionMonitor.retint()
 
     actionMention.setTooltip()
     actionMention.setCompoundDrawablesWithIntrinsicBounds(

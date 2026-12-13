@@ -126,6 +126,15 @@
             tools:drawableTop="@drawable/ic_info" />
 
           <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/action_monitor"
+            style="@style/Widget.Info.ActionButton"
+            android:contentDescription="@string/label_monitor_long"
+            android:text="@string/label_monitor"
+            android:visibility="gone"
+            tools:drawableTint="?colorTextSecondary"
+            tools:drawableTop="@drawable/ic_bell" />
+
+          <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/action_mention"
             style="@style/Widget.Info.ActionButton"
             android:contentDescription="@string/label_mention_long"

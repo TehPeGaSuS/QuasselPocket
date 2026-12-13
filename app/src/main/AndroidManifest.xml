@@ -105,6 +105,15 @@
       android:label="@string/label_info_channellist"
       android:windowSoftInputMode="adjustResize" />
     <activity
+      android:name="de.kuschku.quasseldroid.ui.info.historysearch.HistorySearchActivity"
+      android:exported="false"
+      android:label="@string/label_search_history"
+      android:windowSoftInputMode="adjustResize" />
+    <activity
+      android:name="de.kuschku.quasseldroid.ui.info.logexport.LogExportActivity"
+      android:exported="false"
+      android:label="@string/label_log_exports" />
+    <activity
       android:name="de.kuschku.quasseldroid.ui.info.certificate.CertificateInfoActivity"
       android:exported="false"
       android:label="@string/label_info_certificate"

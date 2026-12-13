@@ -50,6 +50,8 @@ interface ISession : Closeable {
   val certManagers: Map<IdentityId, CertManager>
   val coreInfo: CoreInfo
   val dccConfig: DccConfig
+  val syncedSettings: SyncedSettings
+  val logExportManager: LogExportManager
   val identities: Map<IdentityId, Identity>
   fun liveIdentities(): Observable<Map<IdentityId, Identity>>
   val ignoreListManager: IgnoreListManager
@@ -101,6 +103,8 @@ interface ISession : Closeable {
       override val certManagers: Map<IdentityId, CertManager> = emptyMap()
       override val coreInfo = CoreInfo(proxy)
       override val dccConfig = DccConfig(proxy)
+      override val syncedSettings = SyncedSettings(proxy)
+      override val logExportManager = LogExportManager(proxy)
       override val identities: Map<IdentityId, Identity> = emptyMap()
       override fun liveIdentities() = Observable.empty<Map<IdentityId, Identity>>()
       override val ignoreListManager = IgnoreListManager(this)

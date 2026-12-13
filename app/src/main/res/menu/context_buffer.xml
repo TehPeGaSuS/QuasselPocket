@@ -48,6 +48,10 @@
     android:title="@string/label_unhide"
     app:showAsAction="never" />
   <item
+    android:id="@+id/action_monitor_list"
+    android:title="@string/label_monitor_list"
+    app:showAsAction="never" />
+  <item
     android:id="@+id/action_mark_read"
     android:title="@string/label_mark_read"
     app:showAsAction="never" />

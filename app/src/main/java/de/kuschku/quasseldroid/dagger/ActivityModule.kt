@@ -84,6 +84,10 @@ import de.kuschku.quasseldroid.ui.info.channel.ChannelInfoActivity
 import de.kuschku.quasseldroid.ui.info.channel.ChannelInfoFragmentProvider
 import de.kuschku.quasseldroid.ui.info.channellist.ChannelListActivity
 import de.kuschku.quasseldroid.ui.info.channellist.ChannelListFragmentProvider
+import de.kuschku.quasseldroid.ui.info.historysearch.HistorySearchActivity
+import de.kuschku.quasseldroid.ui.info.historysearch.HistorySearchFragmentProvider
+import de.kuschku.quasseldroid.ui.info.logexport.LogExportActivity
+import de.kuschku.quasseldroid.ui.info.logexport.LogExportFragmentProvider
 import de.kuschku.quasseldroid.ui.info.core.CoreInfoActivity
 import de.kuschku.quasseldroid.ui.info.core.CoreInfoFragmentProvider
 import de.kuschku.quasseldroid.ui.info.user.UserInfoActivity
@@ -132,6 +136,14 @@ interface ActivityModule {
   @ActivityScope
   @ContributesAndroidInjector(modules = [ChannelListFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
   fun bindChannelListActivity(): ChannelListActivity
+
+  @ActivityScope
+  @ContributesAndroidInjector(modules = [HistorySearchFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
+  fun bindHistorySearchActivity(): HistorySearchActivity
+
+  @ActivityScope
+  @ContributesAndroidInjector(modules = [LogExportFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])
+  fun bindLogExportActivity(): LogExportActivity
 
   @ActivityScope
   @ContributesAndroidInjector(modules = [CertificateInfoFragmentProvider::class, SettingsModule::class, DatabaseModule::class, ActivityBaseModule::class])

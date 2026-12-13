@@ -94,6 +94,8 @@ class Session(
     private set
   override val coreInfo = CoreInfo(this)
   override val dccConfig = DccConfig(this)
+  override val syncedSettings = SyncedSettings(this)
+  override val logExportManager = LogExportManager(this)
 
   override var identities = emptyMap<IdentityId, Identity>()
     private set
@@ -268,6 +270,10 @@ class Session(
         synchronize(highlightRuleManager, true)
       synchronize(ircListHelper, true)
       synchronize(networkConfig, true)
+      if (features.negotiated.hasFeature(ExtendedFeature.SyncedSettings))
+        synchronize(syncedSettings, true)
+      if (features.negotiated.hasFeature(ExtendedFeature.LogExport))
+        synchronize(logExportManager, true)
 
       synchronize(backlogManager)
     }
@@ -327,6 +333,8 @@ class Session(
     bufferViewManager.deinit()
     coreInfo.deinit()
     dccConfig.deinit()
+    syncedSettings.deinit()
+    logExportManager.deinit()
     ignoreListManager.deinit()
     highlightRuleManager.deinit()
     ircListHelper.deinit()

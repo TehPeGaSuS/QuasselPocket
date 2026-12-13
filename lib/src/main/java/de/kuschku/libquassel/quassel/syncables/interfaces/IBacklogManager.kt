@@ -24,6 +24,7 @@ import de.justjanne.libquassel.annotations.SyncedCall
 import de.justjanne.libquassel.annotations.SyncedObject
 import de.kuschku.libquassel.protocol.BufferId
 import de.kuschku.libquassel.protocol.MsgId
+import de.kuschku.libquassel.protocol.NetworkId
 import de.kuschku.libquassel.protocol.QuasselType
 import de.kuschku.libquassel.protocol.QVariantList
 import de.kuschku.libquassel.protocol.QtType
@@ -47,6 +48,37 @@ interface IBacklogManager : ISyncableObject {
       qVariant(last, QuasselType.MsgId),
       qVariant(limit, QtType.Int),
       qVariant(additional, QtType.Int),
+    )
+  }
+
+  /** quassel-qt6 "HistorySearch": newest matches first, older than [before] */
+  @SyncedCall(target = ProtocolSide.CORE)
+  fun requestSearch(text: String?, bufferId: BufferId, networkId: NetworkId, before: MsgId, limit: Int) {
+    sync(
+      target = ProtocolSide.CORE,
+      "requestSearch",
+      qVariant(text, QtType.QString),
+      qVariant(bufferId, QuasselType.BufferId),
+      qVariant(networkId, QuasselType.NetworkId),
+      qVariant(before, QuasselType.MsgId),
+      qVariant(limit, QtType.Int),
+    )
+  }
+
+  @SyncedCall(target = ProtocolSide.CLIENT)
+  fun receiveSearch(
+    text: String?, bufferId: BufferId, networkId: NetworkId, before: MsgId, limit: Int,
+    messages: QVariantList
+  ) {
+    sync(
+      target = ProtocolSide.CLIENT,
+      "receiveSearch",
+      qVariant(text, QtType.QString),
+      qVariant(bufferId, QuasselType.BufferId),
+      qVariant(networkId, QuasselType.NetworkId),
+      qVariant(before, QuasselType.MsgId),
+      qVariant(limit, QtType.Int),
+      qVariant(messages, QtType.QVariantList),
     )
   }
 

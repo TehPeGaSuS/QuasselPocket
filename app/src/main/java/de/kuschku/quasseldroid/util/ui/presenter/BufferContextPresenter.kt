@@ -54,7 +54,8 @@ object BufferContextPresenter {
           R.id.action_archive,
           R.id.action_mute,
           R.id.action_unmute,
-          R.id.action_mark_read
+          R.id.action_mark_read,
+          R.id.action_monitor_list
         )
 
         val muteActions = when (buffer.muted) {
@@ -82,7 +83,8 @@ object BufferContextPresenter {
                 R.id.action_configure, R.id.action_connect
               )
               INetwork.ConnectionState.Initialized -> setOf(
-                R.id.action_channellist, R.id.action_configure, R.id.action_disconnect
+                R.id.action_channellist, R.id.action_monitor_list, R.id.action_configure,
+                R.id.action_disconnect
               )
               else -> setOf(
                 R.id.action_configure, R.id.action_connect, R.id.action_disconnect
@@ -224,6 +226,14 @@ object BufferContextPresenter {
       } else {
         false
       }
+    }
+    R.id.action_monitor_list -> {
+      if (info != null) {
+        // The core prints the watch list in the network's status buffer
+        session?.rpcHandler?.sendInput(info, "/monitor")
+      }
+      actionMode.finish()
+      true
     }
     R.id.action_mark_read -> {
       if (info != null) {

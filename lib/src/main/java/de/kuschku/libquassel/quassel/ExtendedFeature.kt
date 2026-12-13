@@ -62,7 +62,13 @@ enum class ExtendedFeature {
   /** quassel-qt6: muted buffers, stored in the core and synced to all clients */
   BufferMute,
   /** quassel-qt6: IRCv3 typing notifications relayed between clients and IRC */
-  Typing;
+  Typing,
+  /** quassel-qt6: per-user settings stored in the core (e.g. per-chat filters) */
+  SyncedSettings,
+  /** quassel-qt6: log exports built by the core, downloaded by clients */
+  LogExport,
+  /** quassel-qt6: search the whole stored history on the core */
+  HistorySearch;
 
   companion object {
     private val map = values().associateBy(ExtendedFeature::name)

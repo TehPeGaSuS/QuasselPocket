@@ -84,6 +84,28 @@ class BacklogManager(
     }
   }
 
+  data class SearchResult(
+    val text: String,
+    val bufferId: BufferId,
+    val networkId: NetworkId,
+    val before: MsgId,
+    val limit: Int,
+    val messages: List<Message>
+  )
+
+  private val searchResults = io.reactivex.subjects.PublishSubject.create<SearchResult>()
+  fun liveSearchResults(): io.reactivex.Observable<SearchResult> = searchResults
+
+  override fun receiveSearch(
+    text: String?, bufferId: BufferId, networkId: NetworkId, before: MsgId, limit: Int,
+    messages: QVariantList
+  ) {
+    searchResults.onNext(SearchResult(
+      text.orEmpty(), bufferId, networkId, before, limit,
+      messages.mapNotNull<QVariant_, Message>(QVariant_::value)
+    ))
+  }
+
   override fun receiveBacklogAll(first: MsgId, last: MsgId, limit: Int, additional: Int,
                                  messages: QVariantList) {
     val list = messages.mapNotNull<QVariant_, Message>(QVariant_::value)

@@ -78,6 +78,7 @@ import de.kuschku.quasseldroid.persistence.dao.*
 import de.kuschku.quasseldroid.persistence.db.AccountDatabase
 import de.kuschku.quasseldroid.persistence.db.QuasselDatabase
 import de.kuschku.quasseldroid.persistence.models.Filtered
+import de.kuschku.quasseldroid.util.SyncedFilters
 import de.kuschku.quasseldroid.persistence.models.SslHostnameWhitelistEntry
 import de.kuschku.quasseldroid.persistence.models.SslValidityWhitelistEntry
 import de.kuschku.quasseldroid.persistence.util.AccountId
@@ -1112,6 +1113,12 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     menu?.findItem(R.id.action_filter_messages)?.isVisible =
       (bufferData?.info?.type?.hasFlag(Buffer_Type.ChannelBuffer) ?: false ||
         bufferData?.info?.type?.hasFlag(Buffer_Type.QueryBuffer) ?: false)
+    // quassel-qt6 cores only
+    val features = modelHelper.connectedSession.value?.orNull()?.features?.negotiated
+    menu?.findItem(R.id.action_search_history)?.isVisible =
+      features?.hasFeature(de.kuschku.libquassel.quassel.ExtendedFeature.HistorySearch) == true
+    menu?.findItem(R.id.action_log_exports)?.isVisible =
+      features?.hasFeature(de.kuschku.libquassel.quassel.ExtendedFeature.LogExport) == true
     menu?.retint(binding.layoutMain.layoutToolbar.toolbar.context)
     menu?.findItem(R.id.action_nicklist)?.icon = NickCountDrawable(
       bufferData?.userCount ?: 0,
@@ -1135,6 +1142,20 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       true
     }
 
+    R.id.action_search_history -> {
+      val session = modelHelper.connectedSession.value?.orNull()
+      chatViewModel.bufferId { buffer ->
+        val info = session?.bufferSyncer?.bufferInfo(buffer)
+        de.kuschku.quasseldroid.ui.info.historysearch.HistorySearchActivity.launch(
+          this, buffer, info?.networkId ?: de.kuschku.libquassel.protocol.NetworkId(-1)
+        )
+      }
+      true
+    }
+    R.id.action_log_exports -> {
+      de.kuschku.quasseldroid.ui.info.logexport.LogExportActivity.launch(this)
+      true
+    }
     R.id.action_filter_messages -> {
       runInBackground {
         chatViewModel.bufferId { buffer ->
@@ -1168,6 +1189,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
               runInBackground {
                 database.filtered().clear(accountId, buffer)
               }
+              SyncedFilters.push(modelHelper.connectedSession.value?.orNull(), buffer, null)
             }
             .neutralText(R.string.label_set_default)
             .onNeutral { dialog, _ ->
@@ -1180,6 +1202,9 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
 
                 accountDatabase.accounts().setFiltered(accountId, newlyFiltered.value.toInt())
                 database.filtered().setFiltered(accountId, buffer, newlyFiltered.value.toInt())
+                val session = modelHelper.connectedSession.value?.orNull()
+                SyncedFilters.push(session, null, newlyFiltered.value.toInt())
+                SyncedFilters.push(session, buffer, null)
               }
             }
             .onPositive { dialog, _ ->
@@ -1192,6 +1217,9 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
 
                 database.filtered().replace(
                   Filtered.of(accountId, buffer, newlyFiltered.value.toInt())
+                )
+                SyncedFilters.push(
+                  modelHelper.connectedSession.value?.orNull(), buffer, newlyFiltered.value.toInt()
                 )
               }
             }

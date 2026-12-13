@@ -35,6 +35,8 @@ import de.kuschku.libquassel.quassel.BufferInfo
 import de.kuschku.libquassel.quassel.syncables.AliasManager
 import de.kuschku.libquassel.quassel.syncables.BacklogManager
 import de.kuschku.libquassel.quassel.syncables.BufferSyncer
+import de.kuschku.libquassel.quassel.syncables.LogExportManager
+import de.kuschku.libquassel.quassel.syncables.SyncedSettings
 import de.kuschku.libquassel.quassel.syncables.BufferViewConfig
 import de.kuschku.libquassel.quassel.syncables.BufferViewManager
 import de.kuschku.libquassel.quassel.syncables.CertManager
@@ -195,6 +197,8 @@ class TestSession : ProtocolHandler({ throw it }), ISession {
   override val certManagers = mutableMapOf<IdentityId, CertManager>()
   override val coreInfo = CoreInfo(this)
   override val dccConfig = DccConfig(this)
+  override val syncedSettings = SyncedSettings(this)
+  override val logExportManager = LogExportManager(this)
 
   override val identities = mutableMapOf<IdentityId, Identity>()
   private val live_identities = BehaviorSubject.createDefault(Unit)

@@ -527,7 +527,15 @@ class QuasselService : DaggerLifecycleService(),
     return QuasselBinder(asyncBackend)
   }
 
+  private var syncedFilters: io.reactivex.disposables.Disposable? = null
+
   private fun initCallback(session: Session) {
+    // Per-chat filters stored in quassel-qt6 cores
+    syncedFilters?.dispose()
+    syncedFilters = de.kuschku.quasseldroid.util.SyncedFilters.follow(
+      session, database, accountDatabase, accountId
+    )
+
     if (session.bufferViewManager.bufferViewConfigs().isEmpty()) {
       session.bufferViewManager.requestCreateBufferView(
         Defaults.bufferViewConfigInitial(translatedLocale).apply {
