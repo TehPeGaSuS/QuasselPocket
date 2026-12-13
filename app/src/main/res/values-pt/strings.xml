@@ -29,6 +29,13 @@
   <string name="label_accept">Aceitar</string>
   <string name="label_acknowledgements">Agradecimentos</string>
   <string name="label_archive">Arquivar</string>
+  <string name="label_mark_read">Marcar como lida</string>
+  <string name="label_mark_all_read">Marcar todas como lidas</string>
+  <string name="typing_one">%1$s está a escrever…</string>
+  <string name="typing_two">%1$s e %2$s estão a escrever…</string>
+  <string name="typing_many">Várias pessoas estão a escrever…</string>
+  <string name="preference_send_typing_title">Enviar notificações de escrita</string>
+  <string name="preference_send_typing_summary">Mostrar aos outros quando está a escrever (requer um core quassel-qt6 e um servidor IRC com suporte para notificações de escrita)</string>
   <string name="label_mute">Silenciar</string>
   <string name="label_unmute">Deixar de silenciar</string>
   <string name="label_archive_chat">Arquivar Chat</string>
@@ -76,7 +83,6 @@
   <string name="label_join_long">Entrar no Canal</string>
   <string name="label_libraries">Bibliotecas</string>
   <string name="label_license">Licença</string>
-  <string name="label_mark_read">Marcar como lida</string>
   <string name="label_match_all">Corresponde a todas as mensagens</string>
   <string name="label_mention">Mencionar</string>
   <string name="label_mention_long">Copia o nome de utilizador para a caixa de digitação</string>

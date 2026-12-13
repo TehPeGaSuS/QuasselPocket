@@ -159,7 +159,10 @@ open class ChatViewModelHelper @Inject constructor(
                       user.hostMask(),
                       user.isAway(),
                       user.network().isMyNick(user.nick()),
-                      network.support("CASEMAPPING")
+                      network.support("CASEMAPPING"),
+                      bot = network.support("BOT").orEmpty().take(1).let { botMode ->
+                        botMode.isNotEmpty() && user.userModes().contains(botMode)
+                      }
                     )
                   }
                 }.toList()

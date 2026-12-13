@@ -53,7 +53,8 @@ object BufferContextPresenter {
           R.id.action_unhide,
           R.id.action_archive,
           R.id.action_mute,
-          R.id.action_unmute
+          R.id.action_unmute,
+          R.id.action_mark_read
         )
 
         val muteActions = when (buffer.muted) {
@@ -101,9 +102,10 @@ object BufferContextPresenter {
           else -> visibilityActions
         }
 
-        val unavailableActions = allActions - (availableActions + muteActions)
+        val markReadActions = setOf(R.id.action_mark_read)
+        val unavailableActions = allActions - (availableActions + muteActions + markReadActions)
 
-        for (action in availableActions + muteActions) {
+        for (action in availableActions + muteActions + markReadActions) {
           menu.findItem(action)?.isVisible = true
         }
         for (action in unavailableActions) {
@@ -222,6 +224,13 @@ object BufferContextPresenter {
       } else {
         false
       }
+    }
+    R.id.action_mark_read -> {
+      if (info != null) {
+        bufferSyncer?.requestMarkBufferAsRead(info.bufferId)
+      }
+      actionMode.finish()
+      true
     }
     R.id.action_mute, R.id.action_unmute -> {
       if (info != null) {

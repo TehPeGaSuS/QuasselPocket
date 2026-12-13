@@ -306,6 +306,16 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
           }
           true
         }
+        R.id.action_mark_all_read  -> {
+          val bufferSyncer = modelHelper.connectedSession.value?.orNull()?.bufferSyncer
+          val config = modelHelper.bufferViewConfig.value?.orNull()
+          if (bufferSyncer != null && config != null) {
+            for (buffer in config.buffers()) {
+              bufferSyncer.requestMarkBufferAsRead(buffer)
+            }
+          }
+          true
+        }
         R.id.action_search         -> {
           item.isChecked = !item.isChecked
           modelHelper.chat.bufferSearchTemporarilyVisible.onNext(item.isChecked)

@@ -33,6 +33,12 @@
   <string name="label_accept">Accept</string>
   <string name="label_acknowledgements">Acknowledgements</string>
   <string name="label_archive">Archive</string>
+  <string name="label_mark_all_read">Mark all as read</string>
+  <string name="typing_one">%1$s is typing…</string>
+  <string name="typing_two">%1$s and %2$s are typing…</string>
+  <string name="typing_many">Several people are typing…</string>
+  <string name="preference_send_typing_title">Send typing notifications</string>
+  <string name="preference_send_typing_summary">Let others see when you\'re typing (needs a quassel-qt6 core and an IRC server with typing support)</string>
   <string name="label_mute">Mute</string>
   <string name="label_unmute">Unmute</string>
   <string name="label_archive_chat">Archive Chat</string>

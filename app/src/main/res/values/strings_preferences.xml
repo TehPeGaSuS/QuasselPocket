@@ -56,6 +56,7 @@
   <string name="preference_show_lag_summary">Displays the lag between client and core in the action bar</string>
 
   <string name="preference_keep_screen_on_key" translatable="false">keep_screen_on</string>
+  <string name="preference_send_typing_key" translatable="false">send_typing</string>
   <string name="preference_keep_screen_on_title">Keep Screen Active</string>
   <string name="preference_keep_screen_on_summary">Prevents the device from going to sleep while the app is in foreground</string>
 

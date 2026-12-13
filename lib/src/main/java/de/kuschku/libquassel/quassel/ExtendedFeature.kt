@@ -60,7 +60,9 @@ enum class ExtendedFeature {
   /** CoreInfo dynamically updated using signals */
   SyncedCoreInfo,
   /** quassel-qt6: muted buffers, stored in the core and synced to all clients */
-  BufferMute;
+  BufferMute,
+  /** quassel-qt6: IRCv3 typing notifications relayed between clients and IRC */
+  Typing;
 
   companion object {
     private val map = values().associateBy(ExtendedFeature::name)

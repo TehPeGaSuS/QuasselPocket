@@ -30,6 +30,7 @@ import de.kuschku.libquassel.quassel.syncables.interfaces.IRpcHandler
 import de.kuschku.libquassel.session.BacklogStorage
 import de.kuschku.libquassel.session.ISession
 import de.kuschku.libquassel.session.NotificationManager
+import de.kuschku.libquassel.session.TypingTracker
 import de.kuschku.libquassel.util.helper.deserializeString
 import de.kuschku.libquassel.util.rxjava.ReusableUnicastSubject
 import java.nio.ByteBuffer
@@ -41,6 +42,7 @@ class RpcHandler(
 ) : SyncableObject(session.proxy, "RpcHandler"), IRpcHandler {
   override fun deinit() {
     super.deinit()
+    typingTracker.clear()
     session = ISession.NULL
   }
 
@@ -60,6 +62,14 @@ class RpcHandler(
 
   override fun networkCreated(networkId: NetworkId) = session.addNetwork(networkId)
   override fun networkRemoved(networkId: NetworkId) = session.removeNetwork(networkId)
+
+  /** Typing notifications (quassel-qt6 "Typing" feature) */
+  val typingTracker = TypingTracker()
+
+  override fun typingNotification(networkId: NetworkId, target: String?, nick: String?, state: String?) {
+    if (target != null && nick != null && state != null)
+      typingTracker.notification(networkId, target, nick, state)
+  }
 
   private val passwordChangedSubject = ReusableUnicastSubject.create<Boolean>()
   val passwordChanged = passwordChangedSubject.publish().refCount()
@@ -82,5 +92,8 @@ class RpcHandler(
     session.bufferSyncer.bufferInfoUpdated(message.bufferInfo)
     backlogStorage?.storeMessages(session, message)
     notificationManager?.processMessages(session, true, message)
+    message.bufferInfo.bufferName?.let { target ->
+      typingTracker.messageFrom(message.bufferInfo.networkId, target, message.sender.substringBefore('!'))
+    }
   }
 }

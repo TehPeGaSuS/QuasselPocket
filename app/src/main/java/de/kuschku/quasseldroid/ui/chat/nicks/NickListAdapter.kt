@@ -95,7 +95,9 @@ class NickListAdapter(
       override fun bind(data: IrcUserItem, messageSettings: MessageSettings) {
         user = data
 
-        binding.nick.text = SpanFormatter.format("%s%s", data.modes, data.displayNick ?: data.nick)
+        binding.nick.text = withBotLabel(
+          SpanFormatter.format("%s%s", data.modes, data.displayNick ?: data.nick), data.bot
+        )
         binding.realname.text = data.realname
 
         binding.avatar.visibleIf(messageSettings.showAvatars)
@@ -122,7 +124,9 @@ class NickListAdapter(
       override fun bind(data: IrcUserItem, messageSettings: MessageSettings) {
         user = data
 
-        binding.nick.text = SpanFormatter.format("%s%s", data.modes, data.displayNick ?: data.nick)
+        binding.nick.text = withBotLabel(
+          SpanFormatter.format("%s%s", data.modes, data.displayNick ?: data.nick), data.bot
+        )
         binding.realname.text = data.realname
 
         binding.avatar.visibleIf(messageSettings.showAvatars)
@@ -136,5 +140,17 @@ class NickListAdapter(
   companion object {
     const val VIEWTYPE_ACTIVE = 0
     const val VIEWTYPE_AWAY = 1
+
+    /** Appends a small "BOT" label, like other IRC clients do for users with the bot mode */
+    fun withBotLabel(nick: CharSequence, bot: Boolean): CharSequence {
+      if (!bot) return nick
+      val label = android.text.SpannableString(" BOT ")
+      val flags = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+      label.setSpan(android.text.style.RelativeSizeSpan(0.7f), 0, label.length, flags)
+      label.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, label.length, flags)
+      label.setSpan(android.text.style.TypefaceSpan("monospace"), 0, label.length, flags)
+      label.setSpan(android.text.style.BackgroundColorSpan(0x40808080), 0, label.length, flags)
+      return android.text.SpannableStringBuilder(nick).append("  ").append(label)
+    }
   }
 }

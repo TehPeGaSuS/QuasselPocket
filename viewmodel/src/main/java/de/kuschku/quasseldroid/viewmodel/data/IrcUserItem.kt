@@ -35,5 +35,7 @@ data class IrcUserItem(
   val avatarUrls: List<Avatar> = emptyList(),
   val initial: String? = "",
   val fallbackDrawable: Drawable? = null,
-  val displayNick: CharSequence? = null
+  val displayNick: CharSequence? = null,
+  /** The user has the network's bot mode (ISUPPORT BOT=), shown as a BOT label */
+  val bot: Boolean = false
 )

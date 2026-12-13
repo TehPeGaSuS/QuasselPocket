@@ -22,6 +22,9 @@
     android:id="@+id/action_archived_chats"
     android:title="@string/label_archived_chats" />
   <item
+    android:id="@+id/action_mark_all_read"
+    android:title="@string/label_mark_all_read" />
+  <item
     android:id="@+id/action_search"
     android:checkable="true"
     android:title="@string/label_search_buffer" />

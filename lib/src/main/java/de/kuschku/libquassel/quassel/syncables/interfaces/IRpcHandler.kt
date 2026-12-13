@@ -100,6 +100,18 @@ interface IRpcHandler : ISyncableObject {
     )
   }
 
+  @SyncedCall(name = "2typingNotification(NetworkId,QString,QString,QString)", target = ProtocolSide.CLIENT)
+  fun typingNotification(networkId: NetworkId, target: String?, nick: String?, state: String?) {
+    rpc(
+      target = ProtocolSide.CLIENT,
+      "2typingNotification(NetworkId,QString,QString,QString)",
+      qVariant(networkId, QuasselType.NetworkId),
+      qVariant(target, QtType.QString),
+      qVariant(nick, QtType.QString),
+      qVariant(state, QtType.QString),
+    )
+  }
+
   @SyncedCall(name = "2networkRemoved(NetworkId)", target = ProtocolSide.CLIENT)
   fun networkRemoved(networkId: NetworkId) {
     rpc(

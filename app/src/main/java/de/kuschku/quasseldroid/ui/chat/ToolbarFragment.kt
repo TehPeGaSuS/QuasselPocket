@@ -31,6 +31,8 @@ import de.kuschku.libquassel.protocol.Buffer_Type
 import de.kuschku.libquassel.quassel.BufferInfo
 import de.kuschku.libquassel.util.flag.hasFlag
 import de.kuschku.libquassel.util.helper.combineLatest
+import io.reactivex.Observable
+import de.kuschku.libquassel.util.helper.safeSwitchMap
 import de.kuschku.libquassel.util.helper.value
 import de.kuschku.quasseldroid.R
 import de.kuschku.quasseldroid.settings.AppearanceSettings
@@ -85,11 +87,21 @@ class ToolbarFragment : ServiceBoundFragment() {
         toolbarTitle.setText(R.string.app_name)
     }
 
+  /** Topic / lag line; replaced by the typing line while someone types */
+  private var normalSubtitle: CharSequence? = null
+  private var typingLine: CharSequence? = null
+
+  private fun showSubtitle() {
+    val value = typingLine ?: normalSubtitle
+    toolbarSubtitle.text = value ?: ""
+    toolbarSubtitle.visibleIf(value?.isNotEmpty() == true)
+  }
+
   var subtitle: CharSequence?
     get() = toolbarTitle.text
     set(value) {
-      toolbarSubtitle.text = value ?: ""
-      toolbarSubtitle.visibleIf(value?.isNotEmpty() == true)
+      normalSubtitle = value
+      showSubtitle()
     }
 
   override fun onAttach(context: Context) {
@@ -178,6 +190,26 @@ class ToolbarFragment : ServiceBoundFragment() {
           }
         }
       }
+
+    // Typing notifications relayed by quassel-qt6 cores
+    combineLatest(modelHelper.connectedSession, modelHelper.bufferDataThrottled).safeSwitchMap {
+      val session = it.first.orNull()
+      val info = it.second?.info
+      val target = info?.bufferName
+      if (session == null || info == null || target.isNullOrEmpty() ||
+        info.type.hasFlag(Buffer_Type.StatusBuffer)
+      ) Observable.just(emptyList())
+      else session.rpcHandler.typingTracker.liveTyping(info.networkId, target)
+    }.toLiveData().observe(viewLifecycleOwner) { entries ->
+      val nicks = entries.orEmpty().map { it.nick }
+      typingLine = when (nicks.size) {
+        0 -> null
+        1 -> getString(R.string.typing_one, nicks[0])
+        2 -> getString(R.string.typing_two, nicks[0], nicks[1])
+        else -> getString(R.string.typing_many)
+      }
+      showSubtitle()
+    }
 
     actionArea.setOnClickListener {
       val bufferData = modelHelper.bufferData.value

@@ -19,6 +19,7 @@
 
 package de.kuschku.quasseldroid.ui.chat.input
 
+import de.kuschku.libquassel.util.flag.hasFlag
 import android.content.Context
 import android.os.Bundle
 import android.text.SpannableString
@@ -154,6 +155,8 @@ class ChatlineFragment : ServiceBoundFragment() {
     activity?.onBackPressedDispatcher?.addCallback(this, historyBottomSheetCallback)
   }
 
+  private var sendTyping: (de.kuschku.libquassel.quassel.BufferInfo, String) -> Unit = { _, _ -> }
+
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
     val view = inflater.inflate(R.layout.chat_chatline, container, false)
@@ -224,6 +227,65 @@ class ChatlineFragment : ServiceBoundFragment() {
       messageHistory.scrollToPosition(0)
     }
 
+    // Typing notifications (quassel-qt6 "Typing" feature), same rules as the desktop client
+    var typingState = "done"
+    var typingBuffer: de.kuschku.libquassel.quassel.BufferInfo? = null
+    var lastActiveSent = 0L
+    val typingIdle = Runnable {
+      val buffer = typingBuffer
+      if (typingState == "active" && buffer != null) sendTyping(buffer, "paused")
+    }
+
+    fun sendTypingTo(
+      session: de.kuschku.libquassel.session.ISession,
+      buffer: de.kuschku.libquassel.quassel.BufferInfo,
+      state: String
+    ) {
+      if (!session.features.negotiated.hasFeature(de.kuschku.libquassel.quassel.ExtendedFeature.Typing)) return
+      if (!buffer.type.hasFlag(de.kuschku.libquassel.protocol.Buffer_Type.ChannelBuffer) &&
+        !buffer.type.hasFlag(de.kuschku.libquassel.protocol.Buffer_Type.QueryBuffer)) return
+      session.rpcHandler.sendInput(buffer, "/TYPING $state")
+      typingState = state
+      typingBuffer = buffer
+      if (state == "active") lastActiveSent = System.currentTimeMillis()
+    }
+    fun sendTypingState(buffer: de.kuschku.libquassel.quassel.BufferInfo, state: String) {
+      var session: de.kuschku.libquassel.session.ISession? = null
+      modelHelper.connectedSession { session = it.orNull() }
+      val s = session ?: return
+      sendTypingTo(s, buffer, state)
+    }
+
+    sendTyping = ::sendTypingState
+
+    chatline.addTextChangedListener(object : android.text.TextWatcher {
+      override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+      override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+      override fun afterTextChanged(s: android.text.Editable?) {
+        val enabled = androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext())
+          .getBoolean(getString(R.string.preference_send_typing_key), true)
+        if (!enabled) return
+        var session: de.kuschku.libquassel.session.ISession? = null
+        modelHelper.connectedSession { session = it.orNull() }
+        var bufferId: de.kuschku.libquassel.protocol.BufferId? = null
+        modelHelper.chat.bufferId { bufferId = it }
+        val buffer = bufferId?.let { session?.bufferSyncer?.bufferInfo(it) }
+        val text = s?.toString().orEmpty()
+        val command = text.startsWith("/") && !text.startsWith("//") &&
+          !text.startsWith("/me ", ignoreCase = true)
+        chatline.removeCallbacks(typingIdle)
+        if (text.isBlank() || command || buffer == null) {
+          val last = typingBuffer
+          if (typingState != "done" && last != null) sendTypingState(last, "done")
+          return
+        }
+        val now = System.currentTimeMillis()
+        if (typingState != "active" || typingBuffer?.bufferId != buffer.bufferId || now - lastActiveSent >= 3000)
+          sendTypingState(buffer, "active")
+        chatline.postDelayed(typingIdle, 5000)
+      }
+    })
+
     fun send() {
       val safeText =
         if (messageSettings.replaceEmoji) emojiHandler.replaceShortcodes(chatline.safeText)
@@ -272,6 +334,9 @@ class ChatlineFragment : ServiceBoundFragment() {
         }
       }
       modelHelper.chat.recentMessagesIndexReset()
+      // The message itself ends the typing state on IRC
+      typingState = "done"
+      chatline.removeCallbacks(typingIdle)
       chatline.setText("")
     }
 
