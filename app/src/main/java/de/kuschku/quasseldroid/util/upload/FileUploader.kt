@@ -19,6 +19,7 @@ import org.json.JSONTokener
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.util.UUID
 
 /**
@@ -32,7 +33,9 @@ object FileUploader {
     val fileField: String,
     val extraFields: List<String> = emptyList(),
     val headers: List<String> = emptyList(),
-    val jsonPath: String = ""
+    val jsonPath: String = "",
+    /** How long the host keeps files, in seconds; 0 = no known limit */
+    val keepsFor: Long = 0
   ) {
     val host: String get() = runCatching { URL(url).host }.getOrDefault(url)
   }
@@ -42,8 +45,8 @@ object FileUploader {
   private val presets = listOf(
     Service("catbox", "https://catbox.moe/user/api.php", "fileToUpload", listOf("reqtype=fileupload")),
     Service("litterbox", "https://litterbox.catbox.moe/resources/internals/api.php", "fileToUpload",
-            listOf("reqtype=fileupload", "time=24h")),
-    Service("uguu", "https://uguu.se/upload", "files[]", jsonPath = "files.0.url"),
+            listOf("reqtype=fileupload", "time=24h"), keepsFor = 24 * 3600),
+    Service("uguu", "https://uguu.se/upload", "files[]", jsonPath = "files.0.url", keepsFor = 3 * 3600),
   )
 
   private fun lines(s: String?) = s.orEmpty().lines().map(String::trim).filter(String::isNotEmpty)
@@ -79,6 +82,59 @@ object FileUploader {
         if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else -1L
       }
     }.getOrNull() ?: -1L
+
+  /** Seconds a link may be reused: the setting, capped a bit below the host's own expiry */
+  private fun reuseFor(context: Context, service: Service): Long {
+    val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+    val setting = prefs.getString(context.getString(R.string.preference_upload_reuse_key), "86400")
+      ?.toLongOrNull() ?: 86400L
+    return if (service.keepsFor > 0) minOf(setting, service.keepsFor * 9 / 10) else setting
+  }
+
+  private fun cache(context: Context) = context.getSharedPreferences("upload_links", Context.MODE_PRIVATE)
+
+  /** SHA-256 of the file's content plus the host, so the same file on another host uploads again */
+  private fun fingerprint(context: Context, service: Service, uri: Uri, cancelled: () -> Boolean): String? =
+    runCatching {
+      val digest = MessageDigest.getInstance("SHA-256")
+      digest.update(service.url.toByteArray())
+      digest.update(0)
+      context.contentResolver.openInputStream(uri)?.use {
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+          if (cancelled()) throw Cancelled()
+          val read = it.read(buffer)
+          if (read < 0) break
+          digest.update(buffer, 0, read)
+        }
+      } ?: return null
+      digest.digest().joinToString("") { "%02x".format(it) }
+    }.getOrElse { if (it is Cancelled) throw it else null }
+
+  /** Upload, or hand back the link of the same file sent to the same host recently */
+  fun uploadOrReuse(context: Context, service: Service, uri: Uri,
+                    progress: (Int) -> Unit, cancelled: () -> Boolean): String {
+    val ttl = reuseFor(context, service)
+    if (ttl <= 0) return upload(context, service, uri, progress, cancelled)
+    val now = System.currentTimeMillis() / 1000
+    val store = cache(context)
+    // drop expired entries
+    store.edit().apply {
+      for ((key, value) in store.all) {
+        val at = (value as? String)?.substringBefore('|')?.toLongOrNull() ?: 0
+        if (now - at > 30L * 24 * 3600) remove(key)
+      }
+    }.apply()
+    val key = fingerprint(context, service, uri, cancelled)
+    if (key != null) {
+      val saved = store.getString(key, null)
+      val at = saved?.substringBefore('|')?.toLongOrNull()
+      if (saved != null && at != null && now - at < ttl) return saved.substringAfter('|')
+    }
+    val link = upload(context, service, uri, progress, cancelled)
+    if (key != null) store.edit().putString(key, "$now|$link").apply()
+    return link
+  }
 
   /**
    * Blocking upload; call off the main thread. Returns the link.

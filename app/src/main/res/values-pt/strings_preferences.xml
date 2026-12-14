@@ -208,4 +208,12 @@
   <string name="label_upload_cancel">Cancelar o envio</string>
   <string name="label_upload_not_configured">Escolha primeiro um serviço em Definições → Envio de ficheiros</string>
   <string name="label_upload">Enviar</string>
+  <string name="preference_upload_reuse_title">Reutilizar links de ficheiros já enviados</string>
+  <string-array name="preference_upload_reuse_entries">
+    <item>Desligado</item>
+    <item>Durante 1 hora</item>
+    <item>Durante 24 horas</item>
+    <item>Durante 7 dias</item>
+    <item>Durante 30 dias</item>
+  </string-array>
 </resources>

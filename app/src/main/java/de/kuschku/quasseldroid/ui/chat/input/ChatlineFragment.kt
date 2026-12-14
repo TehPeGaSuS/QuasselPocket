@@ -455,7 +455,7 @@ class ChatlineFragment : ServiceBoundFragment() {
     showProgress(0)
     Thread {
       val result = runCatching {
-        de.kuschku.quasseldroid.util.upload.FileUploader.upload(
+        de.kuschku.quasseldroid.util.upload.FileUploader.uploadOrReuse(
           appContext, service, uri,
           progress = { percent -> main.post { if (isAdded) showProgress(percent) } },
           cancelled = { uploadCancelled }

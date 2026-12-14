@@ -395,6 +395,22 @@
     <item>uguu</item>
     <item>custom</item>
   </string-array>
+  <string name="preference_upload_reuse_key" translatable="false">upload_reuse</string>
+  <string name="preference_upload_reuse_title">Reuse links of files already uploaded</string>
+  <string-array name="preference_upload_reuse_entries">
+    <item>Off</item>
+    <item>For 1 hour</item>
+    <item>For 24 hours</item>
+    <item>For 7 days</item>
+    <item>For 30 days</item>
+  </string-array>
+  <string-array name="preference_upload_reuse_entryvalues" translatable="false">
+    <item>0</item>
+    <item>3600</item>
+    <item>86400</item>
+    <item>604800</item>
+    <item>2592000</item>
+  </string-array>
   <string name="label_attach">Attach a file</string>
   <string name="label_upload_to">Upload %1$s to %2$s?</string>
   <string name="label_upload_files">%1$d files</string>
