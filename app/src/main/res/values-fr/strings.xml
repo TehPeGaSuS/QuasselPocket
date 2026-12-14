@@ -21,7 +21,7 @@
   <string name="app_name">QuasselPocket</string>
   <string name="app_description">Un client basé sur Android pour décentraliser le client Quassel IRC.</string>
 
-  <string name="app_description_long">Quassel est un client IRC distribué et décentralisé, écrit en C++ et en Qt. Quasseldroid est un client pour Quassel core en pure kotlin, vous permettant de vous connecter à votre Quassel core en utilisant votre téléphone Android™.</string>
+  <string name="app_description_long">Quassel est un client IRC distribué et décentralisé, écrit en C++ et en Qt. QuasselPocket est un client pour Quassel core en pure kotlin, vous permettant de vous connecter à votre Quassel core en utilisant votre téléphone Android™.</string>
   <string name="connection_service_title">Service de connexion</string>
 
   <string name="connection_service_description">Garder une connexion au core pour permettre les notifications et transmettre des messages.</string>

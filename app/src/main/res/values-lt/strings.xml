@@ -21,7 +21,7 @@
   <string name="app_name">QuasselPocket</string>
   <string name="app_description">Android klientas decentralizuotam Quassel IRC klientui.</string>
 
-  <string name="app_description_long">Quassel yra išskirstytas, decentralizuotas IRC klientas, parašytas C++ ir Qt kalbomis. Quasseldroid yra klientas Quassel branduoliui, leidžiantis jums prisijungti prie Quassel branduolio naudojantis jūsų Android™ įrenginiu.</string>
+  <string name="app_description_long">Quassel yra išskirstytas, decentralizuotas IRC klientas, parašytas C++ ir Qt kalbomis. QuasselPocket yra klientas Quassel branduoliui, leidžiantis jums prisijungti prie Quassel branduolio naudojantis jūsų Android™ įrenginiu.</string>
   <string name="connection_service_title">Ryšio tarnyba</string>
 
   <string name="connection_service_description">Palaiko ryšį su jūsų branduoliu, jog būtų galima siųsti žinutes ir gauti pranešimus.</string>
@@ -171,9 +171,9 @@
   <string name="label_feature_richmessages">Reikalinga norint matyti tikruosius vardus ar IRCv3/Gravatar Avatarus žinutėse</string>
   <string name="label_feature_backlogfiltertype">Reikalinga norint gauti senus pranešimus po prisijungimo</string>
 
-  <string name="label_feature_context_bufferactivitysync">Quasseldroid negali pažymėti neskaitytų pokalbių. Atnaujinkite branduolį į Quassel v0.13, jog tai ištaisytumėte.</string>
-  <string name="label_feature_context_coresidehighlights">Quasseldroid negali konfigūruoti žymėjimo. Atnaujinkite branduolį į Quassel v0.13, jog tai ištaisytumėte.</string>
-  <string name="label_feature_context_missing">Jūsų branduolyje trūksta funkcijų, reikalingų Quasseldroid veikimui užtikrinti.</string>
+  <string name="label_feature_context_bufferactivitysync">QuasselPocket negali pažymėti neskaitytų pokalbių. Atnaujinkite branduolį į Quassel v0.13, jog tai ištaisytumėte.</string>
+  <string name="label_feature_context_coresidehighlights">QuasselPocket negali konfigūruoti žymėjimo. Atnaujinkite branduolį į Quassel v0.13, jog tai ištaisytumėte.</string>
+  <string name="label_feature_context_missing">Jūsų branduolyje trūksta funkcijų, reikalingų QuasselPocket veikimui užtikrinti.</string>
   <string name="label_feature_context_missing_button">Plačiau</string>
 
   <string name="notification_channel_connection_title">Ryšys</string>
@@ -181,7 +181,7 @@
   <string name="notification_channel_old_highlight_title">Seni žymėjimai</string>
 
   <string name="label_missing_features">Trūkstamos funkcijos</string>
-  <string name="info_missing_features" tools:ignore="StringFormatCount">Jūsų branduolyje trūksta funkcijų, kurių reikia norint užtikrinti, jog Quasseldroid veiktų sklandžiai. &lt;a href="https://quassel-irc.org&gt;Atnaujinkite&lt;/a&gt; savo Quassel branduolį į %1$s ar naujesnį.</string>
+  <string name="info_missing_features" tools:ignore="StringFormatCount">Jūsų branduolyje trūksta funkcijų, kurių reikia norint užtikrinti, jog QuasselPocket veiktų sklandžiai. &lt;a href="https://quassel-irc.org&gt;Atnaujinkite&lt;/a&gt; savo Quassel branduolį į %1$s ar naujesnį.</string>
 
   <string name="buffer_delete_confirmation">Ar tikrai norite visam laikui ištrinti šį pokalbį?</string>
   <string name="buffer_archive_confirmation">Ar norite archyvuoti šį pokalbį?</string>

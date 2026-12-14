@@ -25,7 +25,7 @@
   <string name="app_name">QuasselPocket</string>
   <string name="app_description">An Android-based client for the decentralized Quassel IRC client.</string>
 
-  <string name="app_description_long">Quassel is a distributed, decentralized IRC client, written using C++ and Qt. Quasseldroid is a pure-kotlin client for the Quassel core, allowing you to connect to your Quassel core using your Android™ phone.</string>
+  <string name="app_description_long">Quassel is a distributed, decentralized IRC client, written using C++ and Qt. QuasselPocket is a pure-kotlin client for the Quassel core, allowing you to connect to your Quassel core using your Android™ phone.</string>
   <string name="connection_service_title">Connection Service</string>
 
   <string name="connection_service_description">Keeps a connection to your core to allow for notifications, and to transmit messages.</string>
@@ -218,9 +218,9 @@
   <string name="label_feature_richmessages">Required for seeing real names or IRCv3 or Gravatar avatars in messages</string>
   <string name="label_feature_backlogfiltertype">Required for receiving past notifications after connecting</string>
 
-  <string name="label_feature_context_bufferactivitysync">Quasseldroid cannot highlight unread chats. Upgrade your core to Quassel v0.13 to resolve this.</string>
-  <string name="label_feature_context_coresidehighlights">Quasseldroid cannot configure highlights. Upgrade your core to Quassel v0.13 to resolve this.</string>
-  <string name="label_feature_context_missing">Your core is missing features that are required for Quasseldroid to work correctly.</string>
+  <string name="label_feature_context_bufferactivitysync">QuasselPocket cannot highlight unread chats. Upgrade your core to Quassel v0.13 to resolve this.</string>
+  <string name="label_feature_context_coresidehighlights">QuasselPocket cannot configure highlights. Upgrade your core to Quassel v0.13 to resolve this.</string>
+  <string name="label_feature_context_missing">Your core is missing features that are required for QuasselPocket to work correctly.</string>
   <string name="label_feature_context_missing_button">Details</string>
 
   <string name="notification_channel_connection_title">Connection</string>
@@ -240,7 +240,7 @@
   ]]></string>
 
   <string name="label_missing_features">Missing Features</string>
-  <string name="info_missing_features" tools:ignore="StringFormatCount">Your core is missing features that are required for Quasseldroid to work correctly. You should &lt;a href="https://quassel-irc.org&gt;upgrade&lt;/a&gt; your Quassel core to %1$s or newer.</string>
+  <string name="info_missing_features" tools:ignore="StringFormatCount">Your core is missing features that are required for QuasselPocket to work correctly. You should &lt;a href="https://quassel-irc.org&gt;upgrade&lt;/a&gt; your Quassel core to %1$s or newer.</string>
 
   <string name="buffer_delete_confirmation">Do you want to delete this chat permanently?</string>
   <string name="buffer_archive_confirmation">Do you want to archive this chat?</string>

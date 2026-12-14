@@ -208,7 +208,23 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
 
 
   fun processIntent(intent: Intent) {
+    val sharedFiles: List<android.net.Uri> = when (intent.action) {
+      Intent.ACTION_SEND -> listOfNotNull(
+        androidx.core.content.IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, android.net.Uri::class.java)
+      )
+      Intent.ACTION_SEND_MULTIPLE -> androidx.core.content.IntentCompat
+        .getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, android.net.Uri::class.java).orEmpty()
+      else -> emptyList()
+    }
     when {
+      sharedFiles.isNotEmpty() -> {
+        // Upload into the current chat's input line once the views are up
+        binding.root.post {
+          chatlineFragment?.uploadShared(sharedFiles)
+          binding.drawerLayout.closeDrawers()
+        }
+      }
+
       intent.type == "text/plain" -> {
         val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
         if (text != null) {

@@ -348,6 +348,45 @@
 
   <PreferenceCategory android:layout="@layout/widget_preference_divider" />
 
+  <PreferenceCategory android:title="@string/preference_upload_title">
+    <ListPreference
+      android:defaultValue=""
+      android:entries="@array/preference_upload_service_entries"
+      android:entryValues="@array/preference_upload_service_entryvalues"
+      android:key="@string/preference_upload_service_key"
+      android:title="@string/preference_upload_service_title" />
+    <EditTextPreference
+      android:key="@string/preference_upload_url_key"
+      android:title="@string/preference_upload_url_title"
+      android:dialogMessage="@string/preference_upload_url_hint"
+      app:useSimpleSummaryProvider="true" />
+    <EditTextPreference
+      android:defaultValue="file"
+      android:key="@string/preference_upload_field_key"
+      android:title="@string/preference_upload_field_title"
+      app:useSimpleSummaryProvider="true" />
+    <EditTextPreference
+      android:key="@string/preference_upload_extra_fields_key"
+      android:title="@string/preference_upload_extra_fields_title"
+      android:dialogMessage="@string/preference_upload_extra_fields_hint" />
+    <EditTextPreference
+      android:key="@string/preference_upload_headers_key"
+      android:title="@string/preference_upload_headers_title"
+      android:dialogMessage="@string/preference_upload_headers_hint" />
+    <EditTextPreference
+      android:key="@string/preference_upload_json_path_key"
+      android:title="@string/preference_upload_json_path_title"
+      android:dialogMessage="@string/preference_upload_json_path_hint"
+      app:useSimpleSummaryProvider="true" />
+    <SwitchPreference
+      android:defaultValue="true"
+      android:key="@string/preference_upload_ask_key"
+      android:summary="@string/preference_upload_ask_summary"
+      android:title="@string/preference_upload_ask_title" />
+  </PreferenceCategory>
+
+  <PreferenceCategory android:layout="@layout/widget_preference_divider" />
+
   <PreferenceCategory android:title="@string/preference_connection_title">
     <SwitchPreference
       android:defaultValue="true"

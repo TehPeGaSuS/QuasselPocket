@@ -21,7 +21,7 @@
   <string name="app_name">QuasselPocket</string>
   <string name="app_description">Android baziran klijent za decentralizovani Quassel IRC klijent.</string>
 
-  <string name="app_description_long">Quassel je distribuirani, decentralizovani IRC klijent, napisan koristeći C++ i Qt. Quasseldroid je klijent za Quassel jezgro napisan u Kotlinu, koji vam omogućava povezivanje na Quassel jezgro koristeći svoj Android™ telefon.</string>
+  <string name="app_description_long">Quassel je distribuirani, decentralizovani IRC klijent, napisan koristeći C++ i Qt. QuasselPocket je klijent za Quassel jezgro napisan u Kotlinu, koji vam omogućava povezivanje na Quassel jezgro koristeći svoj Android™ telefon.</string>
   <string name="connection_service_title">Usluga Povezivanja</string>
 
   <string name="connection_service_description">Održava vezu sa vašim jezgrom što omogućava dobijanje obaveštenja i slanje poruka.</string>
@@ -130,7 +130,7 @@
   <string name="label_feature_richmessages">Potrebno za vidljivost pravih imena ili IRCv3 ili Gravatar avatara u porukama</string>
   <string name="label_feature_backlogfiltertype">Potrebno za primanje prošlih obaveštenja posle povezivanja</string>
 
-  <string name="label_feature_context_missing">Vašem jezgru nedostaju funkcije potrebne za pravilno funkcionisanje Quasseldroid-a.</string>
+  <string name="label_feature_context_missing">Vašem jezgru nedostaju funkcije potrebne za pravilno funkcionisanje QuasselPocket-a.</string>
   <string name="label_feature_context_missing_button">Detalji</string>
 
   <string name="notification_channel_connection_title">Veza</string>
@@ -138,7 +138,7 @@
   <string name="notification_channel_old_highlight_title">Stara Isticanja</string>
 
   <string name="label_missing_features">Funkcije koje nedostaju</string>
-  <string name="info_missing_features" tools:ignore="StringFormatCount">Vašem jezgru nedostaju funkcije potrebne za ispravan rad Quasseldroida. Trebalo bi da &lt;a href=\"https://quassel-irc.org&gt;ažurirate&lt;/a&gt; svoje Quassel jezgro na %1$s ili noviju verziju.</string>
+  <string name="info_missing_features" tools:ignore="StringFormatCount">Vašem jezgru nedostaju funkcije potrebne za ispravan rad QuasselPocketa. Trebalo bi da &lt;a href=\"https://quassel-irc.org&gt;ažurirate&lt;/a&gt; svoje Quassel jezgro na %1$s ili noviju verziju.</string>
 
   <string name="delete_confirmation">Da li ste sigurni da želite ovo trajno obrisati? Ovaj postupak se kasnije ne može poništiti.</string>
   <string name="cancel_confirmation">Imate nesačuvane promene. Da li ih želite odbaciti?</string>

@@ -72,6 +72,7 @@ class ClientSettingsFragment : DaggerPreferenceFragmentCompat(),
     } else {
       findPreference<Preference>(getString(R.string.preference_notification_configure_key))?.isVisible = false
     }
+    updateUploadFields()
     findPreference<Preference>(getString(R.string.preference_clear_cache_key))?.setOnPreferenceClickListener {
       activity?.let {
         handler.post {
@@ -93,8 +94,20 @@ class ClientSettingsFragment : DaggerPreferenceFragmentCompat(),
     super.onStop()
   }
 
+  /** The Custom file host's fields only matter when Custom is chosen */
+  private fun updateUploadFields() {
+    val custom = preferenceManager.sharedPreferences
+      ?.getString(getString(R.string.preference_upload_service_key), "") == "custom"
+    listOf(
+      R.string.preference_upload_url_key, R.string.preference_upload_field_key,
+      R.string.preference_upload_extra_fields_key, R.string.preference_upload_headers_key,
+      R.string.preference_upload_json_path_key
+    ).forEach { findPreference<Preference>(getString(it))?.isVisible = custom }
+  }
+
   override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
     updateSummary(findPreference(key!!) as? ListPreference)
+    if (key == getString(R.string.preference_upload_service_key)) updateUploadFields()
     val appearanceSettings = Settings.appearance(requireContext())
     if (this.appearanceSettings.theme != appearanceSettings.theme ||
         this.appearanceSettings.language != appearanceSettings.language) {

@@ -173,9 +173,39 @@
   <string name="preference_show_notification_title">Mostrar notificação</string>
 
 
-  <string name="preference_show_notification_summary">Mantém o Quasseldroid sempre conectado, mostrando uma notificação persistente</string>
+  <string name="preference_show_notification_summary">Mantém o QuasselPocket sempre conectado, mostrando uma notificação persistente</string>
 
   <string name="preference_ignore_network_changes_title">Ignorar alterações na rede</string>
-  <string name="preference_ignore_network_changes_summary">Previna Quasseldroid de reconectar-se automaticamente se a rede mudar</string>
+  <string name="preference_ignore_network_changes_summary">Previna QuasselPocket de reconectar-se automaticamente se a rede mudar</string>
 
-  </resources>
+    <string name="preference_upload_title">Envio de ficheiros</string>
+  <string name="preference_upload_service_title">Serviço de alojamento</string>
+  <string name="preference_upload_url_title">URL de envio (Personalizado)</string>
+  <string name="preference_upload_url_hint">Qualquer serviço que aceite curl -F file=@imagem.png https://servico/\n\nPara alojar o seu: github.com/Rouji/single_php_filehost funciona com os valores predefinidos.</string>
+  <string name="preference_upload_field_title">Nome do campo do ficheiro (Personalizado)</string>
+  <string name="preference_upload_extra_fields_title">Campos extra (Personalizado)</string>
+  <string name="preference_upload_extra_fields_hint">Um por linha, p. ex. expires=24h</string>
+  <string name="preference_upload_headers_title">Cabeçalhos extra (Personalizado)</string>
+  <string name="preference_upload_headers_hint">Um por linha, p. ex. Authorization: Bearer abc123</string>
+  <string name="preference_upload_json_path_title">Link na resposta JSON (Personalizado)</string>
+  <string name="preference_upload_json_path_hint">Vazio se a resposta for só o link; p. ex. files.0.url para JSON</string>
+  <string name="preference_upload_ask_title">Perguntar antes de enviar ficheiros partilhados</string>
+  <string name="preference_upload_ask_summary">Confirmar antes de enviar um ficheiro partilhado por outra aplicação</string>
+  <string-array name="preference_upload_service_entries">
+    <item>Desligado (sem envios)</item>
+    <item>catbox.moe</item>
+    <item>Litterbox (apagado após 24 horas)</item>
+    <item>Uguu (apagado após 3 horas)</item>
+    <item>Personalizado</item>
+  </string-array>
+  <string name="label_attach">Anexar um ficheiro</string>
+  <string name="label_upload_to">Enviar %1$s para %2$s?</string>
+  <string name="label_upload_files">%1$d ficheiros</string>
+  <string name="label_uploading">A enviar %1$s… %2$d%%</string>
+  <string name="label_uploading_unknown">A enviar %1$s…</string>
+  <string name="label_upload_failed">O envio falhou</string>
+  <string name="label_upload_failed_message">O envio de %1$s falhou:\n%2$s</string>
+  <string name="label_upload_cancel">Cancelar o envio</string>
+  <string name="label_upload_not_configured">Escolha primeiro um serviço em Definições → Envio de ficheiros</string>
+  <string name="label_upload">Enviar</string>
+</resources>

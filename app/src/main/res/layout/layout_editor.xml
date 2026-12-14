@@ -25,6 +25,53 @@
   android:layout_height="match_parent"
   android:orientation="vertical">
 
+  <!-- File upload progress, shown while a file is being sent to the file host -->
+  <LinearLayout
+    android:id="@+id/upload_status"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <LinearLayout
+      android:layout_width="0dip"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:orientation="vertical">
+
+      <TextView
+        android:id="@+id/upload_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="middle"
+        android:singleLine="true"
+        android:textColor="?colorTextSecondary"
+        android:textSize="13sp"
+        tools:text="Uploading picture.png… 42%" />
+
+      <ProgressBar
+        android:id="@+id/upload_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatImageButton
+      android:id="@+id/upload_cancel"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
+      android:background="?attr/selectableItemBackgroundBorderless"
+      android:contentDescription="@string/label_upload_cancel"
+      android:padding="12dp"
+      android:scaleType="fitXY"
+      app:srcCompat="@drawable/ic_close"
+      app:tint="?attr/colorTextSecondary" />
+  </LinearLayout>
+
   <androidx.coordinatorlayout.widget.CoordinatorLayout
     android:layout_width="match_parent"
     android:layout_height="0dip"
@@ -49,6 +96,20 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_tab"
+        app:tint="?attr/colorTextSecondary" />
+
+      <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/attach"
+        style="?attr/buttonStyleSmall"
+        android:layout_width="?attr/actionBarSize"
+        android:layout_height="?attr/actionBarSize"
+        android:layout_gravity="top"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/label_attach"
+        android:padding="12dp"
+        android:scaleType="fitXY"
+        android:visibility="gone"
+        app:srcCompat="@drawable/ic_attach"
         app:tint="?attr/colorTextSecondary" />
 
       <de.kuschku.quasseldroid.util.ui.FixedNestingScrollView

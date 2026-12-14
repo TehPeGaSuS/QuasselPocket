@@ -350,6 +350,15 @@ class ChatlineFragment : ServiceBoundFragment() {
     send.setOnClickListener { send() }
     send.setTooltip()
 
+    // File upload: button, progress row, cancel
+    attach = view.findViewById(R.id.attach)
+    uploadStatus = view.findViewById(R.id.upload_status)
+    uploadText = view.findViewById(R.id.upload_text)
+    uploadProgress = view.findViewById(R.id.upload_progress)
+    attach.setTooltip()
+    attach.setOnClickListener { pickFiles.launch("*/*") }
+    view.findViewById<View>(R.id.upload_cancel).setOnClickListener { uploadCancelled = true }
+
     tabComplete.setTooltip()
     tabComplete.visibleIf(autoCompleteSettings.button)
     tabComplete.setOnClickListener {
@@ -369,6 +378,118 @@ class ChatlineFragment : ServiceBoundFragment() {
     }
 
     return view
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // File upload
+
+  private lateinit var attach: AppCompatImageButton
+  private lateinit var uploadStatus: View
+  private lateinit var uploadText: android.widget.TextView
+  private lateinit var uploadProgress: android.widget.ProgressBar
+
+  private val uploadQueue = ArrayDeque<android.net.Uri>()
+  private var uploading = false
+  @Volatile private var uploadCancelled = false
+
+  private val pickFiles = registerForActivityResult(
+    androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
+  ) { uris -> if (uris.isNotEmpty()) upload(uris) }
+
+  override fun onResume() {
+    super.onResume()
+    // The host may have been chosen in the settings meanwhile
+    attach.visibleIf(de.kuschku.quasseldroid.util.upload.FileUploader.configured(requireContext()) != null)
+  }
+
+  /** Files shared from another app: confirm first if the settings say so */
+  fun uploadShared(uris: List<android.net.Uri>) {
+    val context = context ?: return
+    val service = de.kuschku.quasseldroid.util.upload.FileUploader.configured(context)
+    if (service == null) {
+      android.widget.Toast.makeText(context, R.string.label_upload_not_configured, android.widget.Toast.LENGTH_LONG).show()
+      return
+    }
+    if (!de.kuschku.quasseldroid.util.upload.FileUploader.askBeforeShared(context)) {
+      upload(uris)
+      return
+    }
+    val what = if (uris.size == 1) de.kuschku.quasseldroid.util.upload.FileUploader.displayName(context, uris.first())
+    else getString(R.string.label_upload_files, uris.size)
+    com.afollestad.materialdialogs.MaterialDialog.Builder(context)
+      .content(getString(R.string.label_upload_to, what, service.host))
+      .positiveText(R.string.label_upload)
+      .negativeText(R.string.label_cancel)
+      .onPositive { _, _ -> upload(uris) }
+      .build()
+      .show()
+  }
+
+  private fun upload(uris: List<android.net.Uri>) {
+    uploadQueue.addAll(uris)
+    if (!uploading) uploadNext()
+  }
+
+  private fun uploadNext() {
+    val context = context ?: return
+    val uri = uploadQueue.removeFirstOrNull()
+    val service = de.kuschku.quasseldroid.util.upload.FileUploader.configured(context)
+    if (uri == null || service == null) {
+      uploading = false
+      uploadStatus.visibility = View.GONE
+      uploadQueue.clear()
+      return
+    }
+    uploading = true
+    uploadCancelled = false
+    val name = de.kuschku.quasseldroid.util.upload.FileUploader.displayName(context, uri)
+    val appContext = context.applicationContext
+    val main = android.os.Handler(android.os.Looper.getMainLooper())
+    fun showProgress(percent: Int) {
+      uploadStatus.visibility = View.VISIBLE
+      uploadProgress.isIndeterminate = percent < 0
+      if (percent >= 0) uploadProgress.progress = percent
+      uploadText.text = if (percent < 0) getString(R.string.label_uploading_unknown, name)
+      else getString(R.string.label_uploading, name, percent)
+    }
+    showProgress(0)
+    Thread {
+      val result = runCatching {
+        de.kuschku.quasseldroid.util.upload.FileUploader.upload(
+          appContext, service, uri,
+          progress = { percent -> main.post { if (isAdded) showProgress(percent) } },
+          cancelled = { uploadCancelled }
+        )
+      }
+      main.post {
+        if (!isAdded) return@post
+        result.onSuccess { link -> insertLink(link) }
+        result.onFailure { error ->
+          if (error is de.kuschku.quasseldroid.util.upload.FileUploader.Cancelled) {
+            uploadQueue.clear()
+          } else {
+            com.afollestad.materialdialogs.MaterialDialog.Builder(requireContext())
+              .title(R.string.label_upload_failed)
+              .content(getString(R.string.label_upload_failed_message, name,
+                                 error.message ?: error.javaClass.simpleName))
+              .positiveText(android.R.string.ok)
+              .build()
+              .show()
+          }
+        }
+        uploadNext()
+      }
+    }.start()
+  }
+
+  /** Put the link at the cursor, with spaces around it as needed */
+  private fun insertLink(link: String) {
+    val text = chatline.safeText
+    val start = chatline.selectionStart.takeIf { it >= 0 } ?: text.length
+    val end = chatline.selectionEnd.takeIf { it >= 0 } ?: start
+    val before = if (start > 0 && !text[start - 1].isWhitespace()) " " else ""
+    val after = if (end < text.length && !text[end].isWhitespace()) " " else " "
+    chatline.text?.replace(start, end, before + link + after)
   }
 
   fun replaceText(text: CharSequence) {

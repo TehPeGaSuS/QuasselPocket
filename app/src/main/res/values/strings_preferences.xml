@@ -253,11 +253,11 @@
   <string name="preference_show_notification_title">Show notification</string>
 
 
-  <string name="preference_show_notification_summary">Keeps Quasseldroid always connected by showing a persistent notification</string>
+  <string name="preference_show_notification_summary">Keeps QuasselPocket always connected by showing a persistent notification</string>
 
   <string name="preference_ignore_network_changes_key" translatable="false">ignore_network_changes</string>
   <string name="preference_ignore_network_changes_title">Ignore network changes</string>
-  <string name="preference_ignore_network_changes_summary">Stops Quasseldroid from reconnecting automatically if the network changes</string>
+  <string name="preference_ignore_network_changes_summary">Stops QuasselPocket from reconnecting automatically if the network changes</string>
 
   <string name="preference_notification_id_key" translatable="false">notification_id</string>
   <string-array name="preference_theme_entries" translatable="false">
@@ -361,4 +361,48 @@
     <item>HIGHEST</item>
     <item>NONE</item>
   </string-array>
+  <string name="preference_upload_title">File upload</string>
+  <string name="preference_upload_service_key" translatable="false">upload_service</string>
+  <string name="preference_upload_service_title">File host</string>
+  <string name="preference_upload_url_key" translatable="false">upload_url</string>
+  <string name="preference_upload_url_title">Upload URL (Custom)</string>
+  <string name="preference_upload_url_hint">Any host that accepts curl -F file=@picture.png https://host/\n\nTo host your own: github.com/Rouji/single_php_filehost works with the defaults.</string>
+  <string name="preference_upload_field_key" translatable="false">upload_field</string>
+  <string name="preference_upload_field_title">File field name (Custom)</string>
+  <string name="preference_upload_extra_fields_key" translatable="false">upload_extra_fields</string>
+  <string name="preference_upload_extra_fields_title">Extra form fields (Custom)</string>
+  <string name="preference_upload_extra_fields_hint">One per line, e.g. expires=24h</string>
+  <string name="preference_upload_headers_key" translatable="false">upload_headers</string>
+  <string name="preference_upload_headers_title">Extra headers (Custom)</string>
+  <string name="preference_upload_headers_hint">One per line, e.g. Authorization: Bearer abc123</string>
+  <string name="preference_upload_json_path_key" translatable="false">upload_json_path</string>
+  <string name="preference_upload_json_path_title">Link in JSON reply (Custom)</string>
+  <string name="preference_upload_json_path_hint">Empty if the reply is just the link; e.g. files.0.url for JSON</string>
+  <string name="preference_upload_ask_key" translatable="false">upload_ask</string>
+  <string name="preference_upload_ask_title">Ask before uploading shared files</string>
+  <string name="preference_upload_ask_summary">Confirm before a file shared from another app is uploaded</string>
+  <string-array name="preference_upload_service_entries">
+    <item>Off (no uploads)</item>
+    <item>catbox.moe</item>
+    <item>Litterbox (deleted after 24 hours)</item>
+    <item>Uguu (deleted after 3 hours)</item>
+    <item>Custom</item>
+  </string-array>
+  <string-array name="preference_upload_service_entryvalues" translatable="false">
+    <item></item>
+    <item>catbox</item>
+    <item>litterbox</item>
+    <item>uguu</item>
+    <item>custom</item>
+  </string-array>
+  <string name="label_attach">Attach a file</string>
+  <string name="label_upload_to">Upload %1$s to %2$s?</string>
+  <string name="label_upload_files">%1$d files</string>
+  <string name="label_uploading">Uploading %1$s… %2$d%%</string>
+  <string name="label_uploading_unknown">Uploading %1$s…</string>
+  <string name="label_upload_failed">Upload failed</string>
+  <string name="label_upload_failed_message">Upload of %1$s failed:\n%2$s</string>
+  <string name="label_upload_cancel">Cancel the upload</string>
+  <string name="label_upload_not_configured">Choose a file host in Settings → File upload first</string>
+  <string name="label_upload">Upload</string>
 </resources>
