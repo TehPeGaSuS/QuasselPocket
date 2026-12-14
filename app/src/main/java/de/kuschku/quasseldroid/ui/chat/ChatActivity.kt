@@ -387,10 +387,16 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       accountDatabase.accounts().listenDefaultFiltered(accountId, 0).toObservable()
     )
 
-    val maxBufferActivity = modelHelper.processBufferList(
-      modelHelper.bufferViewConfig,
-      filtered
-    ).map { (config, bufferList) ->
+    // Muted chats don't light up the drawer button
+    val mutedBuffers = modelHelper.bufferSyncer.switchMap {
+      it.orNull()?.liveMutedBuffers() ?: Observable.just(emptySet<de.kuschku.libquassel.protocol.BufferId>())
+    }
+    val maxBufferActivity = combineLatest(
+      modelHelper.processBufferList(modelHelper.bufferViewConfig, filtered),
+      mutedBuffers
+    ).map { (processed, muted) ->
+      val (config, allBuffers) = processed
+      val bufferList = allBuffers.filter { it.info.bufferId !in muted }
       val minimumActivity: Buffer_Activity = config?.minimumActivity()?.enabledValues()?.maxOrNull()
         ?: Buffer_Activity.NoActivity
 

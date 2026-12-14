@@ -76,7 +76,7 @@
 
     <item name="colorTintActivity">#7aa2f7</item>
     <item name="colorTintMessage">#a9b1d6</item>
-    <item name="colorTintHighlight">#c0caf5</item>
+    <item name="colorTintHighlight">#f7768e</item>
     <item name="colorTintNotification">#f7768e</item>
 
     <item name="colorTintSecure">#9ece6a</item>
