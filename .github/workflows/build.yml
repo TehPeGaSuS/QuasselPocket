@@ -1,0 +1,80 @@
+name: Build APK
+
+# Manual only: Actions tab -> Build APK -> Run workflow, or `gh workflow run build.yml`.
+# Builds the release APK signed with the project's release key (repository secrets), so it
+# updates cleanly over local release builds and the other way round.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional tag (e.g. v1.9.0) to publish the APK as a GitHub Release'
+        required: false
+        default: ''
+
+permissions:
+  contents: write  # only used to create the release when release_tag is set
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the version name comes from `git describe`
+          fetch-tags: true
+
+      - name: Tag the build (only when a tag was given)
+        if: inputs.release_tag != ''
+        run: |
+          if ! git rev-parse -q --verify "refs/tags/${{ inputs.release_tag }}" >/dev/null; then
+            git tag "${{ inputs.release_tag }}"
+          fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore release keystore
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_B64" ]; then
+            echo "::error::RELEASE_KEYSTORE_B64 secret is missing"; exit 1
+          fi
+          echo "$RELEASE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          # Read by the project's signing convention (gradle/convention SigningConvention.kt)
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$RELEASE_STORE_PASSWORD"
+            echo "keyAlias=$RELEASE_KEY_ALIAS"
+            echo "keyPassword=$RELEASE_KEY_PASSWORD"
+          } > signing.properties
+
+      - name: Build signed release APK
+        run: chmod +x gradlew && ./gradlew :app:assembleRelease
+
+      - name: Find the APK
+        run: |
+          apk=$(ls app/build/outputs/apk/release/*-release.apk | head -1)
+          echo "APK_FILE=$apk" >> "$GITHUB_ENV"
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" signing.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuasselPocket-release-apk
+          path: ${{ env.APK_FILE }}
+
+      - name: Publish release (only when a tag was given)
+        if: inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          files: ${{ env.APK_FILE }}
