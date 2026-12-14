@@ -32,14 +32,14 @@
       android:id="@+id/collapsingToolbar"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      app:collapsedTitleTextAppearance="@style/TextAppearance.AppCompat.Widget.ActionBar.Title.Inverse"
+      app:collapsedTitleTextAppearance="@style/TextAppearance.Setup.HeaderTitle.Collapsed"
       app:contentScrim="?colorPrimary"
       app:expandedTitleGravity="top"
       app:expandedTitleMarginBottom="0dp"
       app:expandedTitleMarginEnd="48dp"
       app:expandedTitleMarginStart="32dp"
       app:expandedTitleMarginTop="24dp"
-      app:expandedTitleTextAppearance="@style/TextAppearance.AppCompat.Title.Inverse"
+      app:expandedTitleTextAppearance="@style/TextAppearance.Setup.HeaderTitle"
       app:layout_scrollFlags="scroll|exitUntilCollapsed">
 
       <LinearLayout
@@ -63,7 +63,7 @@
           android:layout_marginTop="8dp"
           android:layout_marginEnd="48dp"
           android:layout_marginBottom="24dp"
-          android:textColor="?android:attr/textColorSecondaryInverse"
+          android:textColor="@color/setup_header_text_secondary"
           android:textSize="16sp"
           tools:text="First, please choose which server your core is hosted on." />
       </LinearLayout>

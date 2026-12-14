@@ -47,7 +47,7 @@
       android:layout_height="wrap_content"
       android:layout_gravity="end"
       android:gravity="end"
-      android:textColor="?android:attr/textColorPrimaryInverse"
+      android:textColor="@color/setup_header_text"
       android:textSize="28sp"
       tools:text="Connection" />
 
@@ -58,7 +58,7 @@
       android:layout_height="wrap_content"
       android:layout_gravity="end"
       android:gravity="end"
-      android:textColor="?android:attr/textColorSecondaryInverse"
+      android:textColor="@color/setup_header_text_secondary"
       android:textSize="16sp"
       tools:text="First, please choose which server your core is hosted on." />
 

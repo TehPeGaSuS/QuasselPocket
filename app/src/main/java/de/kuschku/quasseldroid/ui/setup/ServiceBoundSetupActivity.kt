@@ -159,7 +159,9 @@ abstract class ServiceBoundSetupActivity :
   private var descriptionNext: String? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    setTheme(R.style.Theme_SetupTheme)
+    // Follow the theme chosen in the app, with the setup screens' window tweaks on top
+    setTheme(de.kuschku.quasseldroid.settings.Settings.appearance(this).theme.style)
+    theme.applyStyle(R.style.Overlay_Setup, true)
     super.onCreate(savedInstanceState)
     viewModel.backendWrapper.onNext(this.backend)
     packageManager.getActivityInfo(componentName, PackageManager.GET_META_DATA).labelRes

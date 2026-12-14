@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The setup header sits on colorPrimary with the dark app bar overlay in every theme -->
+  <color name="setup_header_text">#ffffffff</color>
+  <color name="setup_header_text_secondary">#b3ffffff</color>
+</resources>

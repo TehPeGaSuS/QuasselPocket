@@ -66,6 +66,28 @@
     <item name="android:statusBarColor">#0000</item>
   </style>
 
+  <!-- Applied on top of the user's chat theme on the setup / account screens -->
+  <style name="Overlay.Setup" parent="">
+    <item name="windowActionBar">false</item>
+    <item name="windowNoTitle">true</item>
+    <item name="android:textColor">?colorTextPrimary</item>
+    <item name="android:textColorPrimary">?colorTextPrimary</item>
+    <item name="android:textColorSecondary">?colorTextSecondary</item>
+    <item name="colorControlNormal">?colorTextPrimary</item>
+    <item name="android:windowBackground">?colorBackground</item>
+    <!-- Cursor and focused underline in the theme's accent, visible on any background -->
+    <item name="colorControlActivated">?colorAccent</item>
+    <item name="android:textCursorDrawable">@null</item>
+  </style>
+
+  <style name="TextAppearance.Setup.HeaderTitle" parent="TextAppearance.AppCompat.Title">
+    <item name="android:textColor">@color/setup_header_text</item>
+  </style>
+
+  <style name="TextAppearance.Setup.HeaderTitle.Collapsed" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+    <item name="android:textColor">@color/setup_header_text</item>
+  </style>
+
   <style name="Theme.SetupTheme" parent="Theme.AppTheme.Light">
     <item name="windowActionBar">false</item>
     <item name="windowNoTitle">true</item>
