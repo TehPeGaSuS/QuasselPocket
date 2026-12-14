@@ -261,4 +261,5 @@
     <item>Highlights only</item>
     <item>None</item>
   </string-array>
+  <string name="label_highlights_clear">Clear all</string>
 </resources>

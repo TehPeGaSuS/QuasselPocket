@@ -240,4 +240,5 @@
     <item>Só menções</item>
     <item>Nenhuma</item>
   </string-array>
+  <string name="label_highlights_clear">Limpar tudo</string>
 </resources>

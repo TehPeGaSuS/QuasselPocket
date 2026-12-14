@@ -137,12 +137,46 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
     )
   }
 
+  /**
+   * Highlights stay listed until cleared: "Clear all" stores the newest listed message id
+   * (synced through a quassel-qt6 core, else on this device) and only newer ones are asked for.
+   */
+  private fun clearedUpTo(): Long {
+    val session = modelHelper.connectedSession.value?.orNull()
+    if (de.kuschku.quasseldroid.util.SyncedFilters.supported(session)) {
+      val v = session!!.syncedSettings.value(CLEARED_KEY)?.data
+      return (v as? String)?.toLongOrNull() ?: (v as? Number)?.toLong() ?: -1L
+    }
+    return requireContext().getSharedPreferences("highlights", android.content.Context.MODE_PRIVATE)
+      .getLong(CLEARED_KEY, -1L)
+  }
+
+  private fun clearAll() {
+    val newest = results.maxOfOrNull { it.messageId.id.toLong() } ?: return
+    val session = modelHelper.connectedSession.value?.orNull()
+    if (de.kuschku.quasseldroid.util.SyncedFilters.supported(session)) {
+      session!!.syncedSettings.requestSet(
+        CLEARED_KEY,
+        de.kuschku.libquassel.protocol.QVariant.of(newest.toString(), de.kuschku.libquassel.protocol.QtType.QString)
+      )
+    }
+    requireContext().getSharedPreferences("highlights", android.content.Context.MODE_PRIVATE)
+      .edit().putLong(CLEARED_KEY, newest).apply()
+    results.clear()
+    hasMore = false
+    adapter.notifyDataSetChanged()
+    errorDisplay.setText(getString(R.string.label_highlights_none))
+    errorDisplay.setMode(WarningBarView.MODE_ICON)
+  }
+
   /** All chats' messages with the Highlight flag, older than [before]; works on any core with backlog filters */
   private fun requestHighlights(before: MsgId) {
     val session = modelHelper.connectedSession.value?.orNull() ?: return
     waitingFor = before
     progress.show()
+    val cleared = clearedUpTo()
     session.backlogManager.requestBacklogAllFiltered(
+      first = if (cleared >= 0) MsgId(cleared + 1) else MsgId(-1),
       last = before, limit = PAGE,
       flags = FLAG_HIGHLIGHT
     ) { messages ->
@@ -181,12 +215,13 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
   }
 
   private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-    // Highlights mode has no scope switch row
-    private val offset get() = if (highlights) 0 else 1
+    // Row 0: scope switch (search) or "Clear all" (highlights, only when there are some)
+    private val offset get() = if (!highlights || results.isNotEmpty()) 1 else 0
 
     override fun getItemCount() = results.size + offset + if (results.isNotEmpty()) 1 else 0
 
     override fun getItemViewType(position: Int) = when {
+      highlights && offset == 1 && position == 0 -> 3    // clear all
       !highlights && position == 0 -> 0                  // scope switch
       position == results.size + offset -> 2             // load older
       else -> 1
@@ -196,7 +231,7 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
       val inflater = LayoutInflater.from(parent.context)
       val view = when (viewType) {
         0 -> inflater.inflate(android.R.layout.simple_list_item_multiple_choice, parent, false)
-        2 -> inflater.inflate(android.R.layout.simple_list_item_1, parent, false)
+        2, 3 -> inflater.inflate(android.R.layout.simple_list_item_1, parent, false)
         else -> inflater.inflate(android.R.layout.simple_list_item_2, parent, false)
       }
       return object : RecyclerView.ViewHolder(view) {}
@@ -205,6 +240,11 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
       val view = holder.itemView
       when (getItemViewType(position)) {
+        3 -> {
+          view.findViewById<TextView>(android.R.id.text1).setText(R.string.label_highlights_clear)
+          view.isEnabled = true
+          view.setOnClickListener { clearAll() }
+        }
         0 -> {
           val check = view as android.widget.CheckedTextView
           check.setText(R.string.label_search_history_all_chats)
@@ -246,6 +286,7 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
 
   companion object {
     const val PAGE = 50
+    private const val CLEARED_KEY = "Highlights/ClearedUpTo"
     private const val FLAG_SELF = 0x01
     private const val FLAG_HIGHLIGHT = 0x02
     private const val FLAG_IGNORED = 0x20

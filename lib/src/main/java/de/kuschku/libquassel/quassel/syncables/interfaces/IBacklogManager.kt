@@ -133,7 +133,7 @@ interface IBacklogManager : ISyncableObject {
   ) {
     sync(
       target = ProtocolSide.CORE,
-      "requestBacklogAll",
+      "requestBacklogAllFiltered",
       qVariant(first, QuasselType.MsgId),
       qVariant(last, QuasselType.MsgId),
       qVariant(limit, QtType.Int),
