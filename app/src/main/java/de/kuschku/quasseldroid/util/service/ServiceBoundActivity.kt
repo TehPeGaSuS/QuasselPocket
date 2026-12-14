@@ -113,8 +113,14 @@ abstract class ServiceBoundActivity :
     updateRecentsHeader()
   }
 
+  // Redirection is read when the chat screen is built: rebuild it when the switches changed
+  private var redirectionSettings: de.kuschku.quasseldroid.settings.RedirectionSettings? = null
+
   override fun onStart() {
-    if (Settings.appearance(this) != appearanceSettings ||
+    val redirection = Settings.redirection(this)
+    val redirectionChanged = redirectionSettings != null && redirectionSettings != redirection
+    redirectionSettings = redirection
+    if (Settings.appearance(this) != appearanceSettings || redirectionChanged ||
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) != nightMode) {
       recreate()
     }
