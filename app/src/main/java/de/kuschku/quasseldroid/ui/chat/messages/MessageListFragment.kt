@@ -526,6 +526,13 @@ class MessageListFragment : ServiceBoundFragment() {
     })
     scrollDown.setOnClickListener { messageList.scrollToPosition(0) }
 
+    // Jump to a message (highlights, history search, marker line): fetch the history back to it
+    // if this device doesn't have it, then page through the list until it's there
+    modelHelper.chat.jumpTo.toLiveData().observe(viewLifecycleOwner) { target ->
+      if (target == null || target.id < 0) return@observe
+      modelHelper.chat.bufferId { bufferId -> startJump(bufferId, target) }
+    }
+
     val avatarSize = TypedValue.applyDimension(
       TypedValue.COMPLEX_UNIT_SP,
       messageSettings.textSize * 2.5f,
@@ -650,6 +657,78 @@ class MessageListFragment : ServiceBoundFragment() {
     super.onPause()
   }
 
+  private var jumpAttempts = 0
+
+  private fun startJump(bufferId: BufferId, target: MsgId) {
+    runInBackground {
+      val oldest = database.message().oldestStoredMsgId(bufferId.id)
+      val session = modelHelper.connectedSession.value?.orNull()
+      if ((oldest == null || oldest > target.id) && session != null) {
+        // Everything from the target up to what we have, plus some context before it
+        session.backlogManager.requestBacklog(
+          bufferId,
+          first = target,
+          last = if (oldest != null) MsgId(oldest) else MsgId(-1),
+          limit = JUMP_MAX_MESSAGES,
+          additional = backlogSettings.pageSize
+        ) { true }
+      }
+      activity?.runOnUiThread {
+        jumpAttempts = 0
+        findJumpTarget(target)
+      }
+    }
+  }
+
+  /** Looks for [target] in the list; items that aren't loaded yet are loaded by asking for them */
+  private fun findJumpTarget(target: MsgId) {
+    if (view == null || modelHelper.chat.jumpTo.value != target) return
+    val list = adapter.currentList
+    var found = -1
+    if (list != null) {
+      for (i in 0 until list.size) {
+        val item = list[i]  // a placeholder triggers loading around it
+        if (item == null) continue
+        val id = item.content.messageId
+        if (id == target) { found = i; break }
+        if (id < target) break  // newest first: we're past it
+      }
+    }
+    when {
+      found >= 0 -> {
+        modelHelper.chat.jumpTo.onNext(MsgId(-1))
+        linearLayoutManager.scrollToPositionWithOffset(found, messageList.height / 3)
+        messageList.post { flash(found) }
+      }
+      jumpAttempts++ < JUMP_TRIES ->
+        // still loading (placeholders, or the requested history hasn't arrived yet)
+        messageList.postDelayed({ findJumpTarget(target) }, 250)
+      else -> {
+        // Not shown here: filtered out, deleted by retention, or the history never came
+        modelHelper.chat.jumpTo.onNext(MsgId(-1))
+        android.widget.Toast.makeText(requireContext(), R.string.label_jump_not_found,
+                                      android.widget.Toast.LENGTH_SHORT).show()
+      }
+    }
+  }
+
+  /** Briefly tints the message so it's easy to spot */
+  private fun flash(position: Int) {
+    val holder = messageList.findViewHolderForAdapterPosition(position) ?: return
+    val v = holder.itemView
+    val color = requireContext().theme.styledAttributes(R.attr.colorTintHighlight) { getColor(0, 0) }
+    val tint = android.graphics.drawable.ColorDrawable(color).apply { alpha = 90 }
+    v.foreground = tint
+    android.animation.ObjectAnimator.ofInt(tint, "alpha", 90, 0).apply {
+      startDelay = 600
+      duration = 1200
+      addListener(object : android.animation.AnimatorListenerAdapter() {
+        override fun onAnimationEnd(animation: android.animation.Animator) { v.foreground = null }
+      })
+      start()
+    }
+  }
+
   private fun loadMore(initial: Boolean = false, lastMessageId: MsgId? = null) {
     // This can be called *after* we’re already detached from the activity
     activity?.runOnUiThread {
@@ -681,5 +760,7 @@ class MessageListFragment : ServiceBoundFragment() {
     private const val KEY_STATE_LIST = "KEY_STATE_LIST"
     private const val KEY_STATE_PAGING = "KEY_STATE_PAGING"
     private const val KEY_STATE_BUFFER = "KEY_STATE_BUFFER"
+    private const val JUMP_MAX_MESSAGES = 2000
+    private const val JUMP_TRIES = 40
   }
 }

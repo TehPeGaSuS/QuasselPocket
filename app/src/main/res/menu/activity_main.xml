@@ -30,6 +30,9 @@
     android:title="@string/label_nicklist"
     app:showAsAction="always" />
   <item
+    android:id="@+id/action_jump_marker"
+    android:title="@string/label_jump_marker" />
+  <item
     android:id="@+id/action_filter_messages"
     android:title="@string/label_filter_messages" />
   <item

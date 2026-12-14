@@ -35,6 +35,8 @@ open class ChatViewModel : QuasselViewModel() {
   val expandedMessages = BehaviorSubject.createDefault(emptySet<MsgId>())
   /** Chats where the filtered message types are shown for now (like WeeChat's Alt+-); not saved */
   val showFiltered = BehaviorSubject.createDefault(emptySet<BufferId>())
+  /** Message to scroll to once the chat shows it (MsgId(-1): none) */
+  val jumpTo = BehaviorSubject.createDefault(MsgId(-1))
   val bufferId = BehaviorSubject.createDefault(BufferId.MAX_VALUE)
   val bufferViewConfigId = BehaviorSubject.createDefault(-1)
   val recentlySentMessages = BehaviorSubject.createDefault(emptyList<CharSequence>())

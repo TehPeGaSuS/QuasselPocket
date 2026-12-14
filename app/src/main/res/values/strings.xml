@@ -262,4 +262,6 @@
     <item>None</item>
   </string-array>
   <string name="label_highlights_clear">Clear all</string>
+  <string name="label_jump_marker">Jump to marker line</string>
+  <string name="label_jump_not_found">Couldn\'t find that message in this chat</string>
 </resources>

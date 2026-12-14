@@ -277,7 +277,9 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
             ircFormatDeserializer.formatString(msg.content, true, linkClickListener)
           view.findViewById<TextView>(android.R.id.text2).text = "<$nick> $chat · $time"
           view.setOnClickListener {
-            view.context.startActivity(ChatActivity.intent(view.context, bufferId = msg.bufferInfo.bufferId))
+            view.context.startActivity(ChatActivity.intent(
+              view.context, bufferId = msg.bufferInfo.bufferId, messageId = msg.messageId
+            ))
           }
         }
       }

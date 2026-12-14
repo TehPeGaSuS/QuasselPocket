@@ -59,6 +59,10 @@ interface MessageDao {
   @Query("SELECT messageId FROM message WHERE bufferId = :bufferId ORDER BY messageId ASC LIMIT 1")
   fun _firstMsgId(bufferId: BufferId_Type): Flowable<MsgId_Type>
 
+  /** Oldest message of the chat stored on this device, if any (for jumping to older messages) */
+  @Query("SELECT MIN(messageId) FROM message WHERE bufferId = :bufferId")
+  fun oldestStoredMsgId(bufferId: BufferId_Type): Long?
+
   @Query("SELECT messageId FROM message WHERE (bufferId = :bufferId AND type & ~ :type > 0 AND ignored = 0) OR (networkId = :networkId AND type & 2 > 0 AND ignored = 0 AND currentBufferId = :bufferId AND currentBufferType != 2 AND flag & 8 = 0 AND :showUserNotices != 0) OR (networkId = :networkId AND type & 2 > 0 AND ignored = 0 AND currentBufferId = :bufferId AND currentBufferType != 2 AND flag & 8 != 0 AND :showServerNotices != 0) OR (bufferId = :serverBufferId AND type & 4096 > 0 AND ignored = 0 AND currentBufferId = :bufferId AND :showErrors != 0) ORDER BY messageId ASC LIMIT 1")
   fun _firstVisibleMsgId(networkId: NetworkId_Type, serverBufferId: BufferId_Type,
                          bufferId: BufferId_Type, type: Int,

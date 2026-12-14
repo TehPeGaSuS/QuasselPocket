@@ -243,6 +243,9 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
         } else {
           openBuffer(bufferId)
         }
+        if (intent.hasExtra(KEY_MESSAGE_ID)) {
+          chatViewModel.jumpTo.onNext(MsgId(intent.getLongExtra(KEY_MESSAGE_ID, -1L)))
+        }
       }
 
       intent.scheme == "irc" ||
@@ -1191,6 +1194,10 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       }
       true
     }
+    R.id.action_jump_marker -> {
+      modelHelper.markerLine.value?.orNull()?.let { chatViewModel.jumpTo.onNext(it) }
+      true
+    }
     R.id.action_show_filtered -> {
       bufferData?.info?.bufferId?.let { buffer ->
         val shown = chatViewModel.showFiltered.value.orEmpty()
@@ -1464,6 +1471,7 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     // Intent keys
     private const val KEY_BUFFER_ID = "buffer_id"
     private const val KEY_ACCOUNT_ID = "account_id"
+    private const val KEY_MESSAGE_ID = "message_id"
 
     // Instance state keys
     private const val KEY_OPEN_BUFFER = "open_buffer"
@@ -1476,9 +1484,11 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
       context: Context,
       bufferId: BufferId? = null,
       accountId: Long? = null,
+      messageId: MsgId? = null,
     ) = Intent(context, ChatActivity::class.java).apply {
       if (bufferId != null) {
         putExtra(KEY_BUFFER_ID, bufferId.id)
+        if (messageId != null) putExtra(KEY_MESSAGE_ID, messageId.id)
         if (accountId != null) {
           putExtra(KEY_ACCOUNT_ID, accountId)
         }

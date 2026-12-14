@@ -241,4 +241,6 @@
     <item>Nenhuma</item>
   </string-array>
   <string name="label_highlights_clear">Limpar tudo</string>
+  <string name="label_jump_marker">Ir para a linha de marcação</string>
+  <string name="label_jump_not_found">Não encontrei essa mensagem nesta conversa</string>
 </resources>
