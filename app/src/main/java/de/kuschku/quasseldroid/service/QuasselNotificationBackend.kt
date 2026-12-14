@@ -199,7 +199,9 @@ class QuasselNotificationBackend @Inject constructor(
   override fun processMessages(session: ISession, show: Boolean, vararg messages: Message) {
     val now = Instant.now()
     val results = messages.filter {
-      val level = it.bufferInfo.type.let {
+      // The chat's own level (synced through a quassel-qt6 core) wins over the defaults
+      val level = de.kuschku.quasseldroid.util.ChatNotifications.level(session, it.bufferInfo.bufferId)
+        ?: it.bufferInfo.type.let {
         when {
           it hasFlag Buffer_Type.QueryBuffer   -> notificationSettings.query
           it hasFlag Buffer_Type.ChannelBuffer -> notificationSettings.channel

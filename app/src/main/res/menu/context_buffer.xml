@@ -60,6 +60,10 @@
     android:title="@string/label_mute"
     app:showAsAction="never" />
   <item
+    android:id="@+id/action_notifications"
+    android:title="@string/label_chat_notifications"
+    app:showAsAction="never" />
+  <item
     android:id="@+id/action_unmute"
     android:title="@string/label_unmute"
     app:showAsAction="never" />

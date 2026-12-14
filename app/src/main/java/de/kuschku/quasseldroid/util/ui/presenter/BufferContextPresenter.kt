@@ -54,13 +54,15 @@ object BufferContextPresenter {
           R.id.action_archive,
           R.id.action_mute,
           R.id.action_unmute,
+          R.id.action_notifications,
           R.id.action_mark_read,
           R.id.action_monitor_list
         )
 
         val muteActions = when (buffer.muted) {
-          false -> setOf(R.id.action_mute)
-          true -> setOf(R.id.action_unmute)
+          // quassel-qt6 cores: the per-chat notification level comes with mute
+          false -> setOf(R.id.action_mute, R.id.action_notifications)
+          true -> setOf(R.id.action_unmute, R.id.action_notifications)
           null -> emptySet()
         }
 
@@ -238,6 +240,30 @@ object BufferContextPresenter {
     R.id.action_mark_read -> {
       if (info != null) {
         bufferSyncer?.requestMarkBufferAsRead(info.bufferId)
+      }
+      actionMode.finish()
+      true
+    }
+    R.id.action_notifications -> {
+      if (info != null) {
+        val current = de.kuschku.quasseldroid.util.ChatNotifications.level(session, info.bufferId)
+        val levels = listOf(null, de.kuschku.quasseldroid.settings.NotificationSettings.Level.ALL,
+                            de.kuschku.quasseldroid.settings.NotificationSettings.Level.HIGHLIGHT,
+                            de.kuschku.quasseldroid.settings.NotificationSettings.Level.NONE)
+        MaterialDialog.Builder(context)
+          .title(info.bufferName ?: "")
+          .items(R.array.label_chat_notification_levels)
+          .itemsCallbackSingleChoice(levels.indexOf(current)) { _, _, which, _ ->
+            de.kuschku.quasseldroid.util.ChatNotifications.set(session, info.bufferId, levels[which])
+            true
+          }
+          .negativeText(R.string.label_cancel)
+          .negativeColorAttr(R.attr.colorTextPrimary)
+          .backgroundColorAttr(R.attr.colorBackgroundCard)
+          .contentColorAttr(R.attr.colorTextPrimary)
+          .titleColorAttr(R.attr.colorTextPrimary)
+          .build()
+          .show()
       }
       actionMode.finish()
       true

@@ -254,4 +254,11 @@
   <string name="label_hide_filtered">Hide filtered messages</string>
   <string name="label_highlights">Highlights</string>
   <string name="label_highlights_none">No messages have highlighted you yet</string>
+  <string name="label_chat_notifications">Notifications…</string>
+  <string-array name="label_chat_notification_levels">
+    <item>Default</item>
+    <item>All messages</item>
+    <item>Highlights only</item>
+    <item>None</item>
+  </string-array>
 </resources>
