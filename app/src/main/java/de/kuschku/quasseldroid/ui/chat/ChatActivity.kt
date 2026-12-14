@@ -1129,6 +1129,13 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     menu?.findItem(R.id.action_filter_messages)?.isVisible =
       (bufferData?.info?.type?.hasFlag(Buffer_Type.ChannelBuffer) ?: false ||
         bufferData?.info?.type?.hasFlag(Buffer_Type.QueryBuffer) ?: false)
+    val currentBuffer = bufferData?.info?.bufferId
+    val showsFiltered = currentBuffer != null && currentBuffer in chatViewModel.showFiltered.value.orEmpty()
+    menu?.findItem(R.id.action_show_filtered)?.apply {
+      isVisible = currentBuffer != null
+      setIcon(if (showsFiltered) R.drawable.ic_filter_shown else R.drawable.ic_filter_hidden)
+      title = getString(if (showsFiltered) R.string.label_hide_filtered else R.string.label_show_filtered)
+    }
     // quassel-qt6 cores only
     val features = modelHelper.connectedSession.value?.orNull()?.features?.negotiated
     menu?.findItem(R.id.action_search_history)?.isVisible =
@@ -1175,6 +1182,14 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
         de.kuschku.quasseldroid.ui.info.logexport.LogExportActivity.launch(
           this, buffer.id, info?.networkId?.id ?: -1
         )
+      }
+      true
+    }
+    R.id.action_show_filtered -> {
+      bufferData?.info?.bufferId?.let { buffer ->
+        val shown = chatViewModel.showFiltered.value.orEmpty()
+        chatViewModel.showFiltered.onNext(if (buffer in shown) shown - buffer else shown + buffer)
+        invalidateOptionsMenu()
       }
       true
     }

@@ -229,4 +229,6 @@
   <string name="cancel_confirmation">Você tem alterações não guardadas. Você deseja descartá-las?</string>
 
   <string name="info_copied_version">Versão copiada para a área de transferência</string>
+  <string name="label_show_filtered">Mostrar mensagens filtradas</string>
+  <string name="label_hide_filtered">Esconder mensagens filtradas</string>
 </resources>

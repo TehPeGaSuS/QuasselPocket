@@ -412,7 +412,10 @@ class MessageListFragment : ServiceBoundFragment() {
         accountDatabase.accounts().listen(accountId).safeSwitchMap {
           database.filtered().listen(accountId,
                                      buffer,
-                                     it.defaultFiltered).switchMapNotNull { filtered ->
+                                     it.defaultFiltered).switchMapNotNull { savedFilter ->
+            modelHelper.chat.showFiltered.toLiveData().switchMapNotNull { shownChats ->
+            // Filtered types shown for now in this chat: no filter
+            val filtered = if (buffer in shownChats) 0 else savedFilter
             LivePagedListBuilder(
               database.message().findByBufferIdPaged(network,
                                                      serverBuffer,
@@ -432,6 +435,7 @@ class MessageListFragment : ServiceBoundFragment() {
             ).setBoundaryCallback(boundaryCallback)
               .setInitialLoadKey(previousLoadKey)
               .build()
+            }
           }
         }
       }

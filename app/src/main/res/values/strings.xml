@@ -250,4 +250,6 @@
   <string name="cancel_confirmation">You have unsaved changes. Do you wish to discard them?</string>
 
   <string name="info_copied_version">Version copied to clipboard</string>
+  <string name="label_show_filtered">Show filtered messages</string>
+  <string name="label_hide_filtered">Hide filtered messages</string>
 </resources>

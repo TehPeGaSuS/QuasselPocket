@@ -20,6 +20,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto">
   <item
+    android:id="@+id/action_show_filtered"
+    android:icon="@drawable/ic_filter_hidden"
+    android:title="@string/label_show_filtered"
+    app:showAsAction="always" />
+  <item
     android:id="@+id/action_nicklist"
     android:icon="@drawable/ic_account_multiple"
     android:title="@string/label_nicklist"
