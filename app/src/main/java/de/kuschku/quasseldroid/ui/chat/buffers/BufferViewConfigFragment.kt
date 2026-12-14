@@ -295,6 +295,12 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
       false)
     chatListToolbar.setOnMenuItemClickListener { item ->
       when (item.itemId) {
+        R.id.action_highlights -> {
+          context?.let {
+            de.kuschku.quasseldroid.ui.info.historysearch.HistorySearchActivity.launchHighlights(it)
+          }
+          true
+        }
         R.id.action_archived_chats -> {
           context?.let {
             modelHelper.chat.bufferViewConfigId.safeValue?.let { chatlistId ->

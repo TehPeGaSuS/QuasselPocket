@@ -55,6 +55,8 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
   private var bufferId = BufferId(-1)
   private var networkId = NetworkId(-1)
   private var allChats = false
+  /** Highlights mode: every message that highlighted you, all chats, no search text */
+  private var highlights = false
   private var text = ""
   private val results = mutableListOf<Message>()
   private var waitingFor: MsgId? = null
@@ -73,6 +75,12 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
     bufferId = BufferId(arguments?.getInt("buffer_id", -1) ?: -1)
     networkId = NetworkId(arguments?.getInt("network_id", -1) ?: -1)
     searchInput.setHint(R.string.label_search_history_hint)
+    highlights = arguments?.getBoolean("highlights", false) ?: false
+    if (highlights) {
+      (searchInput.parent as? View)?.visibility = View.GONE
+      searchButton.visibility = View.GONE
+      activity?.setTitle(R.string.label_highlights)
+    }
 
     list.layoutManager = LinearLayoutManager(view.context)
     list.adapter = adapter
@@ -92,6 +100,10 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
 
     // The session arrives once the service is bound, so check whenever it changes
     modelHelper.connectedSession.toLiveData().observe(viewLifecycleOwner) {
+      if (highlights) {
+        if (it?.orNull() != null && results.isEmpty() && waitingFor == null) requestHighlights(MsgId(-1))
+        return@observe
+      }
       val supported = it?.orNull()?.features?.negotiated?.hasFeature(ExtendedFeature.HistorySearch) == true
       if (supported) {
         if (results.isNotEmpty() || text.isEmpty()) errorDisplay.setMode(WarningBarView.MODE_NONE)
@@ -125,6 +137,34 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
     )
   }
 
+  /** All chats' messages with the Highlight flag, older than [before]; works on any core with backlog filters */
+  private fun requestHighlights(before: MsgId) {
+    val session = modelHelper.connectedSession.value?.orNull() ?: return
+    waitingFor = before
+    progress.show()
+    session.backlogManager.requestBacklogAllFiltered(
+      last = before, limit = PAGE,
+      flags = FLAG_HIGHLIGHT
+    ) { messages ->
+      view?.post {
+        if (waitingFor != before) return@post
+        waitingFor = null
+        progress.hide()
+        hasMore = messages.size >= PAGE
+        // Ignored or own messages don't count as highlights (same rule as the core's counter)
+        results.addAll(messages.filter { it.flag.toInt() and (FLAG_SELF or FLAG_IGNORED) == 0 })
+        adapter.notifyDataSetChanged()
+        if (results.isEmpty()) {
+          errorDisplay.setText(getString(R.string.label_highlights_none))
+          errorDisplay.setMode(WarningBarView.MODE_ICON)
+        } else {
+          errorDisplay.setMode(WarningBarView.MODE_NONE)
+        }
+      }
+      false  // a list for this screen, not for the chats' local cache
+    }
+  }
+
   private fun onResults(result: BacklogManager.SearchResult) {
     if (result.text != text || result.before != waitingFor) return
     waitingFor = null
@@ -141,11 +181,14 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
   }
 
   private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-    override fun getItemCount() = results.size + if (results.isNotEmpty()) 2 else 1
+    // Highlights mode has no scope switch row
+    private val offset get() = if (highlights) 0 else 1
+
+    override fun getItemCount() = results.size + offset + if (results.isNotEmpty()) 1 else 0
 
     override fun getItemViewType(position: Int) = when {
-      position == 0 -> 0                       // scope switch
-      position == results.size + 1 -> 2        // load older
+      !highlights && position == 0 -> 0                  // scope switch
+      position == results.size + offset -> 2             // load older
       else -> 1
     }
 
@@ -177,11 +220,13 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
           line.setText(if (hasMore) R.string.label_search_history_older else R.string.label_search_history_end)
           view.isEnabled = hasMore
           view.setOnClickListener {
-            if (hasMore && waitingFor == null) results.lastOrNull()?.let { request(it.messageId) }
+            if (hasMore && waitingFor == null) results.lastOrNull()?.let {
+              if (highlights) requestHighlights(it.messageId) else request(it.messageId)
+            }
           }
         }
         else -> {
-          val msg = results[position - 1]
+          val msg = results[position - offset]
           val nick = msg.sender.substringBefore('!')
           val chat = msg.bufferInfo.bufferName.orEmpty()
           val time = DateUtils.formatDateTime(
@@ -201,5 +246,8 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
 
   companion object {
     const val PAGE = 50
+    private const val FLAG_SELF = 0x01
+    private const val FLAG_HIGHLIGHT = 0x02
+    private const val FLAG_IGNORED = 0x20
   }
 }

@@ -231,4 +231,6 @@
   <string name="info_copied_version">Versão copiada para a área de transferência</string>
   <string name="label_show_filtered">Mostrar mensagens filtradas</string>
   <string name="label_hide_filtered">Esconder mensagens filtradas</string>
+  <string name="label_highlights">Menções</string>
+  <string name="label_highlights_none">Ainda ninguém te mencionou</string>
 </resources>

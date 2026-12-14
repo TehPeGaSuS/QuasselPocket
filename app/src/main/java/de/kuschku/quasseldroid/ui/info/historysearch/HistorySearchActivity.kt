@@ -20,6 +20,12 @@ class HistorySearchActivity : ServiceBoundSettingsActivity(HistorySearchFragment
     fun launch(context: Context, buffer: BufferId, network: NetworkId) =
       context.startActivity(intent(context, buffer, network))
 
+    /** Messages that highlighted you, in all chats, newest first */
+    fun launchHighlights(context: Context) =
+      context.startActivity(Intent(context, HistorySearchActivity::class.java).apply {
+        putExtra("highlights", true)
+      })
+
     fun intent(context: Context, buffer: BufferId, network: NetworkId) =
       Intent(context, HistorySearchActivity::class.java).apply {
         putExtra("buffer_id", buffer.id)

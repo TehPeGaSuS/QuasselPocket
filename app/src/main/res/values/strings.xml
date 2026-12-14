@@ -252,4 +252,6 @@
   <string name="info_copied_version">Version copied to clipboard</string>
   <string name="label_show_filtered">Show filtered messages</string>
   <string name="label_hide_filtered">Hide filtered messages</string>
+  <string name="label_highlights">Highlights</string>
+  <string name="label_highlights_none">No messages have highlighted you yet</string>
 </resources>
