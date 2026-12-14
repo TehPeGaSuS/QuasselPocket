@@ -388,8 +388,7 @@
       android:entries="@array/preference_upload_reuse_entries"
       android:entryValues="@array/preference_upload_reuse_entryvalues"
       android:key="@string/preference_upload_reuse_key"
-      android:title="@string/preference_upload_reuse_title"
-      app:useSimpleSummaryProvider="true" />
+      android:title="@string/preference_upload_reuse_title" />
   </PreferenceCategory>
 
   <PreferenceCategory android:layout="@layout/widget_preference_divider" />
