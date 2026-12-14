@@ -21,6 +21,8 @@
   <string name="preference_appearance_title">Aparência</string>
 
   <string name="preference_theme_title">Tema</string>
+  <string name="preference_theme_dark_title">Tema no modo escuro</string>
+  <string name="preference_theme_dark_same">O mesmo tema (não seguir o sistema)</string>
   <string name="preference_theme_entry_material_daynight">Material (Auto)</string>
   <string name="preference_theme_entry_material_light">Material (Claro)</string>
   <string name="preference_theme_entry_material_dark">Material (Escuro)</string>

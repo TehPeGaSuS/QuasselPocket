@@ -448,6 +448,28 @@ class MessageListFragment : ServiceBoundFragment() {
       swipeRefreshLayout.isEnabled = (bufferId != null || bufferId?.isValidId() == true)
     }
 
+    // A reconnect empties the local message store; remember where the reader was so
+    // the chat can come back to that spot instead of jumping to the newest messages
+    modelHelper.sessionManager.mapSwitchMap(SessionManager::state).distinctUntilChanged()
+      .toLiveData().observe(viewLifecycleOwner) { state ->
+        val connected = state?.orNull() == ConnectionState.CONNECTED
+        if (!connected && wasConnected) {
+          val pos = linearLayoutManager.findFirstVisibleItemPosition()
+          restoreAfterReconnect = if (pos >= 2) adapter[pos]?.content?.messageId else null
+        } else if (connected && !wasConnected) {
+          restoreAfterReconnect?.let { target ->
+            restoreAfterReconnect = null
+            messageList.postDelayed({
+              if (view != null) {
+                quietJump = true
+                modelHelper.chat.jumpTo.onNext(target)
+              }
+            }, 1500)
+          }
+        }
+        wasConnected = connected
+      }
+
     combineLatest(modelHelper.bufferSyncer,
                   modelHelper.sessionManager.mapSwitchMap(SessionManager::state).distinctUntilChanged())
       .toLiveData().observe(viewLifecycleOwner) { (bufferSyncer, state) ->
@@ -658,6 +680,10 @@ class MessageListFragment : ServiceBoundFragment() {
   }
 
   private var jumpAttempts = 0
+  private var wasConnected = false
+  private var restoreAfterReconnect: MsgId? = null
+  /** Going back to the reading position after a reconnect: no flash, no "not found" */
+  private var quietJump = false
 
   private fun startJump(bufferId: BufferId, target: MsgId) {
     runInBackground {
@@ -698,7 +724,8 @@ class MessageListFragment : ServiceBoundFragment() {
       found >= 0 -> {
         modelHelper.chat.jumpTo.onNext(MsgId(-1))
         linearLayoutManager.scrollToPositionWithOffset(found, messageList.height / 3)
-        messageList.post { flash(found) }
+        if (!quietJump) messageList.post { flash(found) }
+        quietJump = false
       }
       jumpAttempts++ < JUMP_TRIES ->
         // still loading (placeholders, or the requested history hasn't arrived yet)
@@ -706,6 +733,7 @@ class MessageListFragment : ServiceBoundFragment() {
       else -> {
         // Not shown here: filtered out, deleted by retention, or the history never came
         modelHelper.chat.jumpTo.onNext(MsgId(-1))
+        if (quietJump) { quietJump = false; return }
         android.widget.Toast.makeText(requireContext(), R.string.label_jump_not_found,
                                       android.widget.Toast.LENGTH_SHORT).show()
       }

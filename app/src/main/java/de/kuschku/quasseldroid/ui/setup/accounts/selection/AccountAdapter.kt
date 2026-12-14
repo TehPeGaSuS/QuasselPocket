@@ -140,7 +140,8 @@ class AccountAdapter : ListAdapter<Pair<Account?, Boolean>, AccountAdapter.Accou
         data = account
         binding.accountName.text = account?.name
         binding.accountDescription.text = itemView.context.resources.getString(
-          R.string.label_user_on_host, account?.user, account?.host, account?.port
+          R.string.label_user_on_host, account?.user,
+          account?.host?.let { if (':' in it && !it.startsWith("[")) "[$it]" else it }, account?.port
         )
         binding.accountSelect.isChecked = selected
       }

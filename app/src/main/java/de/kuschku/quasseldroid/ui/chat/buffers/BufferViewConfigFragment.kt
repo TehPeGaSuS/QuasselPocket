@@ -19,6 +19,7 @@
 
 package de.kuschku.quasseldroid.ui.chat.buffers
 
+import de.kuschku.libquassel.util.flag.hasFlag
 import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
@@ -176,6 +177,22 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
     this.chatListSpinner = view.findViewById(R.id.chatListSpinner)
     this.chatList = view.findViewById(R.id.chatList)
     this.featureContextBufferActivitySync = view.findViewById(R.id.feature_context_bufferactivitysync)
+    val connectionStatus = view.findViewById<de.kuschku.quasseldroid.util.ui.view.WarningBarView>(R.id.chatlist_connection_status)
+    modelHelper.connectionProgress.toLiveData().observe(viewLifecycleOwner) {
+      when (it?.first ?: de.kuschku.libquassel.connection.ConnectionState.DISCONNECTED) {
+        de.kuschku.libquassel.connection.ConnectionState.CONNECTED ->
+          connectionStatus.setMode(de.kuschku.quasseldroid.util.ui.view.WarningBarView.MODE_NONE)
+        de.kuschku.libquassel.connection.ConnectionState.DISCONNECTED,
+        de.kuschku.libquassel.connection.ConnectionState.CLOSED -> {
+          connectionStatus.setMode(de.kuschku.quasseldroid.util.ui.view.WarningBarView.MODE_ICON)
+          connectionStatus.setText(getString(R.string.label_status_disconnected))
+        }
+        else -> {
+          connectionStatus.setMode(de.kuschku.quasseldroid.util.ui.view.WarningBarView.MODE_PROGRESS)
+          connectionStatus.setText(getString(R.string.label_status_connecting))
+        }
+      }
+    }
     this.bufferSearch = view.findViewById(R.id.buffer_search)
     this.bufferSearchClear = view.findViewById(R.id.buffer_search_clear)
     this.bufferSearchContainer = view.findViewById(R.id.buffer_search_container)
@@ -320,6 +337,10 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
               bufferSyncer.requestMarkBufferAsRead(buffer)
             }
           }
+          true
+        }
+        R.id.action_delete_inactive -> {
+          deleteInactiveChats()
           true
         }
         R.id.action_search         -> {
@@ -486,4 +507,46 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
   companion object {
     private const val KEY_STATE_LIST = "STATE_LIST"
   }
+
+  /** Private chats with people who are gone and channels we've left, chosen in one go */
+  private fun deleteInactiveChats() {
+    val session = modelHelper.connectedSession.value?.orNull() ?: return
+    val bufferSyncer = session.bufferSyncer
+    val inactive = bufferSyncer.bufferInfos().filter { info ->
+      val network = session.network(info.networkId) ?: return@filter false
+      when {
+        info.type.hasFlag(de.kuschku.libquassel.protocol.Buffer_Type.QueryBuffer) ->
+          network.ircUser(info.bufferName) == null
+        info.type.hasFlag(de.kuschku.libquassel.protocol.Buffer_Type.ChannelBuffer) ->
+          network.ircChannel(info.bufferName) == null
+        else -> false
+      }
+    }.sortedWith(compareBy({ it.networkId.id }, { it.bufferName?.lowercase() }))
+    val context = context ?: return
+    if (inactive.isEmpty()) {
+      android.widget.Toast.makeText(context, R.string.label_delete_inactive_none,
+                                    android.widget.Toast.LENGTH_SHORT).show()
+      return
+    }
+    val names = inactive.map { info ->
+      val net = session.network(info.networkId)?.networkName()
+      if (net.isNullOrEmpty()) info.bufferName ?: "" else "${info.bufferName} ($net)"
+    }
+    com.afollestad.materialdialogs.MaterialDialog.Builder(context)
+      .title(R.string.label_delete_inactive)
+      .items(names)
+      .itemsCallbackMultiChoice(names.indices.toList().toTypedArray()) { _, which, _ ->
+        for (i in which) bufferSyncer.requestRemoveBuffer(inactive[i].bufferId)
+        true
+      }
+      .positiveText(R.string.label_delete)
+      .negativeText(R.string.label_cancel)
+      .negativeColorAttr(R.attr.colorTextPrimary)
+      .backgroundColorAttr(R.attr.colorBackgroundCard)
+      .contentColorAttr(R.attr.colorTextPrimary)
+      .titleColorAttr(R.attr.colorTextPrimary)
+      .build()
+      .show()
+  }
+
 }

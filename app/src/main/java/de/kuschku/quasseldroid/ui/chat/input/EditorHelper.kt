@@ -150,14 +150,10 @@ class EditorHelper(
             enterListener?.invoke()
             true
           }
-          KeyEvent.KEYCODE_DPAD_DOWN    -> {
-            downListener?.invoke()
-            true
-          }
-          KeyEvent.KEYCODE_DPAD_UP      -> {
-            upListener?.invoke()
-            true
-          }
+          // Without a listener the arrows move the cursor, also between the lines of a
+          // multi-line message, instead of being swallowed
+          KeyEvent.KEYCODE_DPAD_DOWN    -> downListener?.let { it(); true } ?: false
+          KeyEvent.KEYCODE_DPAD_UP      -> upListener?.let { it(); true } ?: false
           KeyEvent.KEYCODE_TAB          -> {
             if (!event.isAltPressed && !event.isCtrlPressed) {
               autoCompleteHelper.autoComplete(event.isShiftPressed)

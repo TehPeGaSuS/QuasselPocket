@@ -34,6 +34,8 @@
   <string name="label_acknowledgements">Acknowledgements</string>
   <string name="label_archive">Archive</string>
   <string name="label_mark_all_read">Mark all as read</string>
+  <string name="label_delete_inactive">Delete inactive chats…</string>
+  <string name="label_delete_inactive_none">No inactive chats</string>
   <string name="typing_one">%1$s is typing…</string>
   <string name="typing_two">%1$s and %2$s are typing…</string>
   <string name="typing_many">Several people are typing…</string>

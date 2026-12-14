@@ -33,7 +33,14 @@ object Settings {
           context.getString(R.string.preference_theme_key),
           ""
         ) ?: ""
-      ) ?: AppearanceSettings.DEFAULT.theme,
+      ).let { it ?: AppearanceSettings.DEFAULT.theme }.let { light ->
+        // A second theme for when the system is in dark mode; empty = same as the main one
+        val dark = Theme.of(getString(context.getString(R.string.preference_theme_dark_key), "") ?: "")
+        val night = (context.resources.configuration.uiMode and
+          android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+          android.content.res.Configuration.UI_MODE_NIGHT_YES
+        if (night && dark != null) dark else light
+      },
       inputEnter = InputEnterMode.of(
         getString(
           context.getString(R.string.preference_input_enter_key),

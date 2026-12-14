@@ -31,6 +31,9 @@
     android:id="@+id/action_mark_all_read"
     android:title="@string/label_mark_all_read" />
   <item
+    android:id="@+id/action_delete_inactive"
+    android:title="@string/label_delete_inactive" />
+  <item
     android:id="@+id/action_search"
     android:checkable="true"
     android:title="@string/label_search_buffer" />

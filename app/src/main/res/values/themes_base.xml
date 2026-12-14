@@ -148,6 +148,8 @@
   </style>
 
   <style name="Theme.ChatTheme.Auto" parent="Theme.ChatTheme">
+    <!-- Cursor in the text colour: themes with a black primary (AMOLED) showed a black cursor -->
+    <item name="android:textCursorDrawable">@null</item>
     <item name="actionBarTheme">@style/Widget.AppBarOverlay.Auto</item>
     <item name="formatBarTheme">@style/Widget.AppBarOverlay.Auto</item>
     <item name="actionBarPopupTheme">@style/Widget.PopupOverlay.Auto</item>

@@ -31,6 +31,8 @@
   <string name="label_archive">Arquivar</string>
   <string name="label_mark_read">Marcar como lida</string>
   <string name="label_mark_all_read">Marcar todas como lidas</string>
+  <string name="label_delete_inactive">Apagar conversas inativas…</string>
+  <string name="label_delete_inactive_none">Não há conversas inativas</string>
   <string name="typing_one">%1$s está a escrever…</string>
   <string name="typing_two">%1$s e %2$s estão a escrever…</string>
   <string name="typing_many">Várias pessoas estão a escrever…</string>
