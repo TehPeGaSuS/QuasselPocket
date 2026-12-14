@@ -79,7 +79,7 @@
   <string name="preference_redirection_user_notices_key" translatable="false">redirection_user_notices</string>
   <string name="preference_redirection_user_notices_title">Redirect User Notices</string>
   <string name="preference_redirection_user_notices_summary">Displays user notices in the currently open channel</string>
-  <string name="preference_redirection_server_notices_key" translatable="false">redirection_user_notices</string>
+  <string name="preference_redirection_server_notices_key" translatable="false">redirection_server_notices</string>
   <string name="preference_redirection_server_notices_title">Redirect Server Notices</string>
   <string name="preference_redirection_server_notices_summary">Displays server notices in the currently open channel</string>
 
