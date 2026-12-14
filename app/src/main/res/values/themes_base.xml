@@ -78,6 +78,14 @@
     <!-- Cursor and focused underline in the theme's accent, visible on any background -->
     <item name="colorControlActivated">?colorAccent</item>
     <item name="android:textCursorDrawable">@null</item>
+    <!-- Overflow menu: the theme's card colour behind the theme's text colour -->
+    <item name="actionBarPopupTheme">@style/Widget.PopupOverlay.Setup.Auto</item>
+    <item name="popupTheme">@style/Widget.PopupOverlay.Setup.Auto</item>
+  </style>
+
+  <!-- Setup menu: themed popup, and the ⋮ button in the header title's colour -->
+  <style name="Widget.PopupOverlay.Setup.Auto" parent="Widget.PopupOverlay.Light.Auto">
+    <item name="colorControlNormal">@color/setup_header_text</item>
   </style>
 
   <style name="TextAppearance.Setup.HeaderTitle" parent="TextAppearance.AppCompat.Title">

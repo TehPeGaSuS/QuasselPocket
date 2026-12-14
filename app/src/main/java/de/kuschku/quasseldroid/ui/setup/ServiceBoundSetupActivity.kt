@@ -199,7 +199,7 @@ abstract class ServiceBoundSetupActivity :
     descriptionFinish = getString(R.string.label_finish)
     descriptionNext = getString(R.string.label_next)
 
-    menuView.popupTheme = R.style.Widget_PopupOverlay_Light
+    menuView.popupTheme = R.style.Widget_PopupOverlay_Light_Auto
     menuInflater.inflate(R.menu.activity_setup, menuView.menu)
     menuView.setOnMenuItemClickListener {
       when (it.itemId) {
