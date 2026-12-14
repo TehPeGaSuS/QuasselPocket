@@ -102,14 +102,14 @@ inline fun MessageDao.findByBufferId(bufferId: BufferId) =
   _findByBufferId(bufferId.id)
 
 inline fun MessageDao.findByBufferIdPaged(networkId: NetworkId, serverBufferId: BufferId,
-                                          bufferId: BufferId, type: Int, showServerNotices: Boolean,
-                                          showUserNotices: Boolean, showErrors: Boolean) =
+                                          bufferId: BufferId, type: Int, showUserNotices: Boolean,
+                                          showServerNotices: Boolean, showErrors: Boolean) =
   _findByBufferIdPaged(networkId.id,
                        serverBufferId.id,
                        bufferId.id,
                        type,
-                       showServerNotices,
                        showUserNotices,
+                       showServerNotices,
                        showErrors)
 
 inline fun MessageDao.findLastByBufferId(bufferId: BufferId) =
