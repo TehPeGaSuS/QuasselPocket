@@ -180,6 +180,21 @@ class QuasselMessageRenderer @Inject constructor(
     val avatarContainer = viewHolder.itemView.findViewById<View>(R.id.avatar_container)
     val avatarPlaceholder = viewHolder.itemView.findViewById<View>(R.id.avatar_placeholder)
 
+    // Server/info/notice/error lines upright instead of italic (#235); /me stays italic
+    if (!messageSettings.italicServerMessages && messageType != Message_Type.Action) {
+      for (view in listOf(viewHolder.content, viewHolder.combined)) {
+        if (view?.typeface?.isItalic == true) view.setTypeface(Typeface.create(view.typeface, Typeface.NORMAL), Typeface.NORMAL)
+      }
+    }
+
+    // Time in the normal font with even-width digits instead of monospace (#233)
+    if (messageSettings.tabularTime) {
+      for (view in listOf(viewHolder.timeLeft, viewHolder.timeRight)) {
+        view?.typeface = Typeface.DEFAULT
+        view?.fontFeatureSettings = "tnum"
+      }
+    }
+
     if (messageSettings.useMonospace) {
       viewHolder.content?.typeface = if (viewHolder.content?.typeface?.isItalic == true) monospaceItalic else Typeface.MONOSPACE
       viewHolder.combined?.typeface = if (viewHolder.combined?.typeface?.isItalic == true) monospaceItalic else Typeface.MONOSPACE

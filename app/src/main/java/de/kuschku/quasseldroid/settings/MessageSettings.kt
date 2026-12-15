@@ -38,7 +38,13 @@ data class MessageSettings(
   val showMatrixAvatars: Boolean = false,
   val largerEmoji: Boolean = false,
   val highlightOwnMessages: Boolean = false,
-  val replaceEmoji: Boolean = true
+  val replaceEmoji: Boolean = true,
+  /** Chat list: the newest message instead of the topic / real name (#124) */
+  val lastMessageInList: Boolean = false,
+  /** Joins, parts, modes etc. in italics (upstream look); off draws them upright (#235) */
+  val italicServerMessages: Boolean = true,
+  /** Time column in the normal font with tabular digits instead of monospace (#233) */
+  val tabularTime: Boolean = false
 ) {
 
   enum class SenderColorMode {

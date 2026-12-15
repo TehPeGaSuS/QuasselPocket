@@ -286,10 +286,17 @@ class ChatlineFragment : ServiceBoundFragment() {
       }
     })
 
-    fun send() {
+    fun send(confirmed: Boolean = false) {
       val safeText =
         if (messageSettings.replaceEmoji) emojiHandler.replaceShortcodes(chatline.safeText)
         else chatline.safeText
+
+      // Several lines become several messages: ask first, and offer a paste upload (#169)
+      val lineCount = safeText.lineSequence().count { it.isNotBlank() }
+      if (!confirmed && lineCount > MULTILINE_WARN_LINES) {
+        confirmMultiline(safeText.toString(), lineCount) { send(confirmed = true) }
+        return
+      }
 
       if (safeText.isNotEmpty()) {
         val lines = safeText.lineSequence().map {
@@ -340,7 +347,7 @@ class ChatlineFragment : ServiceBoundFragment() {
       chatline.setText("")
     }
 
-    editorHelper.setOnEnterListener(::send)
+    editorHelper.setOnEnterListener { send() }
     editorHelper.setOnDownListener {
       chatline.setText(modelHelper.chat.recentMessagesIndexDown(chatline.safeText))
     }
@@ -425,6 +432,29 @@ class ChatlineFragment : ServiceBoundFragment() {
       .show()
   }
 
+  /** "Send N lines?" with Send / Upload as a paste (when a file host is set) / Cancel */
+  private fun confirmMultiline(text: String, lines: Int, sendAll: () -> Unit) {
+    val context = context ?: return
+    val service = de.kuschku.quasseldroid.util.upload.FileUploader.configured(context)
+    val dialog = com.afollestad.materialdialogs.MaterialDialog.Builder(context)
+      .title(getString(R.string.label_multiline_title, lines))
+      .content(if (service != null) getString(R.string.label_multiline_message_upload, lines, service.host)
+               else getString(R.string.label_multiline_message, lines))
+      .positiveText(R.string.label_multiline_send)
+      .negativeText(R.string.label_cancel)
+      .onPositive { _, _ -> sendAll() }
+    if (service != null) {
+      dialog.neutralText(R.string.label_multiline_paste).onNeutral { _, _ ->
+        val hex = java.util.UUID.randomUUID().toString().replace("-", "").take(8)
+        val dir = java.io.File(context.cacheDir, "pastes").apply { mkdirs() }
+        val file = java.io.File(dir, "paste_$hex.txt").apply { writeText(text) }
+        chatline.setText("")
+        upload(listOf(android.net.Uri.fromFile(file)))
+      }
+    }
+    dialog.build().show()
+  }
+
   private fun upload(uris: List<android.net.Uri>) {
     uploadQueue.addAll(uris)
     if (!uploading) uploadNext()
@@ -498,4 +528,10 @@ class ChatlineFragment : ServiceBoundFragment() {
     }
     editorHelper.replaceText(text)
   }
+
+  companion object {
+    /** More non-empty lines than this ask before sending */
+    private const val MULTILINE_WARN_LINES = 3
+  }
+
 }

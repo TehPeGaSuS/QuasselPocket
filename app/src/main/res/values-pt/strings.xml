@@ -245,4 +245,13 @@
   <string name="label_highlights_clear">Limpar tudo</string>
   <string name="label_jump_marker">Ir para a linha de marcação</string>
   <string name="label_jump_not_found">Não encontrei essa mensagem nesta conversa</string>
+  <string name="label_presence_online">Online</string>
+  <string name="label_presence_away">Ausente</string>
+  <string name="label_presence_away_message">Ausente: %1$s</string>
+  <string name="label_presence_offline">Offline</string>
+  <string name="label_multiline_title">Enviar %1$d linhas?</string>
+  <string name="label_multiline_message">Isto envia %1$d mensagens separadas, o que pode inundar a conversa ou valer-te um kick.</string>
+  <string name="label_multiline_message_upload">Isto envia %1$d mensagens separadas, o que pode inundar a conversa ou valer-te um kick. Em vez disso, podes enviá-lo para %2$s como texto e mandar o link.</string>
+  <string name="label_multiline_send">Enviar tudo</string>
+  <string name="label_multiline_paste">Enviar como texto</string>
 </resources>

@@ -266,4 +266,13 @@
   <string name="label_highlights_clear">Clear all</string>
   <string name="label_jump_marker">Jump to marker line</string>
   <string name="label_jump_not_found">Couldn\'t find that message in this chat</string>
+  <string name="label_presence_online">Online</string>
+  <string name="label_presence_away">Away</string>
+  <string name="label_presence_away_message">Away: %1$s</string>
+  <string name="label_presence_offline">Offline</string>
+  <string name="label_multiline_title">Send %1$d lines?</string>
+  <string name="label_multiline_message">This sends %1$d separate messages, which can flood the chat or get you kicked.</string>
+  <string name="label_multiline_message_upload">This sends %1$d separate messages, which can flood the chat or get you kicked. You can upload it to %2$s as a text paste instead and send the link.</string>
+  <string name="label_multiline_send">Send all</string>
+  <string name="label_multiline_paste">Upload as paste</string>
 </resources>

@@ -287,8 +287,23 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
       accountDatabase.accounts().listenDefaultFiltered(accountId, 0).toObservable()
     )
 
-    modelHelper.processChatBufferList(filtered).map { buffers ->
-      bufferPresenter.render(buffers)
+    // Optional: the newest message instead of the topic/real name as the second line (#124)
+    val lastMessages: io.reactivex.Observable<Map<BufferId, CharSequence>> =
+      if (!messageSettings.lastMessageInList) io.reactivex.Observable.just(emptyMap())
+      else database.message().listenLastMessages().toObservable().map { list ->
+        list.associate { msg ->
+          val text = msg.content.replace(IRC_FORMAT, "")
+          msg.bufferId to (if (msg.sender.isEmpty()) text
+                           else "${de.kuschku.libquassel.util.irc.HostmaskHelper.nick(msg.sender)}: $text")
+        }
+      }
+
+    combineLatest(modelHelper.processChatBufferList(filtered), lastMessages).map { (buffers, last) ->
+      bufferPresenter.render(buffers).map { item ->
+        val preview = last[item.props.info.bufferId]
+        if (preview == null) item
+        else item.copy(props = item.props.copy(description = preview))
+      }
     }.toLiveData().observe(viewLifecycleOwner) { processedList ->
       if (hasRestoredChatListState) {
         chatListState = chatList.layoutManager?.onSaveInstanceState()
@@ -505,6 +520,8 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
   }
 
   companion object {
+    /** mIRC bold/colour/reset/italic/strike/mono/underline/reverse codes, colour numbers included */
+    private val IRC_FORMAT = Regex("\\u0003(\\d{1,2}(,\\d{1,2})?)?|\\u0004([0-9a-fA-F]{6}(,[0-9a-fA-F]{6})?)?|[\\u0002\\u000f\\u001d\\u001e\\u0011\\u001f\\u0016]")
     private const val KEY_STATE_LIST = "STATE_LIST"
   }
 
@@ -548,5 +565,6 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
       .build()
       .show()
   }
+
 
 }

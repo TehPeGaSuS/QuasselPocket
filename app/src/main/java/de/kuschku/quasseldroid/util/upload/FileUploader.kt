@@ -143,7 +143,8 @@ object FileUploader {
   fun upload(context: Context, service: Service, uri: Uri,
              progress: (Int) -> Unit, cancelled: () -> Boolean): String {
     val name = displayName(context, uri).replace("\"", "").replace("\r", "").replace("\n", "")
-    val type = context.contentResolver.getType(uri) ?: "application/octet-stream"
+    val type = context.contentResolver.getType(uri)
+      ?: if (name.endsWith(".txt")) "text/plain; charset=utf-8" else "application/octet-stream"
     val fileSize = size(context, uri)
     val boundary = "----QuasselPocket" + UUID.randomUUID().toString().replace("-", "")
 

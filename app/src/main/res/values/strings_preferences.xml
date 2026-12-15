@@ -210,6 +210,15 @@
   <string name="preference_replace_emoji_key" translatable="false">replace_emoji</string>
   <string name="preference_replace_emoji_title">Replace Emoji Shortcodes</string>
   <string name="preference_replace_emoji_summary">Automatically replaces shortcodes such as :+1: or :like: with emoji</string>
+  <string name="preference_last_message_in_list_key" translatable="false">last_message_in_list</string>
+  <string name="preference_last_message_in_list_title">Last message in the chat list</string>
+  <string name="preference_last_message_in_list_summary">Shows each chat\'s newest message instead of the topic or real name</string>
+  <string name="preference_italic_server_messages_key" translatable="false">italic_server_messages</string>
+  <string name="preference_italic_server_messages_title">Server messages in italics</string>
+  <string name="preference_italic_server_messages_summary">Joins, parts, mode changes and similar lines in italics</string>
+  <string name="preference_tabular_time_key" translatable="false">tabular_time</string>
+  <string name="preference_tabular_time_title">Time in the normal font</string>
+  <string name="preference_tabular_time_summary">Keeps the times aligned with even-width digits instead of a monospace font</string>
 
   <string name="preference_autocomplete_title">Autocomplete</string>
   <string name="preference_autocomplete_sender_doubleclick_key" translatable="false">autocomplete_sender_doubleclick</string>

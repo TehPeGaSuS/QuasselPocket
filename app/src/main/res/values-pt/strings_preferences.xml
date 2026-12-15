@@ -143,6 +143,12 @@
   <string name="preference_highlight_own_messages_summary">Mostra as suas mensagens de forma mais proeminente</string>
 
   <string name="preference_replace_emoji_title">Substitua os Emoji de texto para Emoji</string>
+  <string name="preference_last_message_in_list_title">Última mensagem na lista de conversas</string>
+  <string name="preference_last_message_in_list_summary">Mostra a mensagem mais recente de cada conversa em vez do tópico ou nome real</string>
+  <string name="preference_italic_server_messages_title">Mensagens do servidor em itálico</string>
+  <string name="preference_italic_server_messages_summary">Entradas, saídas, mudanças de modo e linhas semelhantes em itálico</string>
+  <string name="preference_tabular_time_title">Hora no tipo de letra normal</string>
+  <string name="preference_tabular_time_summary">Mantém as horas alinhadas com algarismos da mesma largura em vez de um tipo de letra monoespaçado</string>
   <string name="preference_replace_emoji_summary">Substitua automaticamente os código de texto, tais como :+1: ou :like: com emoji</string>
 
   <string name="preference_autocomplete_title">Autocompletar</string>

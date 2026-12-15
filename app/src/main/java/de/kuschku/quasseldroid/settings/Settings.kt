@@ -164,6 +164,18 @@ object Settings {
       replaceEmoji = getBoolean(
         context.getString(R.string.preference_replace_emoji_key),
         MessageSettings.DEFAULT.replaceEmoji
+      ),
+      lastMessageInList = getBoolean(
+        context.getString(R.string.preference_last_message_in_list_key),
+        MessageSettings.DEFAULT.lastMessageInList
+      ),
+      italicServerMessages = getBoolean(
+        context.getString(R.string.preference_italic_server_messages_key),
+        MessageSettings.DEFAULT.italicServerMessages
+      ),
+      tabularTime = getBoolean(
+        context.getString(R.string.preference_tabular_time_key),
+        MessageSettings.DEFAULT.tabularTime
       )
     )
   }

@@ -87,6 +87,10 @@ interface MessageDao {
   @Query("SELECT count(*) FROM message WHERE bufferId = :bufferId")
   fun _bufferSize(bufferId: BufferId_Type): Int
 
+  /** The newest plain/notice/action message of every chat, for the chat list's preview line */
+  @Query("SELECT * FROM message WHERE messageId IN (SELECT MAX(messageId) FROM message WHERE (type & 7) > 0 AND (flag & 32) = 0 GROUP BY bufferId)")
+  fun listenLastMessages(): Flowable<List<MessageData>>
+
   @Query("DELETE FROM message")
   fun clearMessages()
 

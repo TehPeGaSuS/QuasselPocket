@@ -174,7 +174,20 @@ class ToolbarFragment : ServiceBoundFragment() {
             this.title = data?.info?.bufferName
           }
 
-          if (lag == 0L || !appearanceSettings.showLag) {
+          if (data?.info?.type?.hasFlag(Buffer_Type.QueryBuffer) == true) {
+            // Private chat: the other person's state before their real name (#242)
+            val user = data.ircUser
+            val state = when {
+              user == null -> getString(R.string.label_presence_offline)
+              user.isAway() -> user.awayMessage().takeUnless { it.isNullOrBlank() }
+                ?.let { getString(R.string.label_presence_away_message, it) }
+                ?: getString(R.string.label_presence_away)
+              else -> getString(R.string.label_presence_online)
+            }
+            val realName = colorizeDescription(data.description)
+            this.subtitle = if (realName.isBlank()) state
+            else SpanFormatter.format("%s · %s", state, realName)
+          } else if (lag == 0L || !appearanceSettings.showLag) {
             this.subtitle = colorizeDescription(data?.description)
           } else {
             val description = colorizeDescription(data?.description)
