@@ -56,6 +56,14 @@
     android:title="@string/label_mark_read"
     app:showAsAction="never" />
   <item
+    android:id="@+id/action_pin"
+    android:title="@string/label_pin"
+    app:showAsAction="never" />
+  <item
+    android:id="@+id/action_unpin"
+    android:title="@string/label_unpin"
+    app:showAsAction="never" />
+  <item
     android:id="@+id/action_mute"
     android:title="@string/label_mute"
     app:showAsAction="never" />

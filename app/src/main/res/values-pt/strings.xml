@@ -254,4 +254,34 @@
   <string name="label_multiline_message_upload">Isto envia %1$d mensagens separadas, o que pode inundar a conversa ou valer-te um kick. Em vez disso, podes enviá-lo para %2$s como texto e mandar o link.</string>
   <string name="label_multiline_send">Enviar tudo</string>
   <string name="label_multiline_paste">Enviar como texto</string>
+  <string name="label_pin">Fixar no topo</string>
+  <string name="label_unpin">Desafixar</string>
+  <string name="label_open_in_browser">Abrir no navegador</string>
+  <string name="label_events_two">%1$s e %2$s</string>
+  <string name="label_events_many">%1$s e %2$s</string>
+  <string name="label_events_others">mais %1$d</string>
+  <plurals name="label_events_joined">
+    <item quantity="one">%1$s entrou</item>
+    <item quantity="other">%1$s entraram</item>
+  </plurals>
+  <plurals name="label_events_left">
+    <item quantity="one">%1$s saiu</item>
+    <item quantity="other">%1$s saíram</item>
+  </plurals>
+  <plurals name="label_events_quit">
+    <item quantity="one">%1$s desligou-se</item>
+    <item quantity="other">%1$s desligaram-se</item>
+  </plurals>
+  <plurals name="label_events_popped_in">
+    <item quantity="one">%1$s passou por cá</item>
+    <item quantity="other">%1$s passaram por cá</item>
+  </plurals>
+  <plurals name="label_events_nipped_out">
+    <item quantity="one">%1$s saiu e voltou</item>
+    <item quantity="other">%1$s saíram e voltaram</item>
+  </plurals>
+  <string name="label_show_image">[Mostrar imagem]</string>
+  <string name="label_hide_image">[Esconder imagem]</string>
+  <string name="label_show_video">[Mostrar vídeo]</string>
+  <string name="label_hide_video">[Esconder vídeo]</string>
 </resources>

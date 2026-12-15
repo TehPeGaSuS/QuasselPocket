@@ -216,6 +216,15 @@
   <string name="preference_italic_server_messages_key" translatable="false">italic_server_messages</string>
   <string name="preference_italic_server_messages_title">Server messages in italics</string>
   <string name="preference_italic_server_messages_summary">Joins, parts, mode changes and similar lines in italics</string>
+  <string name="preference_collapse_events_key" translatable="false">collapse_events</string>
+  <string name="preference_collapse_events_title">Collapse joins and parts</string>
+  <string name="preference_collapse_events_summary">Shows a run of joins, parts, quits and nick changes as one line; tap it to expand</string>
+  <string name="preference_images_in_app_key" translatable="false">images_in_app</string>
+  <string name="preference_images_in_app_title">Open images in the app</string>
+  <string name="preference_images_in_app_summary">Tapping a preview shows the image full screen instead of opening the browser</string>
+  <string name="preference_image_previews_key" translatable="false">image_previews</string>
+  <string name="preference_image_previews_title">Image previews</string>
+  <string name="preference_image_previews_summary">Shows a thumbnail under links to images. Loading them reveals your IP address to the sites hosting the images.</string>
   <string name="preference_tabular_time_key" translatable="false">tabular_time</string>
   <string name="preference_tabular_time_title">Time in the normal font</string>
   <string name="preference_tabular_time_summary">Keeps the times aligned with even-width digits instead of a monospace font</string>
@@ -278,8 +287,8 @@
   <string name="preference_ignore_network_changes_title">Ignore network changes</string>
   <string name="preference_ignore_network_changes_summary">Stops QuasselPocket from reconnecting automatically if the network changes</string>
   <string name="preference_reconnect_on_restart_key" translatable="false">reconnect_on_restart</string>
-  <string name="preference_reconnect_on_restart_title">Reconnect after a restart or update</string>
-  <string name="preference_reconnect_on_restart_summary">Connects again when the phone restarts or the app is updated, unless you disconnected. Some phones (e.g. Xiaomi) also need Autostart allowed for the app</string>
+  <string name="preference_reconnect_on_restart_title">Reconnect after a restart</string>
+  <string name="preference_reconnect_on_restart_summary">Connects again when the phone restarts, unless you disconnected. App updates always reconnect. Some phones (e.g. Xiaomi) also need Autostart allowed for the app</string>
 
   <string name="preference_notification_id_key" translatable="false">notification_id</string>
   <string-array name="preference_theme_entries" translatable="false">

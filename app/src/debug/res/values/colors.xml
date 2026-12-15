@@ -20,7 +20,7 @@
 <resources>
   <color name="colorPrimary">#c0700a</color>
   <color name="colorPrimaryDark">#945a10</color>
-  <color name="colorAccent">#ffaf3b</color>
+  <color name="colorAccent">#42a5f5</color>
 
   <color name="colorIconLight">#e79102</color>
   <color name="colorIconDark">#994e12</color>

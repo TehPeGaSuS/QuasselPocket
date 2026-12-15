@@ -283,11 +283,22 @@ class QuasseldroidNotificationManager @Inject constructor(private val context: C
       else PendingIntent.FLAG_MUTABLE
     )
 
+    // Swiping it away (allowed since Android 14) posts it again: it's the way back to the app
+    val pendingIntentRepost = PendingIntent.getService(
+      context,
+      BACKGROUND_NOTIFICATION_ID,
+      Intent(context.applicationContext, QuasselService::class.java).putExtra("repost_notification", true),
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) 0
+      else PendingIntent.FLAG_IMMUTABLE
+    )
+
     val notification = NotificationCompat.Builder(
       context.applicationContext,
       translatedLocale.getString(R.string.notification_channel_background)
     )
       .setContentIntent(pendingIntentOpen)
+      .setDeleteIntent(pendingIntentRepost)
+      .setOngoing(true)
       .addAction(0, translatedLocale.getString(R.string.label_open), pendingIntentOpen)
       .addAction(0, translatedLocale.getString(R.string.label_disconnect), pendingIntentDisconnect)
       .setSmallIcon(R.drawable.ic_notification)

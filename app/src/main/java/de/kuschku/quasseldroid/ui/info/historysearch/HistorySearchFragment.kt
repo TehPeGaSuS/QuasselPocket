@@ -62,6 +62,14 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
   private var waitingFor: MsgId? = null
   private var hasMore = false
   private val adapter = Adapter()
+  private val senderColors: IntArray by lazy {
+    requireContext().theme.obtainStyledAttributes(intArrayOf(
+      R.attr.senderColor0, R.attr.senderColor1, R.attr.senderColor2, R.attr.senderColor3,
+      R.attr.senderColor4, R.attr.senderColor5, R.attr.senderColor6, R.attr.senderColor7,
+      R.attr.senderColor8, R.attr.senderColor9, R.attr.senderColorA, R.attr.senderColorB,
+      R.attr.senderColorC, R.attr.senderColorD, R.attr.senderColorE, R.attr.senderColorF
+    )).run { IntArray(16) { getColor(it, 0) }.also { recycle() } }
+  }
 
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
@@ -232,7 +240,7 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
       val view = when (viewType) {
         0 -> inflater.inflate(android.R.layout.simple_list_item_multiple_choice, parent, false)
         2, 3 -> inflater.inflate(android.R.layout.simple_list_item_1, parent, false)
-        else -> inflater.inflate(android.R.layout.simple_list_item_2, parent, false)
+        else -> inflater.inflate(R.layout.widget_highlight_row, parent, false)
       }
       return object : RecyclerView.ViewHolder(view) {}
     }
@@ -266,16 +274,36 @@ class HistorySearchFragment : ServiceBoundSettingsFragment() {
           }
         }
         else -> {
-          val msg = results[position - offset]
+          val index = position - offset
+          val msg = results[index]
           val nick = msg.sender.substringBefore('!')
           val chat = msg.bufferInfo.bufferName.orEmpty()
-          val time = DateUtils.formatDateTime(
-            view.context, msg.time.toEpochMilli(),
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL
-          )
-          view.findViewById<TextView>(android.R.id.text1).text =
-            ircFormatDeserializer.formatString(msg.content, true, linkClickListener)
-          view.findViewById<TextView>(android.R.id.text2).text = "<$nick> $chat · $time"
+          val network = modelHelper.connectedSession.value?.orNull()
+            ?.network(msg.bufferInfo.networkId)?.networkName().orEmpty()
+          val millis = msg.time.toEpochMilli()
+          // Day header above the first highlight of each day (the list is newest first)
+          val day = DateUtils.formatDateTime(view.context, millis,
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_NUMERIC_DATE)
+          val previousDay = results.getOrNull(index - 1)?.let {
+            DateUtils.formatDateTime(view.context, it.time.toEpochMilli(),
+              DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_NUMERIC_DATE)
+          }
+          view.findViewById<TextView>(R.id.day).apply {
+            text = day
+            visibility = if (day != previousDay) View.VISIBLE else View.GONE
+          }
+          view.findViewById<TextView>(R.id.chat).text =
+            if (network.isNotEmpty()) "$chat · $network" else chat
+          view.findViewById<TextView>(R.id.time).text =
+            DateUtils.formatDateTime(view.context, millis, DateUtils.FORMAT_SHOW_TIME)
+          val nickColor = senderColors[de.kuschku.libquassel.util.irc.SenderColorUtil.senderColor(nick)]
+          view.findViewById<TextView>(R.id.message).text = android.text.SpannableStringBuilder("<")
+            .append(nick, android.text.style.ForegroundColorSpan(nickColor),
+              android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            .also { it.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 1, nick.length + 1,
+              android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            .append("> ")
+            .append(ircFormatDeserializer.formatString(msg.content, true, linkClickListener))
           view.setOnClickListener {
             view.context.startActivity(ChatActivity.intent(
               view.context, bufferId = msg.bufferInfo.bufferId, messageId = msg.messageId

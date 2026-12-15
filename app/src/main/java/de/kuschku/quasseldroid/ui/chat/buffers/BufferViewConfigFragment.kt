@@ -19,6 +19,8 @@
 
 package de.kuschku.quasseldroid.ui.chat.buffers
 
+import de.kuschku.libquassel.protocol.Buffer_Type
+import de.kuschku.libquassel.util.helper.safeSwitchMap
 import de.kuschku.libquassel.util.flag.hasFlag
 import android.content.Context
 import android.os.Bundle
@@ -298,11 +300,32 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
         }
       }
 
-    combineLatest(modelHelper.processChatBufferList(filtered), lastMessages).map { (buffers, last) ->
-      bufferPresenter.render(buffers).map { item ->
+    // Pinned chats first within their network, right after the network's own entry
+    val pinnedChats = modelHelper.connectedSession.safeSwitchMap { session ->
+      de.kuschku.quasseldroid.util.PinnedChats.live(requireContext().applicationContext, session.orNull())
+    }
+
+    combineLatest(modelHelper.processChatBufferList(filtered), lastMessages, pinnedChats).map { (buffers, last, pinned) ->
+      val items = bufferPresenter.render(buffers).map { item ->
         val preview = last[item.props.info.bufferId]
         if (preview == null) item
         else item.copy(props = item.props.copy(description = preview))
+      }
+      if (pinned.isEmpty()) items
+      else {
+        val out = ArrayList<de.kuschku.quasseldroid.viewmodel.data.BufferListItem>(items.size)
+        var i = 0
+        while (i < items.size) {
+          val net = items[i].props.info.networkId
+          var j = i
+          while (j < items.size && items[j].props.info.networkId == net) j++
+          val group = items.subList(i, j)
+          val (status, rest) = group.partition { it.props.info.type.hasFlag(Buffer_Type.StatusBuffer) }
+          val (top, others) = rest.partition { it.props.info.bufferId in pinned }
+          out += status; out += top; out += others
+          i = j
+        }
+        out
       }
     }.toLiveData().observe(viewLifecycleOwner) { processedList ->
       if (hasRestoredChatListState) {
@@ -318,7 +341,11 @@ class BufferViewConfigFragment : ServiceBoundFragment() {
 
     modelHelper.selectedBuffer.toLiveData().observe(viewLifecycleOwner) { buffer ->
       actionMode?.let {
-        BufferContextPresenter.present(it, buffer)
+        val session = modelHelper.connectedSession.value?.orNull()
+        val pinned = buffer?.info?.bufferId?.let { id ->
+          de.kuschku.quasseldroid.util.PinnedChats.isPinned(requireContext(), session, id)
+        }
+        BufferContextPresenter.present(it, buffer, pinned)
       }
     }
 

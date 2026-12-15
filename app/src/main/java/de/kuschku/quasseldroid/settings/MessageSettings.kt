@@ -44,7 +44,13 @@ data class MessageSettings(
   /** Joins, parts, modes etc. in italics (upstream look); off draws them upright (#235) */
   val italicServerMessages: Boolean = true,
   /** Time column in the normal font with tabular digits instead of monospace (#233) */
-  val tabularTime: Boolean = false
+  val tabularTime: Boolean = false,
+  /** Thumbnails under image links; fetching them shows the image host your IP (#243) */
+  val imagePreviews: Boolean = false,
+  /** Runs of joins/parts/quits/nick changes shown as one tappable summary line (#43) */
+  val collapseEvents: Boolean = true,
+  /** Tapping an image preview opens it inside the app instead of the browser */
+  val imagesInApp: Boolean = true
 ) {
 
   enum class SenderColorMode {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder for video previews: a play button on a dark tile -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="160dp"
+  android:height="90dp"
+  android:viewportWidth="160"
+  android:viewportHeight="90">
+  <path android:fillColor="#ff333333" android:pathData="M0,0h160v90h-160z" />
+  <path android:fillColor="#ffffffff" android:pathData="M66,25L66,65L98,45Z" />
+</vector>

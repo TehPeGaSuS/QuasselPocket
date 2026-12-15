@@ -176,6 +176,18 @@ object Settings {
       tabularTime = getBoolean(
         context.getString(R.string.preference_tabular_time_key),
         MessageSettings.DEFAULT.tabularTime
+      ),
+      imagePreviews = getBoolean(
+        context.getString(R.string.preference_image_previews_key),
+        MessageSettings.DEFAULT.imagePreviews
+      ),
+      collapseEvents = getBoolean(
+        context.getString(R.string.preference_collapse_events_key),
+        MessageSettings.DEFAULT.collapseEvents
+      ),
+      imagesInApp = getBoolean(
+        context.getString(R.string.preference_images_in_app_key),
+        MessageSettings.DEFAULT.imagesInApp
       )
     )
   }

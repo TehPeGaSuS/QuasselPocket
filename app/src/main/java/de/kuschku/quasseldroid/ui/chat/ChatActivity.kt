@@ -999,6 +999,8 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     editorBottomSheet.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
       override fun onSlide(bottomSheet: View, slideOffset: Float) = Unit
       override fun onStateChanged(bottomSheet: View, newState: Int) {
+        if (newState == BottomSheetBehavior.STATE_EXPANDED) chatViewModel.editorExpanded.onNext(true)
+        else if (newState == BottomSheetBehavior.STATE_COLLAPSED) chatViewModel.editorExpanded.onNext(false)
         editorBottomSheetCallback.isEnabled = newState == BottomSheetBehavior.STATE_EXPANDED
           && chatlineFragment?.historyBottomSheet?.state != BottomSheetBehavior.STATE_EXPANDED
       }
@@ -1152,11 +1154,9 @@ class ChatActivity : ServiceBoundActivity(), SharedPreferences.OnSharedPreferenc
     menu?.findItem(R.id.action_log_exports)?.isVisible =
       features?.hasFeature(de.kuschku.libquassel.quassel.ExtendedFeature.LogExport) == true
     menu?.retint(binding.layoutMain.layoutToolbar.toolbar.context)
-    menu?.findItem(R.id.action_nicklist)?.icon = NickCountDrawable(
-      bufferData?.userCount ?: 0,
-      nickCountDrawableSize,
-      nickCountDrawableColor
-    )
+    // Users lives in the ⋮ menu now (the right-edge swipe also opens it); show the count there
+    menu?.findItem(R.id.action_nicklist)?.title =
+      getString(R.string.label_nicklist) + (bufferData?.userCount?.let { " ($it)" } ?: "")
     return super.onCreateOptionsMenu(menu)
   }
 

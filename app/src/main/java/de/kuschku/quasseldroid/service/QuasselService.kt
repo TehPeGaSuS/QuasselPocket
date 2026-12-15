@@ -206,6 +206,14 @@ class QuasselService : DaggerLifecycleService(),
   private fun handleIntent(intent: Intent?) {
     if (intent == null) return
 
+    if (intent.getBooleanExtra("repost_notification", false)) {
+      // The connection notification was swiped away while still connected: show it again
+      if (!intent.getBooleanExtra("disconnect", false) && notificationHandle != null) {
+        updateNotificationStatus(progress)
+      }
+      return
+    }
+
     if (intent.getBooleanExtra("disconnect", false)) {
       sharedPreferences(Keys.Status.NAME, Context.MODE_PRIVATE) {
         editApply {

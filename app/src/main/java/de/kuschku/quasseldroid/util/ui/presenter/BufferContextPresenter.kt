@@ -19,6 +19,7 @@
 
 package de.kuschku.quasseldroid.util.ui.presenter
 
+import de.kuschku.libquassel.util.flag.hasFlag
 import android.content.Context
 import android.view.ActionMode
 import android.view.MenuItem
@@ -37,7 +38,7 @@ import de.kuschku.quasseldroid.viewmodel.data.BufferHiddenState
 import de.kuschku.quasseldroid.viewmodel.data.SelectedBufferItem
 
 object BufferContextPresenter {
-  fun present(actionMode: ActionMode, buffer: SelectedBufferItem?) {
+  fun present(actionMode: ActionMode, buffer: SelectedBufferItem?, pinned: Boolean? = null) {
     if (buffer != null) {
       val menu = actionMode.menu
       if (menu != null) {
@@ -56,7 +57,9 @@ object BufferContextPresenter {
           R.id.action_unmute,
           R.id.action_notifications,
           R.id.action_mark_read,
-          R.id.action_monitor_list
+          R.id.action_monitor_list,
+          R.id.action_pin,
+          R.id.action_unpin
         )
 
         val muteActions = when (buffer.muted) {
@@ -106,7 +109,15 @@ object BufferContextPresenter {
           else -> visibilityActions
         }
 
-        val markReadActions = setOf(R.id.action_mark_read)
+        // Channels and private chats can be pinned to the top of their network
+        val isChat = buffer.info?.type?.let {
+          it.hasFlag(Buffer_Type.ChannelBuffer) || it.hasFlag(Buffer_Type.QueryBuffer)
+        } == true
+        val markReadActions = setOf(R.id.action_mark_read) + when {
+          !isChat || pinned == null -> emptySet()
+          pinned -> setOf(R.id.action_unpin)
+          else -> setOf(R.id.action_pin)
+        }
         val unavailableActions = allActions - (availableActions + muteActions + markReadActions)
 
         for (action in availableActions + muteActions + markReadActions) {
@@ -264,6 +275,13 @@ object BufferContextPresenter {
           .titleColorAttr(R.attr.colorTextPrimary)
           .build()
           .show()
+      }
+      actionMode.finish()
+      true
+    }
+    R.id.action_pin, R.id.action_unpin -> {
+      if (info != null) {
+        de.kuschku.quasseldroid.util.PinnedChats.set(context, session, info.bufferId, item.itemId == R.id.action_pin)
       }
       actionMode.finish()
       true

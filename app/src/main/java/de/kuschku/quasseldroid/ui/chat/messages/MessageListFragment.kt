@@ -279,6 +279,7 @@ class MessageListFragment : ServiceBoundFragment() {
     // BOT tag on the separate nickname line
     var botSession: de.kuschku.libquassel.session.ISession? = null
     modelHelper.connectedSession.toLiveData().observe(viewLifecycleOwner) { botSession = it?.orNull() }
+    adapter.collapseEvents = messageSettings.collapseEvents
     adapter.setBotLookup { networkId, nick ->
       botSession?.network(networkId)?.let { network ->
         val botMode = network.support("BOT").orEmpty().take(1)
@@ -509,7 +510,28 @@ class MessageListFragment : ServiceBoundFragment() {
         }
       }
 
+    // While the full-screen editor covers the chat nothing is marked as read; closing it
+    // marks what came in meanwhile (#230)
+    var pendingRead: Pair<BufferSyncer, de.kuschku.quasseldroid.persistence.models.MessageData>? = null
+    modelHelper.chat.editorExpanded.toLiveData().observe(viewLifecycleOwner) { expanded ->
+      if (expanded == false) pendingRead?.let { (syncer, message) ->
+        pendingRead = null
+        runInBackground {
+          if (previousMessageId != message.messageId) {
+            markAsRead(syncer, message.bufferId, message.messageId)
+            previousMessageId = message.messageId
+          }
+        }
+      }
+    }
+
     modelHelper.connectedSession.toLiveData().zip(lastMessageId).observe(viewLifecycleOwner) {
+      val sessionNow = it?.first?.orNull()
+      val messageNow = it?.second
+      if (modelHelper.chat.editorExpanded.value == true) {
+        if (sessionNow != null && messageNow != null) pendingRead = sessionNow.bufferSyncer to messageNow
+        return@observe
+      }
       runInBackground {
         val session = it?.first?.orNull()
         val message = it?.second

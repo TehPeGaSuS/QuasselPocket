@@ -24,10 +24,13 @@ class RestartReceiver : BroadcastReceiver() {
       Intent.ACTION_MY_PACKAGE_REPLACED -> Unit
       else -> return
     }
-    // Settings → Connection → Reconnect after a restart or update
-    val enabled = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-      .getBoolean(context.getString(de.kuschku.quasseldroid.R.string.preference_reconnect_on_restart_key), false)
-    if (!enabled) return
+    // An app update always reconnects; a reboot only with
+    // Settings → Connection → Reconnect after a restart
+    if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+      val enabled = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        .getBoolean(context.getString(de.kuschku.quasseldroid.R.string.preference_reconnect_on_restart_key), false)
+      if (!enabled) return
+    }
     val status = context.getSharedPreferences(Keys.Status.NAME, Context.MODE_PRIVATE)
     val connected = status.getLong(Keys.Status.selectedAccount, -1) != -1L &&
                     status.getBoolean(Keys.Status.reconnect, false)

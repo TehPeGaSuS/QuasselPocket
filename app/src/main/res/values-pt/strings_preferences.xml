@@ -147,6 +147,12 @@
   <string name="preference_last_message_in_list_summary">Mostra a mensagem mais recente de cada conversa em vez do tópico ou nome real</string>
   <string name="preference_italic_server_messages_title">Mensagens do servidor em itálico</string>
   <string name="preference_italic_server_messages_summary">Entradas, saídas, mudanças de modo e linhas semelhantes em itálico</string>
+  <string name="preference_collapse_events_title">Agrupar entradas e saídas</string>
+  <string name="preference_collapse_events_summary">Mostra uma sequência de entradas, saídas e mudanças de nick numa só linha; toca para expandir</string>
+  <string name="preference_images_in_app_title">Abrir imagens na app</string>
+  <string name="preference_images_in_app_summary">Tocar numa pré-visualização mostra a imagem em ecrã inteiro em vez de abrir o navegador</string>
+  <string name="preference_image_previews_title">Pré-visualização de imagens</string>
+  <string name="preference_image_previews_summary">Mostra uma miniatura por baixo de links para imagens. Carregá-las revela o teu endereço IP aos sites que alojam as imagens.</string>
   <string name="preference_tabular_time_title">Hora no tipo de letra normal</string>
   <string name="preference_tabular_time_summary">Mantém as horas alinhadas com algarismos da mesma largura em vez de um tipo de letra monoespaçado</string>
   <string name="preference_replace_emoji_summary">Substitua automaticamente os código de texto, tais como :+1: ou :like: com emoji</string>
@@ -192,8 +198,8 @@
 
   <string name="preference_ignore_network_changes_title">Ignorar alterações na rede</string>
   <string name="preference_ignore_network_changes_summary">Previna QuasselPocket de reconectar-se automaticamente se a rede mudar</string>
-  <string name="preference_reconnect_on_restart_title">Voltar a ligar após reiniciar ou atualizar</string>
-  <string name="preference_reconnect_on_restart_summary">Liga-se de novo quando o telemóvel reinicia ou a app é atualizada, a não ser que te tenhas desligado. Alguns telemóveis (p. ex. Xiaomi) também precisam de autorizar o arranque automático da app</string>
+  <string name="preference_reconnect_on_restart_title">Voltar a ligar após reiniciar</string>
+  <string name="preference_reconnect_on_restart_summary">Liga-se de novo quando o telemóvel reinicia, a não ser que te tenhas desligado. As atualizações da app voltam sempre a ligar. Alguns telemóveis (p. ex. Xiaomi) também precisam de autorizar o arranque automático da app</string>
 
     <string name="preference_upload_title">Envio de ficheiros</string>
   <string name="preference_upload_service_title">Serviço de alojamento</string>

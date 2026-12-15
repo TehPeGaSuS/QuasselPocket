@@ -275,4 +275,34 @@
   <string name="label_multiline_message_upload">This sends %1$d separate messages, which can flood the chat or get you kicked. You can upload it to %2$s as a text paste instead and send the link.</string>
   <string name="label_multiline_send">Send all</string>
   <string name="label_multiline_paste">Upload as paste</string>
+  <string name="label_pin">Pin to top</string>
+  <string name="label_unpin">Unpin</string>
+  <string name="label_open_in_browser">Open in browser</string>
+  <string name="label_events_two">%1$s and %2$s</string>
+  <string name="label_events_many">%1$s, and %2$s</string>
+  <string name="label_events_others">%1$d others</string>
+  <plurals name="label_events_joined">
+    <item quantity="one">%1$s joined</item>
+    <item quantity="other">%1$s joined</item>
+  </plurals>
+  <plurals name="label_events_left">
+    <item quantity="one">%1$s left</item>
+    <item quantity="other">%1$s left</item>
+  </plurals>
+  <plurals name="label_events_quit">
+    <item quantity="one">%1$s quit</item>
+    <item quantity="other">%1$s quit</item>
+  </plurals>
+  <plurals name="label_events_popped_in">
+    <item quantity="one">%1$s popped in</item>
+    <item quantity="other">%1$s popped in</item>
+  </plurals>
+  <plurals name="label_events_nipped_out">
+    <item quantity="one">%1$s nipped out</item>
+    <item quantity="other">%1$s nipped out</item>
+  </plurals>
+  <string name="label_show_image">[Show image]</string>
+  <string name="label_hide_image">[Hide image]</string>
+  <string name="label_show_video">[Show video]</string>
+  <string name="label_hide_video">[Hide video]</string>
 </resources>

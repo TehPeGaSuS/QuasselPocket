@@ -95,6 +95,22 @@
         android:key="@string/preference_italic_server_messages_key"
         android:summary="@string/preference_italic_server_messages_summary"
         android:title="@string/preference_italic_server_messages_title" />
+      <SwitchPreference
+        android:defaultValue="false"
+        android:key="@string/preference_image_previews_key"
+        android:summary="@string/preference_image_previews_summary"
+        android:title="@string/preference_image_previews_title" />
+      <SwitchPreference
+        android:defaultValue="true"
+        android:dependency="@string/preference_image_previews_key"
+        android:key="@string/preference_images_in_app_key"
+        android:summary="@string/preference_images_in_app_summary"
+        android:title="@string/preference_images_in_app_title" />
+      <SwitchPreference
+        android:defaultValue="true"
+        android:key="@string/preference_collapse_events_key"
+        android:summary="@string/preference_collapse_events_summary"
+        android:title="@string/preference_collapse_events_title" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/preference_section_time">
       <SwitchPreference

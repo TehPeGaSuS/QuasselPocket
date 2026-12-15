@@ -137,6 +137,31 @@
             tools:text="@sample/messages.json/data/message"
             tools:visibility="gone" />
 
+          <!-- Optional preview of an image link in the message (#243); the line above folds it -->
+          <TextView
+            android:id="@+id/image_preview_toggle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:singleLine="true"
+            android:ellipsize="middle"
+            android:textColor="?attr/colorForegroundSecondary"
+            android:visibility="gone" />
+
+          <ImageView
+            android:id="@+id/image_preview"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:adjustViewBounds="true"
+            android:maxWidth="240dp"
+            android:maxHeight="180dp"
+            android:contentDescription="@null"
+            android:scaleType="fitStart"
+            android:visibility="gone" />
+
         </LinearLayout>
 
         <TextView

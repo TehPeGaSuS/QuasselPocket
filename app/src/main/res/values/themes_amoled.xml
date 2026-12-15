@@ -64,8 +64,8 @@
     <item name="android:windowBackground">@color/amoled_background</item>
     <item name="colorBackground">#000000</item>
     <item name="colorBackgroundAlpha">#aa000000</item>
-    <item name="colorBackgroundHighlight">#40ffaf3b</item>
-    <item name="colorBackgroundSecondary">#10ffaf3b</item>
+    <item name="colorBackgroundHighlight">#3dff6b6b</item>
+    <item name="colorBackgroundSecondary">#1affffff</item>
     <item name="colorBackgroundCard">#000000</item>
     <item name="colorBackgroundDialog">#000000</item>
 
