@@ -63,6 +63,8 @@ class ClientSettingsFragment : DaggerPreferenceFragmentCompat(),
     handlerThread.quit()
   }
 
+  private var rootTitle: CharSequence? = null
+
   override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
     setPreferencesFromResource(R.xml.preferences, rootKey)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -83,8 +85,23 @@ class ClientSettingsFragment : DaggerPreferenceFragmentCompat(),
     }
   }
 
+  /** Sub-pages (Appearance, Messages, …) open as their own page; Back returns to the menu */
+  override fun onNavigateToScreen(preferenceScreen: androidx.preference.PreferenceScreen) {
+    if (preferenceScreen.preferenceCount == 0) return  // a plain button, like "Clear cache"
+    val container = (view?.parent as? android.view.View)?.id ?: return
+    parentFragmentManager.beginTransaction()
+      .replace(container, ClientSettingsFragment().apply {
+        arguments = Bundle().apply { putString(ARG_PREFERENCE_ROOT, preferenceScreen.key) }
+      })
+      .addToBackStack(preferenceScreen.key)
+      .commit()
+  }
+
   override fun onStart() {
     super.onStart()
+    // The page's own name in the toolbar, the app's settings title on the menu
+    if (rootTitle == null) rootTitle = activity?.title
+    activity?.title = if (arguments?.getString(ARG_PREFERENCE_ROOT) != null) preferenceScreen.title else rootTitle
     preferenceScreen.sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
     initSummary(preferenceScreen)
   }

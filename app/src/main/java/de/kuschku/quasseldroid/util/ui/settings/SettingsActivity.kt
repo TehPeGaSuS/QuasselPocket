@@ -76,7 +76,8 @@ abstract class SettingsActivity(protected val fragment: Fragment? = null) : Them
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
-    actualFragment?.let {
+    // Not while a settings sub-page covers it: an unattached fragment can't be saved
+    actualFragment?.takeIf { it.isAdded }?.let {
       supportFragmentManager.putFragment(outState, "settings_content", it)
     }
   }
@@ -102,7 +103,9 @@ abstract class SettingsActivity(protected val fragment: Fragment? = null) : Them
   override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
     android.R.id.home -> {
       shouldNavigateAway {
-        if (supportParentActivityIntent != null) {
+        if (supportFragmentManager.backStackEntryCount > 0) {
+          supportFragmentManager.popBackStack()  // from a settings sub-page back to the menu
+        } else if (supportParentActivityIntent != null) {
           startActivity(supportParentActivityIntent)
           finish()
         } else {

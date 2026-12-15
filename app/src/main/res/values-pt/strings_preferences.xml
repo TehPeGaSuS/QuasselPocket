@@ -85,6 +85,13 @@
   <string name="preference_notifications_level_highlight">Menções</string>
   <string name="preference_notifications_level_none">Nunca</string>
   <string name="preference_messages_title">Mensagens</string>
+  <string name="preference_section_text">Texto</string>
+  <string name="preference_section_time">Hora</string>
+  <string name="preference_section_nicks">Nicks</string>
+  <string name="preference_section_colours">Cores</string>
+  <string name="preference_section_avatars">Avatares</string>
+  <string name="preference_section_input">Escrita e autocompletar</string>
+  <string name="preference_section_history">Histórico e armazenamento</string>
 
   <string name="preference_monospace_title">Usar Fonte Monospace</string>
 

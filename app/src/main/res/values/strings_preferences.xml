@@ -129,6 +129,13 @@
   <string name="preference_notifications_level_highlight">Mentions</string>
   <string name="preference_notifications_level_none">Never</string>
   <string name="preference_messages_title">Messages</string>
+  <string name="preference_section_text">Text</string>
+  <string name="preference_section_time">Time</string>
+  <string name="preference_section_nicks">Nicknames</string>
+  <string name="preference_section_colours">Colours</string>
+  <string name="preference_section_avatars">Avatars</string>
+  <string name="preference_section_input">Input &amp; autocomplete</string>
+  <string name="preference_section_history">History &amp; storage</string>
 
   <string name="preference_monospace_key" translatable="false">monospace</string>
   <string name="preference_monospace_title">Use Monospace Font</string>
