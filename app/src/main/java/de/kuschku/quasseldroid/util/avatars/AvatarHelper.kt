@@ -59,13 +59,13 @@ object AvatarHelper {
     avatar(settings, HostmaskHelper.user(message.sender), message.realName, message.avatarUrl, size)
 
   fun avatar(settings: MessageSettings, user: IrcUserItem, size: Int? = null) =
-    avatar(settings, HostmaskHelper.user(user.hostmask), user.realname.toString(), null, size)
+    avatar(settings, HostmaskHelper.user(user.hostmask), user.realname.toString(), user.avatarUrl, size)
 
   fun avatar(settings: MessageSettings, user: IrcUserMeta, size: Int? = null) =
     avatar(settings, user.user ?: "", user.realName ?: "", null, size)
 
   fun avatar(settings: MessageSettings, user: IrcUser, size: Int? = null) =
-    avatar(settings, user.user(), user.realName(), null, size)
+    avatar(settings, user.user(), user.realName(), user.avatarUrl(), size)
 
   fun avatar(settings: MessageSettings, user: AutoCompleteItem.UserItem, size: Int? = null) =
     avatar(settings, HostmaskHelper.user(user.hostMask), user.realname.toString(), null, size)

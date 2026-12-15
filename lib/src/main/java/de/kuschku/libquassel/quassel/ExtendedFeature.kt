@@ -68,7 +68,9 @@ enum class ExtendedFeature {
   /** quassel-qt6: log exports built by the core, downloaded by clients */
   LogExport,
   /** quassel-qt6: search the whole stored history on the core */
-  HistorySearch;
+  HistorySearch,
+  /** quassel-qt6: IrcUser carries its IRCv3 metadata avatar URL */
+  UserAvatars;
 
   companion object {
     private val map = values().associateBy(ExtendedFeature::name)

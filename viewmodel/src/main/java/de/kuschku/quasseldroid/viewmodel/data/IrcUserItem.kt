@@ -33,6 +33,8 @@ data class IrcUserItem(
   val self: Boolean,
   val networkCasemapping: String?,
   val avatarUrls: List<Avatar> = emptyList(),
+  /** IRCv3 metadata avatar, synced by quassel-qt6 cores (UserAvatars) */
+  val avatarUrl: String? = null,
   val initial: String? = "",
   val fallbackDrawable: Drawable? = null,
   val displayNick: CharSequence? = null,

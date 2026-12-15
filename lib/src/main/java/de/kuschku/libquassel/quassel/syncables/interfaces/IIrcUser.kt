@@ -181,6 +181,15 @@ interface IIrcUser : ISyncableObject {
   }
 
   @SyncedCall(target = ProtocolSide.CLIENT)
+  fun setAvatarUrl(avatarUrl: String) {
+    sync(
+      target = ProtocolSide.CLIENT,
+      "setAvatarUrl",
+      qVariant(avatarUrl, QtType.QString),
+    )
+  }
+
+  @SyncedCall(target = ProtocolSide.CLIENT)
   fun setRealName(realName: String) {
     sync(
       target = ProtocolSide.CLIENT,

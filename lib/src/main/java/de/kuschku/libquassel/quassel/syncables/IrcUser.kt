@@ -55,6 +55,7 @@ class IrcUser(
     "host" to QVariant.of(host(), QtType.QString),
     "nick" to QVariant.of(nick(), QtType.QString),
     "realName" to QVariant.of(realName(), QtType.QString),
+    "avatarUrl" to QVariant.of(avatarUrl(), QtType.QString),
     "account" to QVariant.of(account(), QtType.QString),
     "away" to QVariant.of(isAway(), QtType.Bool),
     "awayMessage" to QVariant.of(awayMessage(), QtType.QString),
@@ -83,6 +84,7 @@ class IrcUser(
     setHost(properties["host"].indexed(index).valueOr(this::host))
     setNick(properties["nick"].indexed(index).valueOr(this::nick))
     setRealName(properties["realName"].indexed(index).valueOr(this::realName))
+    setAvatarUrl(properties["avatarUrl"].indexed(index).valueOr(this::avatarUrl))
     setAccount(properties["account"].indexed(index).valueOr(this::account))
     setAway(properties["away"].indexed(index).valueOr(this::isAway))
     setAwayMessage(properties["awayMessage"].indexed(index).valueOr(this::awayMessage))
@@ -105,6 +107,7 @@ class IrcUser(
   fun user() = _user
   fun host() = _host
   fun realName() = _realName
+  fun avatarUrl() = _avatarUrl
   fun account() = _account
   fun hostMask() = "${nick()}!${user()}@${host()}"
   fun isAway() = _away
@@ -152,6 +155,12 @@ class IrcUser(
       network().ircUserNickChanged(_nick, nick)
       _nick = nick
       updateObjectName()
+    }
+  }
+
+  override fun setAvatarUrl(avatarUrl: String) {
+    if (_avatarUrl != avatarUrl) {
+      _avatarUrl = avatarUrl
     }
   }
 
@@ -302,6 +311,11 @@ class IrcUser(
       hasChangedNotification.onNext(Unit)
     }
   private var _host: String = HostmaskHelper.host(hostmask)
+    set(value) {
+      field = value
+      hasChangedNotification.onNext(Unit)
+    }
+  private var _avatarUrl: String = ""
     set(value) {
       field = value
       hasChangedNotification.onNext(Unit)
