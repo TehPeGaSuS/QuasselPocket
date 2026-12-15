@@ -37,6 +37,8 @@ open class ChatViewModel : QuasselViewModel() {
   val showFiltered = BehaviorSubject.createDefault(emptySet<BufferId>())
   /** Message to scroll to once the chat shows it (MsgId(-1): none) */
   val jumpTo = BehaviorSubject.createDefault(MsgId(-1))
+  /** The full-screen message editor is open: don't mark the chat as read meanwhile (#230) */
+  val editorExpanded = BehaviorSubject.createDefault(false)
   val bufferId = BehaviorSubject.createDefault(BufferId.MAX_VALUE)
   val bufferViewConfigId = BehaviorSubject.createDefault(-1)
   val recentlySentMessages = BehaviorSubject.createDefault(emptyList<CharSequence>())
