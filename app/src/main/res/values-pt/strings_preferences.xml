@@ -186,6 +186,8 @@
 
   <string name="preference_ignore_network_changes_title">Ignorar alterações na rede</string>
   <string name="preference_ignore_network_changes_summary">Previna QuasselPocket de reconectar-se automaticamente se a rede mudar</string>
+  <string name="preference_reconnect_on_restart_title">Voltar a ligar após reiniciar ou atualizar</string>
+  <string name="preference_reconnect_on_restart_summary">Liga-se de novo quando o telemóvel reinicia ou a app é atualizada, a não ser que te tenhas desligado. Alguns telemóveis (p. ex. Xiaomi) também precisam de autorizar o arranque automático da app</string>
 
     <string name="preference_upload_title">Envio de ficheiros</string>
   <string name="preference_upload_service_title">Serviço de alojamento</string>

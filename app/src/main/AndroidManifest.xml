@@ -26,6 +26,7 @@
     android:name="android.hardware.touchscreen"
     android:required="false" />
 
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
@@ -331,6 +332,16 @@
         android:name="android.support.FILE_PROVIDER_PATHS"
         android:resource="@xml/filepaths" />
     </provider>
+
+    <!-- Reconnect after a reboot or an app update if the app was connected (#219) -->
+    <receiver
+      android:name="de.kuschku.quasseldroid.service.RestartReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
 
     <service
       android:name="de.kuschku.quasseldroid.service.QuasselService"

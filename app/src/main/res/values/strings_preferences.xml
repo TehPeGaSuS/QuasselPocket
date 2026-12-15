@@ -268,6 +268,9 @@
   <string name="preference_ignore_network_changes_key" translatable="false">ignore_network_changes</string>
   <string name="preference_ignore_network_changes_title">Ignore network changes</string>
   <string name="preference_ignore_network_changes_summary">Stops QuasselPocket from reconnecting automatically if the network changes</string>
+  <string name="preference_reconnect_on_restart_key" translatable="false">reconnect_on_restart</string>
+  <string name="preference_reconnect_on_restart_title">Reconnect after a restart or update</string>
+  <string name="preference_reconnect_on_restart_summary">Connects again when the phone restarts or the app is updated, unless you disconnected. Some phones (e.g. Xiaomi) also need Autostart allowed for the app</string>
 
   <string name="preference_notification_id_key" translatable="false">notification_id</string>
   <string-array name="preference_theme_entries" translatable="false">
