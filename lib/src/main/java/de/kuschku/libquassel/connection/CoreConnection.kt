@@ -269,7 +269,6 @@ class CoreConnection(
       } else {
         if (!closed) {
           log(WARN, TAG, "Error encountered in connection", e)
-          log(WARN, TAG, "Last sent message: ${MessageRunnable.lastSent.get()}")
           exceptionCallback?.invoke(e)
         }
         close()
