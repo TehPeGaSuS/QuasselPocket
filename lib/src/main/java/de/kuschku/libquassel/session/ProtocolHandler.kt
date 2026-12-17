@@ -86,9 +86,6 @@ abstract class ProtocolHandler(
   }
 
   override fun handle(f: SignalProxyMessage.InitData): Boolean {
-    if (f.className == "Network") {
-      System.err.println("Received: $f")
-    }
     val obj: ISyncableObject = objectStorage.get(f.className, f.objectName)
       ?: throw ObjectNotFoundException(f.className, f.objectName)
     obj.fromVariantMap(f.initData)
