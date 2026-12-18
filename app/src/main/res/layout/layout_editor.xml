@@ -98,20 +98,6 @@
         app:srcCompat="@drawable/ic_tab"
         app:tint="?attr/colorTextSecondary" />
 
-      <androidx.appcompat.widget.AppCompatImageButton
-        android:id="@+id/attach"
-        style="?attr/buttonStyleSmall"
-        android:layout_width="?attr/actionBarSize"
-        android:layout_height="?attr/actionBarSize"
-        android:layout_gravity="top"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/label_attach"
-        android:padding="12dp"
-        android:scaleType="fitXY"
-        android:visibility="gone"
-        app:srcCompat="@drawable/ic_attach"
-        app:tint="?attr/colorTextSecondary" />
-
       <de.kuschku.quasseldroid.util.ui.FixedNestingScrollView
         android:id="@+id/chatline_scroller"
         android:layout_width="0dip"
@@ -136,6 +122,20 @@
           android:textColor="?attr/colorForeground"
           android:textSize="16sp" />
       </de.kuschku.quasseldroid.util.ui.FixedNestingScrollView>
+
+      <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/attach"
+        style="?attr/buttonStyleSmall"
+        android:layout_width="40dp"
+        android:layout_height="?attr/actionBarSize"
+        android:layout_gravity="top"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/label_attach"
+        android:padding="8dp"
+        android:scaleType="fitXY"
+        android:visibility="gone"
+        app:srcCompat="@drawable/ic_attach"
+        app:tint="?attr/colorTextSecondary" />
 
       <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/send"
