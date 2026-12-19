@@ -95,8 +95,12 @@ inline fun <reified U> QVariant_?.value(defValue: U): U = this?.data as? U ?: de
 
 inline fun <reified U> QVariant_?.valueOr(f: () -> U): U = this?.data as? U ?: f()
 
+/** Qt sends an empty text as null, for example when an avatar or away message is removed. */
+@PublishedApi
+internal fun QVariant_.emptyText(): Any? = if (data == null && type == QtType.QString) "" else null
+
 inline fun <reified U> QVariant_?.valueOrThrow(e: Throwable = ClassCastException("Could not obtain a ${U::class.java.canonicalName} from $this")): U =
-  this?.data as? U ?: throw e
+  this?.data as? U ?: this?.emptyText() as? U ?: throw e
 
 inline fun <reified U> QVariant_?.valueOrThrow(e: () -> Throwable): U =
   this?.data as? U ?: throw e()
